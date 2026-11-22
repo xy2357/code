@@ -14,8 +14,12 @@
   <Project Path="Lesson8_静态类和静态构造函数/Lesson8_静态类和静态构造函数.csproj" Id="0e3122e6-5dca-4bed-bbc0-a142584b6d5f" />
   <Project Path="Lesson9_拓展方法/Lesson9_拓展方法.csproj" Id="59f2d22b-4876-4fd3-b1d9-870069dc9fec" />
   <Project Path="Lesson9_拓展方法_练习题/Lesson9_拓展方法_练习题.csproj" Id="e7d54579-9210-4861-b243-f02ae866e3dc" />
+  <Project Path="object中的方法/object中的方法.csproj" Id="f064c91f-4810-434c-a834-9809487e9bce" />
   <Project Path="static相关/static相关.csproj" Id="92a8e64f-31b3-4e18-b1e2-1ec20d1203ae" />
+  <Project Path="命名空间/命名空间.csproj" Id="aa7bb866-c412-440d-9c94-8fc5aca27f04" />
+  <Project Path="字符串相关方法/字符串相关方法.csproj" Id="859489e3-2cf4-4dec-8348-bbc2a1fa7a94" />
   <Project Path="属性索引器相关练习/属性索引器相关练习.csproj" Id="363f5586-0c89-404c-874e-04384f32bc13" />
   <Project Path="抽象类/抽象类.csproj" Id="9a5dfa44-fcdd-490e-939c-34c077d9844e" />
+  <Project Path="接口练习题/接口练习题.csproj" Id="b7566a43-ea15-449a-a196-69c3cbf015d6" />
   <Project Path="继承中的构造函数/继承中的构造函数.csproj" Id="33d4f448-f86d-4fe9-bb48-2d4a36c8121c" />
 </Solution>
