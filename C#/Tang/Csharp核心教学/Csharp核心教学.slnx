@@ -1,21 +1,24 @@
 <Solution>
-  <Project Path="Lesson10_运算符重载/Lesson10_运算符重载.csproj" Id="90bd1116-6252-4a2f-8a3f-9fc2679f4b43" />
-  <Project Path="Lesson11_继承/Lesson11_继承.csproj" Id="99448031-cefc-42cc-821b-dc29f6a4de14" />
-  <Project Path="Lesson13_里氏替换原则/Lesson13_里氏替换原则.csproj" Id="73fd78e0-5a07-4c3a-b378-72e5f23ef2a4" />
-  <Project Path="Lesson16_密封类/Lesson16_密封类.csproj" Id="57c34350-d5cf-4d48-846d-fc5654d2dfaa" />
-  <Project Path="Lesson17_多态/Lesson17_多态.csproj" Id="da441359-2c7b-48ba-a09f-b6bdcc92d03d" />
-  <Project Path="Lesson1_类和对象/Lesson1_类和对象.csproj" />
-  <Project Path="Lesson4_垃圾回收/Lesson4_垃圾回收.csproj" />
-  <Project Path="Lesson4_垃圾回收_练习题/Lesson4_垃圾回收_练习题.csproj" Id="4e01d1f4-052a-4648-a424-eceb9fbb10ff" />
-  <Project Path="Lesson5_属性_练习题/Lesson5_属性_练习题.csproj" Id="5979acec-7bdf-4c9f-ba07-75bf31a2e20b" />
-  <Project Path="Lesson6_索引器/Lesson6_索引器.csproj" Id="106f3716-f73f-4e1b-9a56-6a84b07f1c8d" />
-  <Project Path="Lesson6_索引器_练习题/Lesson6_索引器_练习题.csproj" Id="04069224-bc7c-4e8e-9e25-35a7ee580da5" />
-  <Project Path="Lesson7_静态成员_练习题/Lesson7_静态成员_练习题.csproj" Id="3d283508-58d4-44a5-884a-91600c926ce1" />
-  <Project Path="Lesson8_静态类和静态构造函数/Lesson8_静态类和静态构造函数.csproj" Id="0e3122e6-5dca-4bed-bbc0-a142584b6d5f" />
-  <Project Path="Lesson9_拓展方法/Lesson9_拓展方法.csproj" Id="59f2d22b-4876-4fd3-b1d9-870069dc9fec" />
-  <Project Path="Lesson9_拓展方法_练习题/Lesson9_拓展方法_练习题.csproj" Id="e7d54579-9210-4861-b243-f02ae866e3dc" />
+  <Folder Name="/Lesson/">
+    <Project Path="Lesson10_运算符重载/Lesson10_运算符重载.csproj" Id="90bd1116-6252-4a2f-8a3f-9fc2679f4b43" />
+    <Project Path="Lesson11_继承/Lesson11_继承.csproj" Id="99448031-cefc-42cc-821b-dc29f6a4de14" />
+    <Project Path="Lesson13_里氏替换原则/Lesson13_里氏替换原则.csproj" Id="73fd78e0-5a07-4c3a-b378-72e5f23ef2a4" />
+    <Project Path="Lesson16_密封类/Lesson16_密封类.csproj" Id="57c34350-d5cf-4d48-846d-fc5654d2dfaa" />
+    <Project Path="Lesson17_多态/Lesson17_多态.csproj" Id="da441359-2c7b-48ba-a09f-b6bdcc92d03d" />
+    <Project Path="Lesson1_类和对象/Lesson1_类和对象.csproj" />
+    <Project Path="Lesson4_垃圾回收/Lesson4_垃圾回收.csproj" />
+    <Project Path="Lesson4_垃圾回收_练习题/Lesson4_垃圾回收_练习题.csproj" Id="4e01d1f4-052a-4648-a424-eceb9fbb10ff" />
+    <Project Path="Lesson5_属性_练习题/Lesson5_属性_练习题.csproj" Id="5979acec-7bdf-4c9f-ba07-75bf31a2e20b" />
+    <Project Path="Lesson6_索引器/Lesson6_索引器.csproj" Id="106f3716-f73f-4e1b-9a56-6a84b07f1c8d" />
+    <Project Path="Lesson6_索引器_练习题/Lesson6_索引器_练习题.csproj" Id="04069224-bc7c-4e8e-9e25-35a7ee580da5" />
+    <Project Path="Lesson7_静态成员_练习题/Lesson7_静态成员_练习题.csproj" Id="3d283508-58d4-44a5-884a-91600c926ce1" />
+    <Project Path="Lesson8_静态类和静态构造函数/Lesson8_静态类和静态构造函数.csproj" Id="0e3122e6-5dca-4bed-bbc0-a142584b6d5f" />
+    <Project Path="Lesson9_拓展方法/Lesson9_拓展方法.csproj" Id="59f2d22b-4876-4fd3-b1d9-870069dc9fec" />
+    <Project Path="Lesson9_拓展方法_练习题/Lesson9_拓展方法_练习题.csproj" Id="e7d54579-9210-4861-b243-f02ae866e3dc" />
+  </Folder>
   <Project Path="object中的方法/object中的方法.csproj" Id="f064c91f-4810-434c-a834-9809487e9bce" />
   <Project Path="static相关/static相关.csproj" Id="92a8e64f-31b3-4e18-b1e2-1ec20d1203ae" />
+  <Project Path="StringBuilder/StringBuilder相关.csproj" Id="ff17db45-3602-4d19-9de4-f8c26c84425c" />
   <Project Path="命名空间/命名空间.csproj" Id="aa7bb866-c412-440d-9c94-8fc5aca27f04" />
   <Project Path="字符串相关方法/字符串相关方法.csproj" Id="859489e3-2cf4-4dec-8348-bbc2a1fa7a94" />
   <Project Path="属性索引器相关练习/属性索引器相关练习.csproj" Id="363f5586-0c89-404c-874e-04384f32bc13" />
