@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using 贪吃蛇.Lesson2;
 
 namespace 贪吃蛇.Lesson1
 {
@@ -19,10 +20,10 @@ namespace 贪吃蛇.Lesson1
     internal class Game
     {
         //游戏窗口宽高
-        public int w = 80;
-        public int h = 20;
+        public const int w = 80;
+        public const int h = 20;
         //当前选中的场景
-        public ISceneUpdate nowScene;
+        public static ISceneUpdate nowScene;
 
         //初始化控制台
         public Game()
@@ -30,6 +31,8 @@ namespace 贪吃蛇.Lesson1
             Console.CursorVisible = false;
             Console.SetWindowSize(w, h);
             Console.SetBufferSize(w, h);
+
+            ChangScene(E_SceneType.Begin);
         }
 
         //游戏开始的方法
@@ -44,17 +47,20 @@ namespace 贪吃蛇.Lesson1
             }
         }
 
-        public void ChangScene(E_SceneType type)
+        public static void ChangScene(E_SceneType type)
         {
             Console.Clear();
 
             switch (type)
             {
                 case E_SceneType.Begin:
+                    nowScene = new BeginScene();
                     break;
                 case E_SceneType.Game:
+                    nowScene = new GameScene();
                     break;
                 case E_SceneType.End:
+                    nowScene = new EndScene();
                     break;
             }
         }
