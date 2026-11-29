@@ -11,20 +11,36 @@ namespace 贪吃蛇.Lesson5
 {
     internal class Map : IDraw
     {
-        private Wall[] walls;
+        public Wall[] walls;
 
         public Map()
         {
             walls = new Wall[Game.w + (Game.h - 3) * 2];
-            for (int i = 0; i < Game.h; i+=2)
+            int index = 0;
+
+            for (int i = 0; i < Game.w; i+=2)
             {
-                walls[i] = new Wall(i, 0);
+                walls[index] = new Wall(i, 0);
+                ++index;
+                walls[index] = new Wall(i, Game.h - 2);
+                ++index;
+            }
+
+            for (int i = 1; i < Game.h - 2; i++)
+            {
+                walls[index] = new Wall(0, i);
+                ++index;
+                walls[index] = new Wall(Game.w - 2, i);
+                ++index;
             }
         }
 
         public void Draw()
         {
-            throw new NotImplementedException();
+            for (int i = 0; i < walls.Length; i++)
+            {
+                walls[i].Draw();
+            }
         }
     }
 }

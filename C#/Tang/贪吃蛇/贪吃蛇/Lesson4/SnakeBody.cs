@@ -16,6 +16,12 @@ namespace 贪吃蛇.Lesson4
     internal class SnakeBody : GameObject
     {
         E_SnakeBody_Type type;
+
+        public SnakeBody(E_SnakeBody_Type type, int x, int y)
+        {
+            this.type = type;
+            this.pos = new Position(x, y);
+        }
         public override void Draw()
         {
             Console.SetCursorPosition(pos.x, pos.y);
