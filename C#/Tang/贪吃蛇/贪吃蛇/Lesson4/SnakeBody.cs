@@ -26,7 +26,7 @@ namespace 贪吃蛇.Lesson4
         {
             Console.SetCursorPosition(pos.x, pos.y);
             Console.ForegroundColor = type == E_SnakeBody_Type.Head ? ConsoleColor.Yellow : ConsoleColor.Green;
-            Console.WriteLine(type == E_SnakeBody_Type.Head ? "●" : "◆");
+            Console.Write(type == E_SnakeBody_Type.Head ? "●" : "◆");
         }
     }
 }

@@ -39,6 +39,7 @@ namespace 贪吃蛇.Lesson2
                 {
                     //结束逻辑
                     Game.ChangScene(E_SceneType.End);
+                    return;
                 }
 
                 snake.CheckEatFood(food);
