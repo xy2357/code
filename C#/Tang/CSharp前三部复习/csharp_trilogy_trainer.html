@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>唐老狮 C# 四部曲（前三部）交互式复习工作台</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    pre, code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    .tab-active {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+    }
+    .perspective { perspective: 1000px; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-4 md:p-6">
+  <div class="max-w-5xl mx-auto space-y-5">
+    <!-- Header & Progress Summary -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div>
+          <h1 class="text-lg font-bold tracking-tight">唐老狮 C# 四部曲（入门 · 基础 · 核心）复习工作台</h1>
+          <p class="text-xs text-[var(--muted-foreground)] mt-1">
+            拒绝重刷 177 集视频：先用 5 分钟筛出真盲区，再用主动回忆闪卡与排坑题定点爆破，无缝衔接第四部《C#进阶》。
+          </p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="btnExportWeak" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer">
+            复制薄弱项发给 AI 特训
+          </button>
+          <button id="btnResetAll" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-80 transition cursor-pointer">
+            重置进度
+          </button>
+        </div>
+      </div>
+
+      <!-- Copy Toast / Fallback -->
+      <div id="copyBanner" class="hidden rounded-lg p-3 bg-[var(--content)] border border-[var(--card-border)] text-xs space-y-2">
+        <div class="flex items-center justify-between">
+          <span id="copyMsg" class="font-medium text-[var(--success)]">已生成特训指令！可直接粘贴到左侧对话框发送：</span>
+          <button id="btnCloseBanner" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">关闭</button>
+        </div>
+        <textarea id="copyTextarea" readonly rows="3" class="w-full rounded p-2 bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)] font-mono"></textarea>
+      </div>
+
+      <!-- Mastery Bars -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1" id="masteryGrid"></div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="flex flex-wrap gap-2 border-b border-[var(--border)] pb-3" id="navTabs">
+      <button data-tab="checklist" class="tab-btn tab-active px-3.5 py-2 rounded-lg text-xs font-medium transition cursor-pointer">
+        1. 盲区体检清单 (32模块)
+      </button>
+      <button data-tab="flashcards" class="tab-btn bg-[var(--card)] border border-[var(--border)] px-3.5 py-2 rounded-lg text-xs font-medium transition cursor-pointer">
+        2. 主动回忆闪卡 (24张必背)
+      </button>
+      <button data-tab="quiz" class="tab-btn bg-[var(--card)] border border-[var(--border)] px-3.5 py-2 rounded-lg text-xs font-medium transition cursor-pointer">
+        3. 代码排坑快测 (10道高频坑)
+      </button>
+      <button data-tab="challenges" class="tab-btn bg-[var(--card)] border border-[var(--border)] px-3.5 py-2 rounded-lg text-xs font-medium transition cursor-pointer">
+        4. 以战代练微挑战 (3个实战)
+      </button>
+    </nav>
+
+    <!-- TAB 1: CHECKLIST -->
+    <section id="tab-checklist" class="space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+        <div class="flex flex-wrap gap-1.5" id="checklistFilters">
+          <button data-filter="all" class="filter-btn px-2.5 py-1 rounded text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">全部 (32)</button>
+          <button data-filter="weak" class="filter-btn px-2.5 py-1 rounded text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] cursor-pointer">待攻克 (模糊/忘了)</button>
+          <button data-filter="part4" class="filter-btn px-2.5 py-1 rounded text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] cursor-pointer">进阶强依赖</button>
+          <button data-filter="p1" class="filter-btn px-2.5 py-1 rounded text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] cursor-pointer">第一部·入门</button>
+          <button data-filter="p2" class="filter-btn px-2.5 py-1 rounded text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] cursor-pointer">第二部·基础</button>
+          <button data-filter="p3" class="filter-btn px-2.5 py-1 rounded text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] cursor-pointer">第三部·核心</button>
+        </div>
+        <span class="text-xs text-[var(--muted-foreground)]">点击任意条目展开「浓缩口诀 + 典型代码 + 原课集数」</span>
+      </div>
+
+      <div id="checklistContainer" class="space-y-2.5"></div>
+    </section>
+
+    <!-- TAB 2: FLASHCARDS -->
+    <section id="tab-flashcards" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+        <div class="flex flex-wrap gap-1.5" id="deckFilters">
+          <button data-deck="all" class="deck-btn px-2.5 py-1 rounded text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">全部闪卡</button>
+          <button data-deck="unmastered" class="deck-btn px-2.5 py-1 rounded text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] cursor-pointer">仅看未记住</button>
+          <button data-deck="p1" class="deck-btn px-2.5 py-1 rounded text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] cursor-pointer">入门</button>
+          <button data-deck="p2" class="deck-btn px-2.5 py-1 rounded text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] cursor-pointer">基础</button>
+          <button data-deck="p3" class="deck-btn px-2.5 py-1 rounded text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] cursor-pointer">核心</button>
+        </div>
+        <div class="text-xs text-[var(--muted-foreground)]" id="cardCounter">1 / 24</div>
+      </div>
+
+      <div id="flashcardBox" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-6 min-h-[280px] flex flex-col justify-between cursor-pointer select-none transition hover:border-[var(--primary)]">
+        <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+          <span id="cardTag" class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium"></span>
+          <span id="cardSideHint">先在脑中作答，点击卡片翻转查看答案</span>
+        </div>
+        <div id="cardFront" class="my-6 space-y-3">
+          <h3 id="cardQuestion" class="text-base font-bold leading-relaxed"></h3>
+        </div>
+        <div id="cardBack" class="hidden my-4 space-y-3 border-t border-[var(--card-border)] pt-4">
+          <div id="cardAnswer" class="text-sm leading-relaxed space-y-2"></div>
+          <pre id="cardCode" class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)] text-xs text-[var(--code-foreground)] overflow-x-auto"></pre>
+        </div>
+        <div class="flex items-center justify-between pt-3 border-t border-[var(--card-border)] text-xs">
+          <span id="cardMasteryBadge" class="text-[var(--muted-foreground)]">状态：待检验</span>
+          <span class="text-[var(--link)] font-medium" id="flipActionText">点击翻转 →</span>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex gap-2">
+          <button id="btnPrevCard" class="px-3.5 py-2 rounded-lg text-xs font-medium bg-[var(--card)] border border-[var(--border)] hover:opacity-80 cursor-pointer">← 上一张</button>
+          <button id="btnNextCard" class="px-3.5 py-2 rounded-lg text-xs font-medium bg-[var(--card)] border border-[var(--border)] hover:opacity-80 cursor-pointer">下一张 →</button>
+        </div>
+        <div class="flex gap-2">
+          <button id="btnCardRetry" class="px-3.5 py-2 rounded-lg text-xs font-medium bg-[var(--secondary)] text-[var(--warning)] border border-[var(--border)] hover:opacity-80 cursor-pointer">🤔 没答全，待会儿再背</button>
+          <button id="btnCardGotIt" class="px-3.5 py-2 rounded-lg text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer">✅ 秒答，记住了</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CODE TRAP QUIZ -->
+    <section id="tab-quiz" class="hidden space-y-4">
+      <div class="flex items-center justify-between bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 text-xs">
+        <span>看代码猜结果：专门针对唐老狮前三部最容易混淆的底层机制（不跑编译器，先心算！）</span>
+        <span id="quizScore" class="font-mono font-bold text-[var(--primary)]">得分: 0 / 10</span>
+      </div>
+      <div id="quizContainer" class="space-y-4"></div>
+    </section>
+
+    <!-- TAB 4: MINI CHALLENGES -->
+    <section id="tab-challenges" class="hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 text-xs text-[var(--muted-foreground)] leading-relaxed">
+        为什么做完《贪吃蛇》还是觉得前面忘了？因为教程是跟着敲的，而部分知识点在《贪吃蛇》里没登场。下面 3 个微挑战直接基于你在 <code class="text-[var(--code-foreground)]">F:\code\code\C#\Tang\贪吃蛇</code> 的现成代码改造，每个只需 25~40 分钟，写完抵得上重看 30 集视频。
+      </div>
+      <div id="challengesContainer" class="space-y-4"></div>
+    </section>
+  </div>
+
+  <script>
+    function esc(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    const STORAGE_KEY = 'tang_csharp_trilogy_v1';
+    const INITIAL_TOPICS = {
+      p1_var_mem: 'fuzzy', p1_escape: 'fuzzy', p1_cast: 'fuzzy',
+      p1_trycatch: 'fuzzy', p1_bitwise: 'fuzzy', p1_flow_random: 'fuzzy',
+      p2_enum: 'fuzzy', p2_arrays: 'fuzzy', p2_val_ref: 'ok',
+      p2_string_special: 'ok', p2_ref_out: 'forgot', p2_params_overload: 'forgot',
+      p2_recursion_sort: 'forgot', p2_struct: 'fuzzy',
+      p3_class_access: 'ok', p3_ctor_gc: 'fuzzy', p3_prop: 'ok',
+      p3_indexer: 'forgot', p3_static: 'fuzzy', p3_extension: 'forgot',
+      p3_op_overload: 'fuzzy', p3_inner_partial: 'forgot', p3_inherit_ctor: 'forgot',
+      p3_lsp: 'fuzzy', p3_boxing: 'forgot', p3_vob_new: 'fuzzy',
+      p3_abstract: 'fuzzy', p3_interface: 'fuzzy', p3_object_methods: 'fuzzy',
+      p3_string_sb: 'fuzzy', p3_comparisons: 'fuzzy', p3_oop_principles: 'fuzzy'
+    };
+    let state = { topics: Object.assign({}, INITIAL_TOPICS), cards: {}, quiz: {} };
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) state = Object.assign(state, JSON.parse(raw));
+    } catch (e) {}
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    const TOPICS = [
+      // Part 1: 入门 (6)
+      {
+        id: 'p1_var_mem', part: 'p1', partName: '入门', video: '入门 P12-P19', part4: false,
+        title: '变量本质、有符号/无符号与内存字节',
+        summary: '1字节=8位(bit)。有符号(sbyte/short/int/long)最高位是符号位；无符号(byte/ushort/uint/ulong)全存数值。float加f，decimal加m，const常量声明必须初始化且不能修改。',
+        code: 'sbyte sb = -128; // -128 ~ 127 (1字节)\nbyte b = 255;    // 0 ~ 255 (1字节)\nconst float PI = 3.14159f;'
+      },
+      {
+        id: 'p1_escape', part: 'p1', partName: '入门', video: '入门 P20-P21, P30', part4: false,
+        title: '转义字符、@取消转义与字符串格式化拼接',
+        summary: '常用转义：\\n换行、\\t制表符、\\0空字符、\\\\反斜杠。字符串前加 @ 可原样输出路径并支持跨行；$"{x}" 内插与 string.Format("{0}", x) 比频繁 + 拼接更清晰。',
+        code: 'string path = @"F:\\BaiduNetdiskDownload\\C#";\nstring msg = $"坐标: ({x}, {y})";'
+      },
+      {
+        id: 'p1_cast', part: 'p1', partName: '入门', video: '入门 P22-P25', part4: false,
+        title: '隐式转换 vs 显式转换三剑客（括号强转 / Parse / Convert）',
+        summary: '隐式：大范围装小范围（如 long <- int，float <- long，注意 decimal 不能隐式装 float/double！）。显式：(int) 直接截断小数不四舍五入且注意溢出；类型.Parse(str) 只转字符串；Convert.ToInt32() 万能互转且浮点数采用四舍六入五取偶/四舍五入。',
+        code: 'int a = (int)1.9f;           // 1（直接截断）\nint b = int.Parse("123");    // 字符串专转，格式错抛异常\nint c = Convert.ToInt32(1.6f); // 2（四舍五入）'
+      },
+      {
+        id: 'p1_trycatch', part: 'p1', partName: '入门', video: '入门 P26-P27', part4: false,
+        title: '异常捕获 try-catch-finally',
+        summary: 'try 放可能报错的代码（如 Parse 非法输入），报错立刻跳入 catch(Exception e)，finally 无论是否报错甚至 return 都会执行（常用于释放资源）。',
+        code: 'try { int n = int.Parse(Console.ReadLine()); }\ncatch (FormatException e) { Console.WriteLine(e.Message); }\nfinally { Console.WriteLine("执行完毕"); }'
+      },
+      {
+        id: 'p1_bitwise', part: 'p1', partName: '入门', video: '入门 P34-P39', part4: true,
+        title: '逻辑短路与位运算符（& | ^ ~ << >>）',
+        summary: '&& 一假即假短路，|| 一真即真短路。位运算对二进制逐位操作：& 有0则0（检测标志位）、| 有1则1（叠加状态）、^ 相同为0不同为1（开关取反）、~ 按位取反、<< 左移乘2^n、>> 右移除2^n（Unity LayerMask 必用！）。',
+        code: 'int state = (1 << 0) | (1 << 2); // 同时拥有状态0和状态2\nbool hasState2 = (state & (1 << 2)) != 0; // true'
+      },
+      {
+        id: 'p1_flow_random', part: 'p1', partName: '入门', video: '入门 P40-P56', part4: false,
+        title: '分支循环控制、break/continue 与 Random 随机数',
+        summary: 'while先判后执，do-while先执一次再判；switch注意贯穿与break；continue跳过本轮剩余代码进入下一轮。Random.Next(min, max) 是【左闭右开】[min, max)！',
+        code: 'Random r = new Random();\nint dice = r.Next(1, 7); // 生成 1~6，不含 7！'
+      },
+
+      // Part 2: 基础 (8)
+      {
+        id: 'p2_enum', part: 'p2', partName: '基础', video: '基础 P3-P4', part4: true,
+        title: '枚举 enum 声明及与 int / string 互转',
+        summary: '默认底层是 int，从0递增，可手动指定值。枚举强转 int：(int)E_Type.Normal；int 强转枚举：(E_Type)1；字符串转枚举：(E_Type)Enum.Parse(typeof(E_Type), "Normal")。',
+        code: 'enum E_Type { Normal = 0, Boss = 5, Elite } // Elite为6\nE_Type t = (E_Type)Enum.Parse(typeof(E_Type), "Boss");'
+      },
+      {
+        id: 'p2_arrays', part: 'p2', partName: '基础', video: '基础 P5-P10', part4: true,
+        title: '一维数组、二维数组 [,] vs 交错数组 [][]',
+        summary: '数组一旦定长不可变（扩容本质是 new 新数组搬家）。二维数组 int[,] 是矩形矩阵，用 arr.GetLength(0) 行、GetLength(1) 列；交错数组 int[][] 是“数组的数组”，每行长度可不同，行数 arr.Length，某行列数 arr[i].Length。',
+        code: 'int[,] matrix = new int[3, 4]; // GetLength(0)=3, GetLength(1)=4\nint[][] jagged = new int[3][];\njagged[0] = new int[] { 1, 2 };\njagged[1] = new int[] { 1, 2, 3, 4 };'
+      },
+      {
+        id: 'p2_val_ref', part: 'p2', partName: '基础', video: '基础 P11-P12', part4: true,
+        title: '值类型 vs 引用类型（栈与堆内存模型）',
+        summary: '值类型（数值/bool/char/enum/struct）：存在栈上（若作为类的字段则随对象在堆上），赋值拷贝真实内容，“它变我不变”。引用类型（string/数组/class/interface/委托）：栈存地址，堆存本体，赋值拷贝地址，“指向同一块堆内存，它变我也变”。',
+        code: 'int[] a = { 1, 2 };\nint[] b = a;   // 拷贝栈上地址，指向同一个堆数组\nb[0] = 99;     // a[0] 也变成 99！\nb = new int[]{ 5 }; // b改指新堆块，此时改b不再影响a'
+      },
+      {
+        id: 'p2_string_special', part: 'p2', partName: '基础', video: '基础 P13-P14', part4: true,
+        title: '特殊的引用类型 string（恒定性 / 不可变性）',
+        summary: 'string 虽是引用类型，但具备“它变我不变”的表现：每次对 string 重新赋值或拼接，不会改原堆内存，而是在堆上重新开辟新空间并修改栈指向！频繁修改会产生大量内存垃圾。',
+        code: 'string s1 = "唐老狮";\nstring s2 = s1;\ns2 = "C#"; // s2指向新堆空间，s1 依然是 "唐老狮"'
+      },
+      {
+        id: 'p2_ref_out', part: 'p2', partName: '基础', video: '基础 P17-P18', part4: true,
+        title: '函数参数修饰符 ref 与 out 的核心区别',
+        summary: '两者都按引用传参（给实参起别名，函数内 re-new 引用类型也会改外部指向！）。核心区别：① ref 传入前【必须初始化】，函数内【可改可不改】；② out 传入前【不用初始化】，函数内【必须在返回前赋值】。',
+        code: 'void TestRef(ref int x) { /* 可不改 */ }\nvoid TestOut(out int y) { y = 10; /* 内部必须赋值 */ }'
+      },
+      {
+        id: 'p2_params_overload', part: 'p2', partName: '基础', video: '基础 P19-P22', part4: false,
+        title: '变长参数 params、默认参数与函数重载',
+        summary: 'params T[] 只能是最后一个参数且最多一个；默认参数必须靠右放。函数重载：同作用域同名，参数【数量、类型、顺序】至少一个不同，与返回值类型无关（仅返回值不同不能构成重载！）。',
+        code: 'int CalcSum(string tag = "默认", params int[] nums) {\n    int sum = 0;\n    for (int i = 0; i < nums.Length; i++) sum += nums[i];\n    return sum;\n}'
+      },
+      {
+        id: 'p2_recursion_sort', part: 'p2', partName: '基础', video: '基础 P23-P24, P27-P30', part4: true,
+        title: '递归函数三要素、冒泡排序与选择排序',
+        summary: '递归必须有结束条件且每次调用向结束条件靠近，否则 StackOverflow。冒泡：相邻两两比较，每轮把极值冒到末尾（可加 isSort 提前退出优化）；选择：每轮记录极值索引 index，内层循环结束后只交换一次。',
+        code: '// 选择排序核心：每轮找最大值下标，最后交换1次\nfor (int m = 0; m < arr.Length - 1; m++) {\n    int index = 0;\n    for (int n = 1; n < arr.Length - m; n++)\n        if (arr[index] < arr[n]) index = n;\n    if (index != arr.Length - 1 - m)\n        (arr[index], arr[arr.Length - 1 - m]) = (arr[arr.Length - 1 - m], arr[index]);\n}'
+      },
+      {
+        id: 'p2_struct', part: 'p2', partName: '基础', video: '基础 P25-P26', part4: true,
+        title: '结构体 struct 语法规则与使用场景',
+        summary: '值类型，适合轻量数据集合（如坐标 Position、Vector3）。结构体不能继承其他类/结构体（但可实现接口），有参构造中必须初始化所有成员，不能在声明字段时直接赋初值（旧版C#规范，唐老狮重点强调）。',
+        code: 'struct Position {\n    public int x; public int y;\n    public Position(int x, int y) { this.x = x; this.y = y; }\n}'
+      },
+
+      // Part 3: 核心 (18)
+      {
+        id: 'p3_class_access', part: 'p3', partName: '核心', video: '核心 P3-P8', part4: true,
+        title: '类与对象、成员变量默认值与访问修饰符',
+        summary: 'class 默认 internal，成员默认 private。修饰符范围：public(公开) > internal(同程序集) > protected(自己和子类) > private(仅自己)。数值字段默认0，bool默认false，引用类型默认null。',
+        code: 'class Role {\n    private int hp;       // 仅内部\n    protected int atk;    // 内部+子类\n    public string Name;   // 外部可访问\n}'
+      },
+      {
+        id: 'p3_ctor_gc', part: 'p3', partName: '核心', video: '核心 P9-P10', part4: true,
+        title: '构造函数重载(:this)、析构函数与 GC 垃圾回收机制',
+        summary: '一旦手写有参构造，默认无参构造就会顶掉失效！可用 : this(...) 复用构造逻辑。GC只管【堆(Heap)】不管栈；堆分 0代、1代、2代，0代满触发回收，幸存对象搬迁压缩并升代，大对象(>=85KB)直接进2代堆(LOH)。',
+        code: 'class Person {\n    public Person() { }\n    public Person(int age) : this() { /* 先走无参构造 */ }\n    ~Person() { /* 析构函数：GC回收时调用 */ }\n}'
+      },
+      {
+        id: 'p3_prop', part: 'p3', partName: '核心', video: '核心 P11-P12', part4: true,
+        title: '成员属性 get / set、自动属性与访问权限控制',
+        summary: '保护成员变量，解决 public 太暴露、private 读写繁琐的问题。get/set 内用 value 代表外部传入值（注意别在 get 里 return 属性自己，会无限递归栈溢出！）。可设 public int Hp { get; private set; } 外读内写。',
+        code: 'private int hp;\npublic int Hp {\n    get { return hp; }\n    set { hp = value < 0 ? 0 : value; }\n}'
+      },
+      {
+        id: 'p3_indexer', part: 'p3', partName: '核心', video: '核心 P13-P14', part4: true,
+        title: '索引器 this[参数]（让对象像数组一样访问）',
+        summary: '语法：访问修饰符 返回值 this[参数列表] { get; set; }。索引器支持重载（比如同时支持 this[int i] 和 this[string key]），是第四部《进阶》List 和 Dictionary 支持 [] 访问的底层原理！',
+        code: 'class Inventory {\n    private Item[] items = new Item[10];\n    public Item this[int index] {\n        get => items[index];\n        set => items[index] = value;\n    }\n}'
+      },
+      {
+        id: 'p3_static', part: 'p3', partName: '核心', video: '核心 P15-P18', part4: true,
+        title: '静态成员、静态类与静态构造函数',
+        summary: 'static 与程序同生共死（存静态存储区），滥用会导致内存常驻不释放！静态函数不能直接访问非静态成员；非静态函数可以访问静态成员。静态构造函数：无访问修饰符、无参数、首次使用该类时自动调用且【全局只执行1次】！',
+        code: 'class Config {\n    public static readonly int MaxCount;\n    static Config() { MaxCount = 100; } // 无public、无参、只调一次\n}'
+      },
+      {
+        id: 'p3_extension', part: 'p3', partName: '核心', video: '核心 P19-P20', part4: true,
+        title: '拓展方法（为现有非静态类型动态“挂载”方法）',
+        summary: '三大铁律：必须写在【非泛型静态类】中的【静态方法】，第一个参数用【this 被拓展类型 参数名】修饰！若拓展方法与类原有实例方法签名相同，优先调用类原有方法。不能为静态类写拓展方法。',
+        code: 'static class IntExtensions {\n    public static void SpeakValue(this int val, string prefix) {\n        Console.WriteLine($"{prefix}: {val}");\n    }\n}\n// 调用：int a = 10; a.SpeakValue("血量");'
+      },
+      {
+        id: 'p3_op_overload', part: 'p3', partName: '核心', video: '核心 P21-P22', part4: false,
+        title: '运算符重载 public static 返回值 operator 符号',
+        summary: '必须是 public static，参数中至少有一个是当前类/结构体类型。比较运算符必须【成对重载】（重载了 == 就必须重载 !=；< 与 > 成对）。不能重载 =、&&、||、[]、()、.、?:。',
+        code: 'public static bool operator ==(Position a, Position b)\n    => a.x == b.x && a.y == b.y;\npublic static bool operator !=(Position a, Position b)\n    => !(a == b);'
+      },
+      {
+        id: 'p3_inner_partial', part: 'p3', partName: '核心', video: '核心 P23', part4: false,
+        title: '内部类与分部类 partial / 分部方法',
+        summary: '内部类写在另一个类里面，用于紧密从属关系。partial 可把同一个类、结构体或接口拆分在多个脚本文件中（需同命名空间、同访问修饰符），编译时自动合并为一个类。',
+        code: 'public partial class Player { public int hp; }\npublic partial class Player { public void Move() {} }'
+      },
+      {
+        id: 'p3_inherit_ctor', part: 'p3', partName: '核心', video: '核心 P24-P25, P28-P29, P32', part4: true,
+        title: '继承规则、继承中的构造函数顺序(:base)与密封类 sealed',
+        summary: 'C#类继承具【单根性】（只能1个直接父类）和【传递性】。实例化子类时：构造函数【先执行父类的，再执行子类的】！若父类删掉了无参构造，子类构造必须显式用 : base(参数) 指定调用父类的有参构造。sealed 修饰的类绝育不可被继承。',
+        code: 'class Father { public Father(int i) {} }\nclass Son : Father {\n    public Son(int i) : base(i) {} // 必须显式调base(i)\n}'
+      },
+      {
+        id: 'p3_lsp', part: 'p3', partName: '核心', video: '核心 P26-P27', part4: true,
+        title: '里氏替换原则与 is / as 安全类型转换',
+        summary: '任何父类出现的地方，子类都可以替代（父类容器装子类对象：Monster m = new Boss()）。此时 m 只能点出父类成员，想调子类特有成员用：is 判断类型返回 bool，as 转换成功返回子类对象、失败返回 null（不抛异常！）。',
+        code: 'Monster m = new Boss();\nif (m is Boss) {\n    (m as Boss).Skill();\n}'
+      },
+      {
+        id: 'p3_boxing', part: 'p3', partName: '核心', video: '核心 P30-P31', part4: true,
+        title: '万物之父 object 与装箱(Boxing) / 拆箱(Unboxing)',
+        summary: '用 object 存【值类型】叫装箱（栈内存拷贝到堆内存，开辟新对象）；把装过箱的 object 强转回【原值类型】叫拆箱（堆内存拷贝回栈，且拆箱类型必须与装箱时完全一致！）。好处是统一存储，坏处是堆栈搬家极其耗性能（第四部泛型的诞生原因！）。',
+        code: 'int i = 3;\nobject obj = i;   // 装箱：栈 -> 堆\nint j = (int)obj; // 拆箱：堆 -> 栈（若写 (float)obj 会抛InvalidCastException！）'
+      },
+      {
+        id: 'p3_vob_new', part: 'p3', partName: '核心', video: '核心 P34-P35, P40', part4: true,
+        title: '多态 vob（virtual / override / base）vs new 隐藏方法',
+        summary: '父类标 virtual，子类标 override 重写（内部可用 base.方法() 保留父类行为），sealed override 可禁止孙子类继续重写。核心坑点：当 Father f = new Son() 时，override 调的是【Son 的方法】（真多态），而用 new 隐藏方法调的是【Father 的方法】（看容器类型）！',
+        code: 'Father f = new Son();\nf.SpeakVirtual(); // 若Son是override -> 执行Son；若Son是new -> 执行Father！'
+      },
+      {
+        id: 'p3_abstract', part: 'p3', partName: '核心', video: '核心 P36-P37', part4: true,
+        title: '抽象类与抽象方法 abstract',
+        summary: 'abstract 类不能被 new 实例化，但可以遵循里氏替换装子类。abstract 方法只能写在抽象类里、【没有方法体】、不能是 private；普通非抽象子类继承后【必须用 override 实现所有抽象方法】（除非子类也是抽象类）。',
+        code: 'abstract class GameObject {\n    public abstract void Draw(); // 无函数体，子类必须 override\n}'
+      },
+      {
+        id: 'p3_interface', part: 'p3', partName: '核心', video: '核心 P38-P39', part4: true,
+        title: '接口 interface 与显式实现接口',
+        summary: '行为规范契约（命名常以 I 开头）。传统C#接口不能包含成员变量和构造函数，可含方法、属性、索引器、事件。一个类只能继承1个基类，但可实现多个接口（基类必须写在接口前面）。当两个接口有同名方法时，用【接口名.方法名()】显式实现（无 public，调用时需先转为对应接口）。',
+        code: 'class SuperMan : Person, IFly, IAtk {\n    void IFly.Act() { /* 仅通过 (s as IFly).Act() 调用 */ }\n    void IAtk.Act() { /* 仅通过 (s as IAtk).Act() 调用 */ }\n}'
+      },
+      {
+        id: 'p3_object_methods', part: 'p3', partName: '核心', video: '核心 P43-P44', part4: true,
+        title: 'object 中的四大方法（Equals / GetType / MemberwiseClone / ToString）',
+        summary: '① ReferenceEquals 永远比是否是同一堆地址；虚方法 Equals 默认值类型比值、引用类型比地址（string重写为比字符）；② GetType() 获取运行期 Type 对象（第四部《反射》唯一入口！）；③ MemberwiseClone() 保护方法，执行【浅拷贝】：值类型字段拷一份，引用类型字段【仍共用同一个地址】！',
+        code: '// 浅拷贝陷阱：克隆出的对象修改其内部引用类型成员，原对象也会跟着变！\npublic Enemy Clone() => this.MemberwiseClone() as Enemy;'
+      },
+      {
+        id: 'p3_string_sb', part: 'p3', partName: '核心', video: '核心 P45-P48', part4: false,
+        title: 'string 高频方法 vs StringBuilder 扩容原理',
+        summary: 'string 必会：IndexOf、Substring(start, len)、Split、Replace、Trim、ToUpper/Lower（注意：全部返回新字符串，原串不变！）。频繁增删拼接用 StringBuilder：内部维护字符缓冲区，装满时自动按【2倍容量】扩容，大幅减少 GC 垃圾。',
+        code: 'string s = "Hello,World";\ns.Replace("World", "C#"); // 注意！没接返回值，s 还是 "Hello,World"！\nStringBuilder sb = new StringBuilder(32);\nsb.Append("Hello").Append(" C#");'
+      },
+      {
+        id: 'p3_comparisons', part: 'p3', partName: '核心', video: '核心 P49-P50', part4: true,
+        title: '两大终极面试对比：struct vs class ＆ 抽象类 vs 接口',
+        summary: '【struct vs class】值/栈 vs 引用/堆；无继承/无析构/不能protected vs 单继承封装多态；轻量纯数据 vs 复杂逻辑实体。【抽象类 vs 接口】“是什么(is-a)”抽取共性基类(单继承、可含字段和构造) vs “能干什么(can-do)”跨体系行为规范(多实现)。',
+        code: '// 蛇的坐标 Position -> struct（频繁拷贝的值数据）\n// 墙/食物基类 GameObject -> abstract class（共性字段 pos）\n// 绘制行为 IDraw -> interface（Snake 不继承 GameObject 也能画！）'
+      },
+      {
+        id: 'p3_oop_principles', part: 'p3', partName: '核心', video: '核心 P53-P54', part4: false,
+        title: 'UML 类图关系与面向对象七大原则',
+        summary: '高内聚、低耦合。七大原则：单一职责(SRP)、开闭原则(OCP: 对扩展开放，对修改关闭——总纲！)、里氏替换(LSP)、依赖倒置(DIP: 面向接口/抽象编程而非具体实现)、接口隔离(ISP: 小接口优于胖接口)、迪米特最少知识原则(LoD)、合成复用原则(优先组合/聚合而非盲目继承)。',
+        code: '// 贪吃蛇 Game.nowScene 类型声明为 ISceneUpdate 接口而非具体场景类\n// 这正是【依赖倒置原则 + 开闭原则】的体现！'
+      }
+    ];
+
+    const FLASHCARDS = [
+      { id: 'c1', part: 'p1', tag: '入门 · 类型转换', q: '(int)1.9f、int.Parse("123") 和 Convert.ToInt32(1.9f) 三者有什么核心区别？',
+        a: '1. (int)1.9f：括号强转数值，直接截断小数点后部分，结果是 1（不能直接强转 string）。\n2. int.Parse(str)：专门把合法整数格式的字符串转为 int，传 "1.9" 或非数字会抛异常。\n3. Convert.ToInt32(val)：支持各种类型互转，转浮点数时会四舍五入（四舍六入五取偶），Convert.ToInt32(1.9f) 结果是 2，且传 null 返回 0。',
+        code: 'int a = (int)1.9f;           // 1\nint b = Convert.ToInt32(1.9f); // 2' },
+      { id: 'c2', part: 'p1', tag: '入门 · 位运算', q: '在游戏开发中，如何用位运算符叠加多个状态、判断是否包含某个状态？',
+        a: '用左移 1 << n 定义独立的二进制位标志：\n• 叠加状态用【按位或 |】：state |= Flag\n• 检测状态用【按位与 &】：(state & Flag) != 0\n• 移除状态用【与上取反 & ~】：state &= ~Flag',
+        code: 'int Walk = 1 << 0; // 0001\nint Poison = 1 << 1; // 0010\nint s = Walk | Poison; // 0011 叠加\nbool isPoison = (s & Poison) != 0; // true' },
+      { id: 'c3', part: 'p1', tag: '入门 · 随机数', q: 'Random r = new Random(); r.Next(1, 10) 生成的整数范围是多少？循环里连续 new Random() 有什么坑？',
+        a: '1. Next(min, max) 是【左闭右开】，r.Next(1, 10) 只会生成 1 到 9（包含1，不包含10）！\n2. 若在高速 for 循环里反复 new Random()，旧版 .NET 因时间种子相同可能刷出一连串相同的数且浪费堆内存，应在外部只 new 一次复用。',
+        code: 'Random r = new Random();\nint num = r.Next(1, 10); // [1, 9]' },
+      { id: 'c4', part: 'p2', tag: '基础 · 数组', q: '二维数组 int[,] 和交错数组 int[][] 在内存结构与获取行列长度上有什么区别？',
+        a: '• 二维数组 int[3,4]：整齐的矩形块，每行长度相同。行数用 arr.GetLength(0)，列数用 arr.GetLength(1)。\n• 交错数组 int[3][]：本质是“装一维数组的一维数组”，每一行需要单独 new，每行长度可以不同！行数用 arr.Length，第 i 行的列数用 arr[i].Length。',
+        code: 'int[,] a = new int[2, 3]; // a.GetLength(0) -> 2, a.GetLength(1) -> 3\nint[][] b = new int[2][]; // b.Length -> 2' },
+      { id: 'c5', part: 'p2', tag: '基础 · 栈与堆', q: '哪些类型属于值类型？哪些属于引用类型？赋值时栈和堆分别发生了什么？',
+        a: '• 值类型：所有数值类型(int/float等)、bool、char、enum(枚举)、struct(结构体)。直接存数据，赋值拷贝完整副本，“它变我不变”。\n• 引用类型：string、数组、class(类)、interface(接口)、delegate(委托)。栈上存引用地址，堆上存真实数据，赋值只拷贝栈上的地址，两个变量指向同一块堆空间，“改堆内成员则它变我也变”。',
+        code: '// 贪吃蛇里 Position 是 struct，所以 bodys[i].pos = bodys[i-1].pos 是安全的值拷贝！' },
+      { id: 'c6', part: 'p2', tag: '基础 · 特殊引用类型', q: '既然 string 是引用类型，为什么 string s2 = s1; s2 = "新值"; 之后 s1 没有跟着变？',
+        a: '因为 string 具有【不可变性（恒定性）】！对 s2 重新赋值或拼接时，底层并不是去修改原堆内存里的字符，而是在堆上【新开一块空间】存入 "新值"，再把 s2 栈上的地址改指新空间；s1 依然指向原来的堆内存。',
+        code: 'string s1 = "Old";\nstring s2 = s1;\ns2 = "New"; // 堆上新建 "New"，s1 仍为 "Old"' },
+      { id: 'c7', part: 'p2', tag: '基础 · 函数传参', q: '函数传参时，普通传 int[] arr 和加了 ref 的 ref int[] arr 有什么本质区别？',
+        a: '• 普通 int[] arr：按值传递“引用地址的副本”。在函数内改元素 arr[0] = 99 会影响外部（改的是同一块堆）；但如果在函数内写 arr = new int[]{9}，只是改了形参自己的指向，外部实参【不变】！\n• ref int[] arr：直接传递外部变量本身的地址别名！不仅改元素影响外部，就算在函数内 arr = new int[]{9}，外部实参也会跟着指向新数组！',
+        code: 'void Reset(int[] a) { a = new int[]{ 9 }; }       // 外部不变！\nvoid ResetRef(ref int[] a) { a = new int[]{ 9 }; } // 外部指向新数组！' },
+      { id: 'c8', part: 'p2', tag: '基础 · ref 与 out', q: 'ref 和 out 的两个核心语法区别是什么？各自典型用途是什么？',
+        a: '1. 传入前：ref 变量【必须先初始化】；out 变量【不需要初始化】（就算赋了值进函数也会被视为未赋值）。\n2. 函数内：ref 参数在函数内【可改可不改】；out 参数在函数结束前【必须被赋值】。\n用途：ref 适合“既读原值又改原值”；out 适合“让一个函数额外带回多个返回值”（如 int.TryParse(str, out int res)）。',
+        code: 'int x = 1; ChangeRef(ref x);\nint y;     GetOut(out y); // y 无需初始化，函数内必赋值' },
+      { id: 'c9', part: 'p2', tag: '基础 · 函数重载', q: '构成“函数重载”的条件是什么？仅仅返回值不同算重载吗？ref 和 out 能构成重载吗？',
+        a: '在同一作用域内，函数名相同，且参数的【数量、类型、顺序】至少有一项不同。\n• 仅仅返回值类型不同，或仅形参名字不同，【不能】构成重载（报错）！\n• 同类型无修饰符与有 ref/out 可以构成重载；但同一个位置仅把 ref 换成 out 【不能】同时重载（CLR层面都是按引用传址）。',
+        code: 'void Test(int a) {}\nvoid Test(ref int a) {} // OK\n// void Test(out int a) {} // 与 ref int 冲突，报错！' },
+      { id: 'c10', part: 'p3', tag: '核心 · 构造与GC', q: 'C# 的 GC（垃圾回收）管栈还是管堆？简述 0代、1代、2代内存回收机制。',
+        a: 'GC 只管理【托管堆（Heap）】内存（栈内存随函数出栈自动释放）。\n• 新 new 出的小对象都在【0代】；\n• 当 0代满时触发 GC，标记不可达垃圾并释放，把幸存对象搬迁压缩（防内存碎片）并晋升到【1代】；\n• 1代满时回收 0代+1代，幸存者升入【2代】；大对象（>=85KB）直接分配在 2代大对象堆且默认不轻易搬迁。',
+        code: 'GC.Collect(); // 手动触发GC（一般仅在场景加载切换时调用）' },
+      { id: 'c11', part: 'p3', tag: '核心 · 成员属性', q: '写成员属性 get / set 时，最容易写出 StackOverflowException（栈溢出）的死循环代码长什么样？',
+        a: '在手写逻辑的属性中，不小心在 get 里 return 了【属性名自己】（首字母大写），或在 set 里给【属性名自己】赋值，导致无限递归调用属性自身！必须操作背后的私有字段（小写）。',
+        code: 'private int age;\npublic int Age {\n    get { return age; } // 千万别写成 return Age; ！\n    set { age = value; } // 千万别写成 Age = value; ！\n}' },
+      { id: 'c12', part: 'p3', tag: '核心 · 索引器', q: '索引器的语法怎么写？它能重载吗？',
+        a: '语法：访问修饰符 返回值类型 this[参数类型 参数名] { get { ... } set { ... } }。\n索引器【可以重载】！比如一个背包类既可以通过 int 下标访问 item[0]，也可以通过物品名访问 item["血瓶"]，甚至支持二维索引 item[x, y]。',
+        code: 'public string this[int index] {\n    get { return arr[index]; }\n    set { arr[index] = value; }\n}' },
+      { id: 'c13', part: 'p3', tag: '核心 · 静态构造函数', q: '静态构造函数（static 类名()）有哪 4 个必须记住的特点？',
+        a: '1. 【不能有访问修饰符】（连 public / private 都不能写）；\n2. 【不能有任何参数】（因此也不能重载）；\n3. 在首次访问该类的静态成员或首次 new 该类实例之前由系统自动调用，且整个程序生命周期内【只执行一次】；\n4. 普通类（非静态类）里【也可以写】静态构造函数，用来初始化静态成员！',
+        code: 'class Monster {\n    public static int TotalCount;\n    static Monster() { TotalCount = 0; } // 首次用Monster时只跑1次\n}' },
+      { id: 'c14', part: 'p3', tag: '核心 · 拓展方法', q: '写出一个合法的“拓展方法”必须满足哪 3 个硬性条件？',
+        a: '1. 所在的类必须是【非泛型的静态类】（static class，且在顶层非嵌套）；\n2. 方法本身必须是【静态方法】（static）；\n3. 方法的第一个参数必须用【this 关键字 + 被拓展的类型】修饰（如 this string str）。',
+        code: 'public static class ArrayExt {\n    public static bool IsEmpty(this Array arr) => arr == null || arr.Length == 0;\n}' },
+      { id: 'c15', part: 'p3', tag: '核心 · 继承构造顺序', q: '子类继承父类时，new 一个子类对象的构造函数执行顺序是什么？什么时候子类必须显式写 : base(...)？',
+        a: '1. 顺序永远是【先执行父类的构造函数（从最顶层祖宗一路往下），最后才执行子类自己的构造函数体】！\n2. 子类构造默认隐式调父类的无参构造 : base()；一旦父类写了有参构造把默认无参构造顶掉了，子类就必须显式写 : base(参数) 指定调用父类的某个有参构造，否则编译报错！',
+        code: 'class Weapon { public Weapon(string name) {} }\nclass Gun : Weapon {\n    public Gun() : base("手枪") {} // 不写 : base(...) 必报错！\n}' },
+      { id: 'c16', part: 'p3', tag: '核心 · 里氏替换', q: '里氏替换中，强制转换 (Boss)m 和 m as Boss 有什么区别？值类型能用 as 吗？',
+        a: '• (Boss)m：若 m 实际是 Goblin，运行时直接崩溃抛 InvalidCastException 异常。\n• m as Boss：转换成功返回 Boss 引用，转换失败【返回 null 而不抛异常】（更安全，常配合判空使用）。\n• 注意：as 只能用于【引用类型或可空类型】，不能写 obj as int（因为 int 不能接收 null）！',
+        code: 'Boss b = monster as Boss;\nb?.Skill(); // 安全调用' },
+      { id: 'c17', part: 'p3', tag: '核心 · 装箱与拆箱', q: '什么是装箱和拆箱？int i = 10; object o = i; double d = (double)o; 这段代码能跑通吗？',
+        a: '• 值类型存入 object（或它实现的接口）叫装箱（栈拷到堆）；从 object 强转回值类型叫拆箱（堆拷回栈）。\n• 那段代码会【运行时报错 InvalidCastException】！拆箱铁律：以什么值类型装进去的，【必须先以完全相同的值类型拆出来】，必须写成 double d = (int)o; ！',
+        code: 'int i = 10;\nobject o = i;          // 装箱为 int\ndouble d = (int)o;     // 必须先按 (int) 拆箱，再隐式转 double！' },
+      { id: 'c18', part: 'p3', tag: '核心 · 多态 vob', q: 'Father f = new Son(); 当 Son 用 override 重写方法 vs 用 new 隐藏同名方法时，f.Speak() 分别执行谁的？',
+        a: '• 若 Father 是 virtual、Son 是【override】：走运行时动态绑定（多态），f.Speak() 执行【Son 的方法】！\n• 若 Son 是【new】（或不写默认隐藏）：走编译期静态绑定（看左侧容器类型），f.Speak() 执行【Father 的方法】！',
+        code: 'Father f = new Son();\nf.VirtualOverrideMethod(); // 输出 Son\nf.NewHiddenMethod();       // 输出 Father！' },
+      { id: 'c19', part: 'p3', tag: '核心 · 抽象类与接口', q: '抽象类可以实现接口吗？你是如何在《贪吃蛇》的 GameObject 里把接口和抽象类结合起来的？',
+        a: '完全可以！而且可以把接口方法映射为【abstract 抽象方法】，自己不写具体实现，强迫继承它的非抽象子类去 override。\n在《贪吃蛇》中：GameObject : IDraw 写了 public abstract void Draw(); 这样 Wall、Food、SnakeBody 继承 GameObject 后既共享了 pos 坐标字段，又统一了 Draw 多态接口！',
+        code: 'interface IDraw { void Draw(); }\nabstract class GameObject : IDraw {\n    public Position pos;\n    public abstract void Draw(); // 把接口方法转交子类实现\n}' },
+      { id: 'c20', part: 'p3', tag: '核心 · 显式实现接口', q: '如果一个类同时实现了 IA 和 IB 两个接口，两个接口里都有 void Fly()，怎么让它们表现出不同逻辑？',
+        a: '使用【显式实现接口】：不写 public，写成 void IA.Fly() { ... } 和 void IB.Fly() { ... }。\n注意：显式实现的方法属于接口私有契约，类的实例直接点 obj.Fly() 点不出来，必须先转为对应接口 (obj as IA).Fly() 才能调用！',
+        code: 'class BirdPlane : IBird, IPlane {\n    void IBird.Fly() => Console.WriteLine("扇翅膀飞");\n    void IPlane.Fly() => Console.WriteLine("喷气飞");\n}' },
+      { id: 'c21', part: 'p3', tag: '核心 · object方法', q: 'object.MemberwiseClone() 实现的是深拷贝还是浅拷贝？两者有什么区别？',
+        a: '是【浅拷贝】！\n• 浅拷贝：新对象的值类型字段（及 string 表现上）独立复制一份；但新对象内部的【引用类型字段】只拷贝了地址，和原对象的引用字段指向堆里同一个子对象！改其中一个的引用成员内部数据，另一个也会跟着变。\n• 深拷贝：把内部引用类型成员也层层重新 new 一份完全独立的对象。',
+        code: '// 浅拷贝后：clone.Bag == origin.Bag 为 true（共用同一个背包实例！）' },
+      { id: 'c22', part: 'p3', tag: '核心 · 字符串', q: 'string str = "abc"; str.Replace("a", "z"); Console.WriteLine(str); 输出什么？为什么频繁拼接要用 StringBuilder？',
+        a: '输出依然是【"abc"】！因为 string 的不可变性决定了 Replace / Substring / Trim 等所有操作都【不会修改原字符串】，而是返回新字符串，必须写 str = str.Replace(...) 接住返回值！\nStringBuilder 内部维护可变 char 数组缓冲区，不够时才成倍扩容，避免了每次拼接都在堆上制造垃圾字符串。',
+        code: 'string str = "abc";\nstr = str.Replace("a", "z"); // 必须重新接返回值，才是 "zbc"' },
+      { id: 'c23', part: 'p3', tag: '核心 · 终极对比1', q: '请快速说出 结构体（struct）和 类（class）最关键的 5 个区别！',
+        a: '1. 存储与类型：struct 是值类型（栈），class 是引用类型（堆）；\n2. 继承与多态：struct 不能继承其他类/结构体（隐式 sealed，但能实现接口），class 支持单继承与封装继承多态；\n3. 构造函数：struct 默认无参构造始终存在不能顶掉，class 一旦写有参构造就会顶掉无参构造；\n4. 析构与修饰符：struct 没有析构函数、成员不能用 protected；\n5. 赋值开销：大 struct 频繁赋值拷贝栈数据耗CPU，小数据用 struct 省去了堆分配与 GC 压力。',
+        code: '// 轻量纯数据（坐标、颜色、矩形）选 struct；复杂业务与继承体系选 class' },
+      { id: 'c24', part: 'p3', tag: '核心 · 终极对比2', q: '抽象类（abstract class）和 接口（interface）在实际设计时怎么选？',
+        a: '口诀：【对象共性选抽象类（is-a 是什么），跨类行为选接口（can-do 能干什么）】。\n• 抽象类：单继承，能包含成员变量、构造函数、普通方法和虚/抽象方法，适合同一家族（如 Monster -> Boss / Goblin）提炼共有属性和模板逻辑。\n• 接口：多实现，不关心继承血统（如墙壁 Wall、食物 Food、玩家 UI 毫无血缘关系，但都能实现 IDraw 绘制接口）。',
+        code: '// 贪吃蛇：Wall 和 Food 共用 pos 继承 GameObject（抽象类）；Snake 独立实现 IDraw（接口）' }
+    ];
+
+    const QUIZZES = [
+      {
+        id: 'q1', title: '1. 引用类型传参 vs ref 引用类型传参（基础 P11 & P17）',
+        code: 'static void FuncA(int[] arr) { arr[0] = 10; arr = new int[] { 99, 100 }; }\nstatic void FuncB(ref int[] arr) { arr = new int[] { 77, 88 }; }\n\nstatic void Main() {\n    int[] nums = { 1, 2 };\n    FuncA(nums);\n    int x = nums[0];\n    FuncB(ref nums);\n    int y = nums[0];\n    Console.WriteLine($"{x}, {y}");\n}',
+        options: ['99, 77', '10, 77', '1, 2', '10, 10'],
+        answer: 1,
+        explain: 'FuncA 没有 ref：arr[0] = 10 修改了堆里的原数组（所以 x 为 10），随后的 arr = new int[]{99,100} 只是让局部形参改指新堆块，不影响 Main 里的 nums。FuncB 带了 ref：直接把 Main 里的 nums 改指向新数组 {77, 88}，所以 y 为 77！'
+      },
+      {
+        id: 'q2', title: '2. 特殊的引用类型 string 与普通数组对比（基础 P13）',
+        code: 'static void Modify(string s, int[] a) {\n    s += "World";\n    a[0] += 5;\n}\nstatic void Main() {\n    string str = "Hello";\n    int[] arr = { 1 };\n    Modify(str, arr);\n    Console.WriteLine($"{str}-{arr[0]}");\n}',
+        options: ['HelloWorld-6', 'Hello-1', 'Hello-6', 'HelloWorld-1'],
+        answer: 2,
+        explain: 'string 具有不可变性，s += "World" 在堆上新建了字符串并改了形参 s 的指向，外部 str 依然是 "Hello"；而 int[] 改元素 a[0] += 5 直接改了共享堆内存，arr[0] 变为 6。'
+      },
+      {
+        id: 'q3', title: '3. 如果《贪吃蛇》里的 Position 把 struct 改成 class 会怎样？（基础 P25 & 核心 P49）',
+        code: 'class Pos { public int x, y; public Pos(int x, int y){ this.x=x; this.y=y; } }\n// 假设蛇有2节：bodys[0]在(4,0)，bodys[1]在(2,0)\nbodys[1].pos = bodys[0].pos; // 身体跟上蛇头旧位置\nbodys[0].pos.x += 2;         // 蛇头向右走一步\nConsole.WriteLine($"{bodys[0].pos.x}, {bodys[1].pos.x}");',
+        options: ['6, 4（正常一前一后）', '6, 6（蛇身与蛇头永远重叠在一起！）', '4, 4', '编译报错'],
+        answer: 1,
+        explain: '如果 Pos 是 class（引用类型），bodys[1].pos = bodys[0].pos 拷贝的是堆地址！从此第二节和蛇头共用同一个 Pos 实例，蛇头 x += 2 时，第二节的 x 也跟着变成 6！这就是为什么《贪吃蛇》里的 Position 用 struct（值拷贝）如此巧妙！'
+      },
+      {
+        id: 'q4', title: '4. 继承中的构造函数执行顺序（核心 P28）',
+        code: 'class A { public A() { Console.Write("1"); } }\nclass B : A {\n    public B() : this(9) { Console.Write("2"); }\n    public B(int x) { Console.Write("3"); }\n}\n// 执行 new B(); 控制台依次输出什么？',
+        options: ['132', '231', '123', '321'],
+        answer: 0,
+        explain: 'new B() 触发 : this(9) 转调 B(int x)，而 B(int x) 在进入函数体前必须先调父类无参构造 A()（输出 1），接着执行 B(int x) 函数体（输出 3），最后回到 B() 函数体（输出 2），结果是 132！'
+      },
+      {
+        id: 'q5', title: '5. 多态 override 与 new 隐藏的真假美猴王（核心 P34）',
+        code: 'class Base {\n    public virtual void F1() => Console.Write("Base1 ");\n    public virtual void F2() => Console.Write("Base2");\n}\nclass Sub : Base {\n    public override void F1() => Console.Write("Sub1 ");\n    public new void F2() => Console.Write("Sub2");\n}\n// Base obj = new Sub(); obj.F1(); obj.F2(); 输出什么？',
+        options: ['Sub1 Sub2', 'Base1 Base2', 'Sub1 Base2', 'Base1 Sub2'],
+        answer: 2,
+        explain: 'obj 声明类型是 Base，实际装的是 Sub。F1 用了 override 重写，走运行时多态调子类 Sub1；F2 用了 new 切断了多态链，按左侧容器类型 Base 调用 Base2！所以输出 Sub1 Base2。'
+      },
+      {
+        id: 'q6', title: '6. 万物之父装箱后的值独立性与拆箱陷阱（核心 P30）',
+        code: 'int num = 10;\nobject box = num; // 装箱\nnum = 20;\nConsole.WriteLine($"{num}, {box}");',
+        options: ['20, 20', '20, 10', '10, 10', '运行时异常'],
+        answer: 1,
+        explain: '装箱（object box = num）会把栈上的 10 拷贝一份放到新开辟的堆内存中。此后修改栈上的原变量 num = 20，堆里装好的那份仍然是 10，互不干扰！'
+      },
+      {
+        id: 'q7', title: '7. 静态构造函数的触发时机与次数（核心 P17）',
+        code: 'class Tool {\n    public static int n = 1;\n    static Tool() { n = 5; Console.Write("S"); }\n    public Tool() { n += 1; Console.Write("C"); }\n}\n// 依次执行：int a = Tool.n; Tool t1 = new Tool(); Tool t2 = new Tool();\n// 最终控制台输出和 Tool.n 的值是？',
+        options: ['输出 SCC，Tool.n = 7', '输出 SCSCC，Tool.n = 7', '输出 CC，Tool.n = 3', '输出 SCC，Tool.n = 3'],
+        answer: 0,
+        explain: '首次访问 Tool.n 时，先初始化静态字段 n=1，紧接着自动触发唯一一次静态构造函数（n=5，输出 S）。随后两次 new Tool() 只跑实例构造函数（每次 n+=1，输出 C），静态构造绝不再跑第二次！最终输出 SCC，n 为 7。'
+      },
+      {
+        id: 'q8', title: '8. MemberwiseClone 浅拷贝陷阱（核心 P43）',
+        code: 'class Bag { public int Gold = 100; }\nclass Hero {\n    public int Lv = 1;\n    public Bag MyBag = new Bag();\n    public Hero Copy() => (Hero)this.MemberwiseClone();\n}\n// Hero h1 = new Hero(); Hero h2 = h1.Copy();\n// h2.Lv = 99; h2.MyBag.Gold = 0;\n// 此时 h1.Lv 和 h1.MyBag.Gold 分别是多少？',
+        options: ['1 和 100', '99 和 0', '1 和 0', '99 和 100'],
+        answer: 2,
+        explain: 'MemberwiseClone 是浅拷贝：值类型字段 Lv 独立拷贝，h2 改 Lv=99 不影响 h1.Lv（仍为1）；但引用类型字段 MyBag 只拷贝了地址，h1 和 h2 共用同一个 Bag 对象，h2 花光金币后 h1.MyBag.Gold 也变成 0！'
+      },
+      {
+        id: 'q9', title: '9. 前置自增 ++i 与逻辑短路 &&（入门 P28 & P34）',
+        code: 'int a = 5, b = 10;\nbool res = (a++ > 5) && (++b > 10);\nConsole.WriteLine($"{res}, {a}, {b}");',
+        options: ['False, 6, 11', 'False, 6, 10', 'True, 6, 11', 'False, 5, 10'],
+        answer: 1,
+        explain: 'a++ 先拿旧值 5 比较：5 > 5 为 False（随后 a 自增变成 6）。由于 && 左边已经是 False，触发【逻辑短路】，右边的 (++b > 10) 根本不会执行！所以 b 保持 10 不变。'
+      },
+      {
+        id: 'q10', title: '10. 显式实现接口的调用方式（核心 P38）',
+        code: 'interface IUsb { void Read(); }\nclass Disk : IUsb {\n    void IUsb.Read() => Console.WriteLine("读取数据");\n}\n// 下面哪行代码能成功编译并调用 Read()？',
+        options: ['Disk d = new Disk(); d.Read();', 'Disk d = new Disk(); (d as IUsb).Read();', 'IUsb.Read();', '显式实现没写 public，根本无法在外部调用'],
+        answer: 1,
+        explain: '显式实现接口（void IUsb.Read()）不加访问修饰符，目的就是隐藏在类实例表面之外以防命名冲突。Disk 变量直接点 d.Read() 会编译报错，必须转为接口类型 IUsb u = d; u.Read() 或 (d as IUsb).Read() 调用！'
+      }
+    ];
+
+    const CHALLENGES = [
+      {
+        title: '挑战一：砍掉固定 200 上限——手写 SnakeBodyList 动态扩容容器',
+        badge: '串联：索引器 + 数组扩容 + 封装属性（直接预热第四部 List 底层原理！）',
+        time: '预计耗时：25 分钟',
+        desc: '在你刚写完的 Snake.cs 第 31 行，写的是 bodys = new SnakeBody[200];。现在请你在贪吃蛇项目里新建一个 SnakeBodyList 类，内部用私有 SnakeBody[] 数组（初始容量设为 4），实现：① Add(SnakeBody body) 方法（装满时自动 new 一个 2 倍长度的新数组搬家）；② Count 只读属性；③ this[int index] 索引器。最后把 Snake 里的 SnakeBody[] 替换成你的 SnakeBodyList！',
+        hints: [
+          '字段：private SnakeBody[] items = new SnakeBody[4]; private int count = 0;',
+          '扩容时机：Add 时若 count == items.Length，创建 SnakeBody[] newArr = new SnakeBody[items.Length * 2]; 用 for 循环把旧元素拷过去，再 items = newArr;',
+          '索引器：public SnakeBody this[int i] { get => items[i]; set => items[i] = value; } —— 替换后 Snake 里原有的 bodys[i] 代码几乎一行都不用改！'
+        ]
+      },
+      {
+        title: '挑战二：给贪吃蛇加“多态道具系统”（普通苹果 / 金苹果 / 减速蘑菇）',
+        badge: '串联：继承构造(:base) + 抽象方法/虚方法(vob) + 里氏替换(is/as) + 枚举',
+        time: '预计耗时：35 分钟',
+        desc: '目前游戏里只有一种 Food（吃一个长一节）。请重构出一个抽象基类 BaseFood : GameObject，定义抽象或虚方法 OnEat(Snake snake)；派生出 NormalFood（白色，长1节）、GoldFood（黄色，长2节）和 PoisonFood（紫色，若长度>1则缩短1节）。在 GameScene 中用父类变量 BaseFood nowFood 持有当前食物，吃掉后按随机概率刷新下一种子类实例！',
+        hints: [
+          '里氏替换：GameScene 只需声明 BaseFood nowFood; 刷新时根据 Random.Next(0, 100) 决定 nowFood = new GoldFood(snake) 还是 new NormalFood(snake)。',
+          '多态威力：Snake.CheckEatFood(ref BaseFood food) 里无需写一堆 if (food is GoldFood)，直接调 food.OnEat(this) 即可触发对应子类效果！',
+          '继承构造：子类构造函数可通过 : base(snake) 复用随机安全坐标的逻辑。'
+        ]
+      },
+      {
+        title: '挑战三：手写通用工具静态类 ArrayTools（拓展方法 + 排序 + out 查找）',
+        badge: '串联：静态类 + 拓展方法(this) + 选择/冒泡排序 + ref/out + 运算符/字符串拼接',
+        time: '预计耗时：20 分钟',
+        desc: '新建一个控制台小练习，编写静态类 IntArrayExtensions，给 int[] 挂载三个拓展方法：① arr.MySort(bool ascending = true) 用冒泡或选择排序原地排好数组（结合默认参数）；② arr.TryFindMax(out int maxIndex) 返回最大值并通过 out 带出其下标（空数组返回 false）；③ arr.ToPrettyString() 用 StringBuilder 拼成 "[1, 3, 5]" 格式返回。',
+        hints: [
+          '拓展方法签名：public static void MySort(this int[] arr, bool ascending = true)',
+          'out 规则：TryFindMax 内部所有 return 分支之前，都必须给 maxIndex 赋值（空数组可赋 -1）。',
+          'StringBuilder：用 sb.Append(...) 避免循环内用 + 拼接字符串产生堆垃圾。'
+        ]
+      }
+    ];
+
+    // --- Render Mastery Header ---
+    function renderMasteryHeader() {
+      const parts = [
+        { key: 'p1', label: '第一部 · C#入门 (6模块)' },
+        { key: 'p2', label: '第二部 · C#基础 (8模块)' },
+        { key: 'p3', label: '第三部 · C#核心 (18模块)' }
+      ];
+      const grid = document.getElementById('masteryGrid');
+      grid.innerHTML = parts.map(p => {
+        const list = TOPICS.filter(t => t.part === p.key);
+        const ok = list.filter(t => state.topics[t.id] === 'ok').length;
+        const fuzzy = list.filter(t => state.topics[t.id] === 'fuzzy').length;
+        const forgot = list.filter(t => state.topics[t.id] === 'forgot').length;
+        const pct = Math.round((ok / list.length) * 100);
+        return `
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)] space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold">${esc(p.label)}</span>
+              <span class="font-mono text-[var(--muted-foreground)]">${ok}/${list.length} 稳了 (${pct}%)</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-[var(--secondary)] overflow-hidden">
+              <div class="h-full bg-[var(--success)] transition-all" style="width: ${pct}%"></div>
+            </div>
+            <div class="flex gap-3 text-xs text-[var(--muted-foreground)]">
+              <span>✅ 稳: ${ok}</span>
+              <span>🤔 模糊: ${fuzzy}</span>
+              <span>❌ 忘: ${forgot}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // --- Tab 1: Checklist ---
+    let currentFilter = 'all';
+    const openTopics = new Set();
+
+    function renderChecklist() {
+      const container = document.getElementById('checklistContainer');
+      const filtered = TOPICS.filter(t => {
+        if (currentFilter === 'all') return true;
+        if (currentFilter === 'weak') return state.topics[t.id] === 'fuzzy' || state.topics[t.id] === 'forgot';
+        if (currentFilter === 'part4') return t.part4;
+        return t.part === currentFilter;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="p-8 text-center text-xs text-[var(--muted-foreground)] bg-[var(--card)] border border-[var(--border)] rounded-xl">当前筛选下没有条目（先在“全部”中标记你的掌握情况吧！）</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(t => {
+        const st = state.topics[t.id] || '';
+        const isOpen = openTopics.has(t.id);
+        return `
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
+            <div class="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer hover:bg-[var(--content)] transition" data-toggle="${t.id}">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2 py-0.5 rounded text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)]">${esc(t.video)}</span>
+                ${t.part4 ? '<span class="px-2 py-0.5 rounded text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">进阶强依赖</span>' : ''}
+                <span class="text-sm font-semibold">${esc(t.title)}</span>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0" onclick="event.stopPropagation()">
+                <button data-rate="${t.id}:ok" class="px-2.5 py-1 rounded text-xs font-medium border cursor-pointer transition ${st === 'ok' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent' : 'bg-[var(--background)] border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">稳了</button>
+                <button data-rate="${t.id}:fuzzy" class="px-2.5 py-1 rounded text-xs font-medium border cursor-pointer transition ${st === 'fuzzy' ? 'bg-[var(--secondary)] text-[var(--warning)] border-[var(--warning)] font-bold' : 'bg-[var(--background)] border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">模糊</button>
+                <button data-rate="${t.id}:forgot" class="px-2.5 py-1 rounded text-xs font-medium border cursor-pointer transition ${st === 'forgot' ? 'bg-[var(--secondary)] text-[var(--error)] border-[var(--error)] font-bold' : 'bg-[var(--background)] border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">忘了</button>
+              </div>
+            </div>
+            <div class="${isOpen ? 'block' : 'hidden'} px-4 pb-4 pt-2 border-t border-[var(--card-border)] bg-[var(--content)] space-y-2.5">
+              <p class="text-xs leading-relaxed text-[var(--foreground)]">${esc(t.summary)}</p>
+              <pre class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)] text-xs text-[var(--code-foreground)] overflow-x-auto">${esc(t.code)}</pre>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-toggle]').forEach(el => {
+        el.addEventListener('click', () => {
+          const id = el.getAttribute('data-toggle');
+          if (openTopics.has(id)) openTopics.delete(id); else openTopics.add(id);
+          renderChecklist();
+        });
+      });
+
+      container.querySelectorAll('[data-rate]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const [id, val] = btn.getAttribute('data-rate').split(':');
+          state.topics[id] = state.topics[id] === val ? '' : val;
+          if (val === 'fuzzy' || val === 'forgot') openTopics.add(id);
+          saveState();
+          renderMasteryHeader();
+          renderChecklist();
+        });
+      });
+    }
+
+    document.getElementById('checklistFilters').addEventListener('click', e => {
+      const btn = e.target.closest('.filter-btn');
+      if (!btn) return;
+      currentFilter = btn.getAttribute('data-filter');
+      document.querySelectorAll('.filter-btn').forEach(b => {
+        const active = b === btn;
+        b.className = `filter-btn px-2.5 py-1 rounded text-xs font-medium cursor-pointer ${active ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'bg-[var(--secondary)] text-[var(--secondary-foreground)]'}`;
+      });
+      renderChecklist();
+    });
+
+    // --- Tab 2: Flashcards ---
+    let currentDeck = 'all';
+    let cardIdx = 0;
+    let isFlipped = false;
+
+    function getActiveCards() {
+      return FLASHCARDS.filter(c => {
+        if (currentDeck === 'all') return true;
+        if (currentDeck === 'unmastered') return state.cards[c.id] !== 'ok';
+        return c.part === currentDeck;
+      });
+    }
+
+    function renderFlashcard() {
+      const deck = getActiveCards();
+      const box = document.getElementById('flashcardBox');
+      if (deck.length === 0) {
+        document.getElementById('cardCounter').textContent = '0 / 0';
+        document.getElementById('cardTag').textContent = '全部通关';
+        document.getElementById('cardQuestion').textContent = '太棒了！当前筛选下的闪卡已全部标记为“记住了”！';
+        document.getElementById('cardBack').classList.add('hidden');
+        document.getElementById('cardMasteryBadge').textContent = '';
+        document.getElementById('flipActionText').textContent = '';
+        return;
+      }
+      if (cardIdx >= deck.length) cardIdx = 0;
+      if (cardIdx < 0) cardIdx = deck.length - 1;
+      const card = deck[cardIdx];
+
+      document.getElementById('cardCounter').textContent = `${cardIdx + 1} / ${deck.length}`;
+      document.getElementById('cardTag').textContent = card.tag;
+      document.getElementById('cardQuestion').textContent = card.q;
+      document.getElementById('cardAnswer').innerHTML = esc(card.a).replace(/\n/g, '<br/>');
+      document.getElementById('cardCode').textContent = card.code;
+
+      const back = document.getElementById('cardBack');
+      if (isFlipped) {
+        back.classList.remove('hidden');
+        document.getElementById('flipActionText').textContent = '点击收起答案';
+      } else {
+        back.classList.add('hidden');
+        document.getElementById('flipActionText').textContent = '点击查看答案 →';
+      }
+
+      const st = state.cards[card.id];
+      document.getElementById('cardMasteryBadge').textContent =
+        st === 'ok' ? '状态：✅ 已记住' : (st === 'retry' ? '状态：🤔 待巩固' : '状态：待检验');
+    }
+
+    document.getElementById('flashcardBox').addEventListener('click', () => {
+      isFlipped = !isFlipped;
+      renderFlashcard();
+    });
+
+    document.getElementById('btnPrevCard').addEventListener('click', () => {
+      cardIdx--; isFlipped = false; renderFlashcard();
+    });
+    document.getElementById('btnNextCard').addEventListener('click', () => {
+      cardIdx++; isFlipped = false; renderFlashcard();
+    });
+    document.getElementById('btnCardGotIt').addEventListener('click', () => {
+      const deck = getActiveCards();
+      if (!deck.length) return;
+      state.cards[deck[cardIdx].id] = 'ok';
+      saveState();
+      if (currentDeck !== 'unmastered') cardIdx++;
+      isFlipped = false;
+      renderFlashcard();
+    });
+    document.getElementById('btnCardRetry').addEventListener('click', () => {
+      const deck = getActiveCards();
+      if (!deck.length) return;
+      state.cards[deck[cardIdx].id] = 'retry';
+      saveState();
+      cardIdx++;
+      isFlipped = false;
+      renderFlashcard();
+    });
+
+    document.getElementById('deckFilters').addEventListener('click', e => {
+      const btn = e.target.closest('.deck-btn');
+      if (!btn) return;
+      currentDeck = btn.getAttribute('data-deck');
+      cardIdx = 0; isFlipped = false;
+      document.querySelectorAll('.deck-btn').forEach(b => {
+        const active = b === btn;
+        b.className = `deck-btn px-2.5 py-1 rounded text-xs font-medium cursor-pointer ${active ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'bg-[var(--secondary)] text-[var(--secondary-foreground)]'}`;
+      });
+      renderFlashcard();
+    });
+
+    // --- Tab 3: Quiz ---
+    function renderQuiz() {
+      const container = document.getElementById('quizContainer');
+      let correctCount = 0;
+      QUIZZES.forEach(q => { if (state.quiz[q.id] === q.answer) correctCount++; });
+      document.getElementById('quizScore').textContent = `得分: ${correctCount} / ${QUIZZES.length}`;
+
+      container.innerHTML = QUIZZES.map(q => {
+        const chosen = state.quiz[q.id];
+        const answered = chosen !== undefined;
+        return `
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+            <h3 class="text-sm font-bold">${esc(q.title)}</h3>
+            <pre class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)] text-xs text-[var(--code-foreground)] overflow-x-auto">${esc(q.code)}</pre>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${q.options.map((opt, idx) => {
+                let cls = 'bg-[var(--background)] border-[var(--border)] hover:border-[var(--primary)]';
+                if (answered) {
+                  if (idx === q.answer) cls = 'bg-[var(--secondary)] border-[var(--success)] text-[var(--success)] font-bold';
+                  else if (idx === chosen && chosen !== q.answer) cls = 'bg-[var(--secondary)] border-[var(--error)] text-[var(--error)]';
+                }
+                return `<button data-q="${q.id}:${idx}" class="text-left px-3 py-2 rounded-lg border text-xs transition cursor-pointer ${cls}">${String.fromCharCode(65 + idx)}. ${esc(opt)}</button>`;
+              }).join('')}
+            </div>
+            ${answered ? `
+              <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--card-border)] text-xs leading-relaxed">
+                <span class="font-bold ${chosen === q.answer ? 'text-[var(--success)]' : 'text-[var(--error)]'}">
+                  ${chosen === q.answer ? '回答正确！' : '掉坑里啦！正确答案是 ' + String.fromCharCode(65 + q.answer) + '。'}
+                </span>
+                ${esc(q.explain)}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-q]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const [qid, idxStr] = btn.getAttribute('data-q').split(':');
+          state.quiz[qid] = parseInt(idxStr, 10);
+          saveState();
+          renderQuiz();
+        });
+      });
+    }
+
+    // --- Tab 4: Challenges ---
+    function renderChallenges() {
+      const container = document.getElementById('challengesContainer');
+      container.innerHTML = CHALLENGES.map((ch, i) => `
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="px-2.5 py-0.5 rounded text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">${esc(ch.badge)}</span>
+            <span class="text-xs text-[var(--muted-foreground)]">${esc(ch.time)}</span>
+          </div>
+          <h3 class="text-base font-bold">${esc(ch.title)}</h3>
+          <p class="text-xs leading-relaxed text-[var(--foreground)]">${esc(ch.desc)}</p>
+          <details class="rounded-lg bg-[var(--content)] border border-[var(--card-border)] p-3 text-xs">
+            <summary class="cursor-pointer font-semibold text-[var(--link)]">卡壳了？点击展开实现思路提示（不直接剧透完整代码）</summary>
+            <ul class="list-disc pl-5 mt-2 space-y-1.5 text-[var(--muted-foreground)]">
+              ${ch.hints.map(h => `<li>${esc(h)}</li>`).join('')}
+            </ul>
+          </details>
+        </div>
+      `).join('');
+    }
+
+    // --- Navigation Tabs ---
+    document.getElementById('navTabs').addEventListener('click', e => {
+      const btn = e.target.closest('.tab-btn');
+      if (!btn) return;
+      const target = btn.getAttribute('data-tab');
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        if (b === btn) {
+          b.className = 'tab-btn tab-active px-3.5 py-2 rounded-lg text-xs font-medium transition cursor-pointer';
+        } else {
+          b.className = 'tab-btn bg-[var(--card)] border border-[var(--border)] px-3.5 py-2 rounded-lg text-xs font-medium transition cursor-pointer';
+        }
+      });
+      ['checklist', 'flashcards', 'quiz', 'challenges'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== target);
+      });
+    });
+
+    // --- Export Weak Spots ---
+    document.getElementById('btnExportWeak').addEventListener('click', async () => {
+      const forgotList = TOPICS.filter(t => state.topics[t.id] === 'forgot').map(t => `${t.title}(${t.video})`);
+      const fuzzyList = TOPICS.filter(t => state.topics[t.id] === 'fuzzy').map(t => `${t.title}(${t.video})`);
+      const wrongQuiz = QUIZZES.filter(q => state.quiz[q.id] !== undefined && state.quiz[q.id] !== q.answer).map(q => q.title);
+
+      let text = '我刚在复习工作台做完了唐老狮C#前三部盲区筛查：\n';
+      if (!forgotList.length && !fuzzyList.length && !wrongQuiz.length) {
+        text += '目前我还没勾选具体薄弱项，请你按「基础 -> 核心」直接抽查我 5 道最关键的灵魂拷问题！';
+      } else {
+        if (forgotList.length) text += `• 已忘记：${forgotList.join('、')}\n`;
+        if (fuzzyList.length) text += `• 比较模糊：${fuzzyList.join('、')}\n`;
+        if (wrongQuiz.length) text += `• 快测做错题：${wrongQuiz.join('；')}\n`;
+        text += '请针对上面这些薄弱点，带我用「例子 + 快问快答 + 微小代码练习」逐个击破！';
+      }
+
+      const banner = document.getElementById('copyBanner');
+      const area = document.getElementById('copyTextarea');
+      const msg = document.getElementById('copyMsg');
+      area.value = text;
+      banner.classList.remove('hidden');
+      try {
+        await navigator.clipboard.writeText(text);
+        msg.textContent = '✅ 已自动复制到剪贴板！直接去左侧聊天框 Ctrl+V 发送给我即可：';
+      } catch (e) {
+        msg.textContent = '请全选复制下方指令，粘贴到左侧聊天框发送给我：';
+        area.select();
+      }
+    });
+
+    document.getElementById('btnCloseBanner').addEventListener('click', () => {
+      document.getElementById('copyBanner').classList.add('hidden');
+    });
+
+    document.getElementById('btnResetAll').addEventListener('click', () => {
+      state = { topics: {}, cards: {}, quiz: {} };
+      saveState();
+      renderMasteryHeader();
+      renderChecklist();
+      renderFlashcard();
+      renderQuiz();
+    });
+
+    // Init
+    renderMasteryHeader();
+    renderChecklist();
+    renderFlashcard();
+    renderQuiz();
+    renderChallenges();
+  </script>
+</body>
+</html>
