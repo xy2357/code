@@ -54,6 +54,13 @@ FighterView / UI / 飘字 / 动画
 
 请直接编辑 `Assets/DqqGame/Config/DQQ_GameConfig.xlsx`。工作簿包含使用说明、英雄、技能、技能效果、强化、表现和枚举参考七张表；保存后从 Unity 菜单导入，Windows 构建前也会自动导入并校验技能引用。
 
+如需运行 `Tools/ConfigWorkbook` 中的 Node.js 生成或校验脚本，请将该目录下的 `node_modules` 链接到包含 `@oai/artifact-tool` 的 Codex 本地运行时依赖目录。使用默认 Windows 缓存路径时，在项目根目录运行以下 PowerShell 命令。
+
+```powershell
+$runtimeModules = "$env:USERPROFILE\.cache\codex-runtimes\codex-primary-runtime\dependencies\node\node_modules"
+New-Item -ItemType Junction -Path 'Tools/ConfigWorkbook/node_modules' -Target $runtimeModules
+```
+
 | 文件 | 对应表 | 作用 |
 |---|---|---|
 | `abilities.json` | Ability / Condition / Target / Effect | 技能触发、条件、目标和效果链 |

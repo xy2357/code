@@ -18,3 +18,4 @@ outputs/lan-client-build/
 *.mdb
 sysinfo.txt
 .asset-download/
+/Tools/ConfigWorkbook/node_modules/
