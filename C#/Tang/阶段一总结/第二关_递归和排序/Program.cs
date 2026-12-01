@@ -32,15 +32,23 @@
         {
             for (int i = 0; i < nums.Length - 1; i++)
             {
+                bool isSort = false;
                 for (int j = 0; j < nums.Length - 1 - i; j++)
                 {
                     if (nums[j] > nums[j + 1])
                     {
                         (nums[j], nums[j + 1]) = (nums[j + 1], nums[j]);
+                        isSort = true;
                     }
                 }
-                
+
+                if (isSort == false)
+                {
+                    return;
+                }
+
             }
+
             foreach (var num in nums)
             {
                 Console.Write(num + " ");
@@ -63,6 +71,7 @@
                 nums[i] = nums[maxIndex];
                 nums[maxIndex] = temp;
             }
+
             foreach (var num in nums)
             {
                 Console.Write(num + " ");
