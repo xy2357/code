@@ -136,7 +136,7 @@
     <!-- TAB 4: MINI CHALLENGES -->
     <section id="tab-challenges" class="hidden space-y-4">
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 text-xs text-[var(--muted-foreground)] leading-relaxed">
-        为什么做完《贪吃蛇》还是觉得前面忘了？因为教程是跟着敲的，而部分知识点在《贪吃蛇》里没登场。下面 3 个微挑战直接基于你在 <code class="text-[var(--code-foreground)]">F:\code\code\C#\Tang\贪吃蛇</code> 的现成代码改造，每个只需 25~40 分钟，写完抵得上重看 30 集视频。
+        为什么做完《贪吃蛇》还是觉得前面忘了？因为教程是跟着敲的，而部分知识点在《贪吃蛇》里没登场。下面 3 个微挑战直接基于你在 <code class="text-[var(--code-foreground)]">C#/Tang/贪吃蛇</code> 的现成代码改造，每个只需 25~40 分钟，写完抵得上重看 30 集视频。
       </div>
       <div id="challengesContainer" class="space-y-4"></div>
     </section>
@@ -150,19 +150,19 @@
         .replace(/>/g, '&gt;');
     }
 
-    const STORAGE_KEY = 'tang_csharp_trilogy_v1';
+    const STORAGE_KEY = 'tang_csharp_trilogy_v2';
     const INITIAL_TOPICS = {
-      p1_var_mem: 'fuzzy', p1_escape: 'fuzzy', p1_cast: 'fuzzy',
-      p1_trycatch: 'fuzzy', p1_bitwise: 'fuzzy', p1_flow_random: 'fuzzy',
-      p2_enum: 'fuzzy', p2_arrays: 'fuzzy', p2_val_ref: 'ok',
-      p2_string_special: 'ok', p2_ref_out: 'forgot', p2_params_overload: 'forgot',
-      p2_recursion_sort: 'forgot', p2_struct: 'fuzzy',
-      p3_class_access: 'ok', p3_ctor_gc: 'fuzzy', p3_prop: 'ok',
-      p3_indexer: 'forgot', p3_static: 'fuzzy', p3_extension: 'forgot',
-      p3_op_overload: 'fuzzy', p3_inner_partial: 'forgot', p3_inherit_ctor: 'forgot',
-      p3_lsp: 'fuzzy', p3_boxing: 'forgot', p3_vob_new: 'fuzzy',
-      p3_abstract: 'fuzzy', p3_interface: 'fuzzy', p3_object_methods: 'fuzzy',
-      p3_string_sb: 'fuzzy', p3_comparisons: 'fuzzy', p3_oop_principles: 'fuzzy'
+      p1_var_mem: 'ok', p1_escape: 'ok', p1_cast: 'ok',
+      p1_trycatch: 'ok', p1_bitwise: 'ok', p1_flow_random: 'ok',
+      p2_enum: 'ok', p2_arrays: 'ok', p2_val_ref: 'ok',
+      p2_string_special: 'ok', p2_ref_out: 'ok', p2_params_overload: 'ok',
+      p2_recursion_sort: 'ok', p2_struct: 'ok',
+      p3_class_access: 'ok', p3_ctor_gc: 'ok', p3_prop: 'ok',
+      p3_indexer: 'ok', p3_static: 'ok', p3_extension: 'ok',
+      p3_op_overload: 'ok', p3_inner_partial: 'ok', p3_inherit_ctor: 'ok',
+      p3_lsp: 'ok', p3_boxing: 'ok', p3_vob_new: 'ok',
+      p3_abstract: 'ok', p3_interface: 'ok', p3_object_methods: 'ok',
+      p3_string_sb: 'ok', p3_comparisons: 'ok', p3_oop_principles: 'ok'
     };
     let state = { topics: Object.assign({}, INITIAL_TOPICS), cards: {}, quiz: {} };
     try {
