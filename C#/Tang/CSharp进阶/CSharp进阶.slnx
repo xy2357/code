@@ -1,3 +1,4 @@
 <Solution>
   <Project Path="Lesson1_ArrayList/Lesson1_ArrayList.csproj" />
+  <Project Path="Lesson1_练习题/Lesson1_练习题.csproj" Id="cee42fa8-82c3-4602-ac5c-94abfe852ed0" />
 </Solution>
