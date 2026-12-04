@@ -11,10 +11,10 @@ namespace Lesson1_练习题
             BagMgr bag = new BagMgr();
             bag.Money = 500;
 
-            bag.Buy(i1);
-            bag.Buy(i2);
+            bag.Buy(i1,10);
+            bag.Buy(i2,2);
             bag.Show();
-            bag.Sell(i1);
+            bag.Sell(i1,100);
         }
     }
 
@@ -24,43 +24,79 @@ namespace Lesson1_练习题
         public ArrayList items = new ArrayList();
 
 
-        public void Buy(Item item)
+        public void Buy(Item item, int num)
         {
-            if (Money >= item.Price)
+            if (num < 0)
             {
-                for (int i = 0; i < items.Count; i++)
+                return;
+            }
+
+            if (Money < item.Price * num)
+            {
+                Console.WriteLine("钱不够！");
+                return;
+            }
+
+            for (int i = 0; i < items.Count; i++)
+            {
+                Item bagItem = items[i] as Item;
+                if (bagItem.Id == item.Id)
                 {
-                    if ((items[i] as Item).Id == item.Id)
-                    {
-                        item.Num += 1;
-                        Money -= item.Price;
-                        Console.WriteLine("你购买了{0}，剩余金钱{1}", item.Name, Money);
-                        return;
-                    }
+                    bagItem.Num += num;
+                    Money -= (item.Price * num);
+                    Console.WriteLine("你购买了{0}个{1}，花费{2}，剩余金钱{3}", num, bagItem.Name, item.Price * num, Money);
+                    return;
                 }
-                items.Add(item);
-                item.Num = 1;
-                Money -= item.Price;
-                Console.WriteLine("你购买了{0}，剩余金钱{1}", item.Name, Money);
             }
-            else
-            {
-                Console.WriteLine("金钱不足！");
-            }
+            //首次入包：新建一份独立道具，不污染外部模板
+            Item newItem = new Item(item.Name, item.Price, item.Id) { Num = num };
+            items.Add(newItem);
+            item.Num = num;
+            Money -= (item.Price * num);
+            Console.WriteLine("你购买了{0}个{1}，花费{2}，剩余金钱{3}", num, newItem.Name, item.Price * num, Money);
         }
 
-        public void Sell(Item item)
+        public void Sell(Item item, int num)
         {
-            items.Remove(item);
-            Money += item.Price;
-            Console.WriteLine("你售出了{0}，剩余金钱{1}", item.Name, Money);
+            if (num <= 0)
+            {
+                return;
+            }
+
+            for (int i = 0; i < items.Count; i++)
+            {
+                Item bagItem = items[i] as Item;
+
+                if (bagItem.Id == item.Id)
+                {
+                    //确定实际能卖几个：想卖的数量超过了持有数量，就全部卖掉
+                    int realSellNum = bagItem.Num >= num ? num : bagItem.Num;
+                    if (bagItem.Num < num)
+                    {
+                        Console.WriteLine("数量不足，全部出售");
+                    }
+
+                    int earn = realSellNum * bagItem.Price;
+                    bagItem.Num -= realSellNum;
+                    Money += earn;
+
+                    if (bagItem.Num == 0)
+                    {
+                        items.RemoveAt(i);
+                    }
+
+                    Console.WriteLine($"你出售了{realSellNum}个{bagItem.Name}，获得{earn}，剩余金钱{Money}");
+                    return;
+                }
+            }
+            Console.WriteLine($"背包中没有【{item.Name}】，无法出售！");
         }
 
         public void Show()
         {
             foreach (Item item in items)
             {
-                Console.WriteLine(item.Name);
+                Console.WriteLine($"{item.Name} (ID:{item.Id}) x {item.Num}");
             }
         }
     }
@@ -77,6 +113,7 @@ namespace Lesson1_练习题
             Name = name;
             Price = price;
             Id = id;
+            Num = 0;
         }
     }
 }

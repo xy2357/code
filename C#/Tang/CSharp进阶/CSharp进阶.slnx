@@ -1,4 +1,9 @@
 <Solution>
   <Project Path="Lesson1_ArrayList/Lesson1_ArrayList.csproj" />
   <Project Path="Lesson1_练习题/Lesson1_练习题.csproj" Id="cee42fa8-82c3-4602-ac5c-94abfe852ed0" />
+  <Project Path="Lesson2_Stack/Lesson2_Stack.csproj" Id="6e03ffde-a112-4b23-b742-797aaa5ebe84" />
+  <Project Path="Lesson2_练习题/Lesson2_练习题.csproj" Id="0f91c67c-3f19-4c79-80a8-2cb76965dbb6" />
+  <Project Path="Lesson3_Queue/Lesson3_Queue.csproj" Id="fcd49d38-807e-41b9-9238-3f0a5e0cfd60" />
+  <Project Path="Lesson3_练习题/Lesson3_练习题.csproj" Id="dab29116-277a-4052-a0dd-aa92561ff434" />
+  <Project Path="Lesson4_Hashtable/Lesson4_Hashtable.csproj" Id="5ffea559-45c5-4e59-9c01-7681ee8ce7aa" />
 </Solution>
