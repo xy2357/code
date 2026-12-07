@@ -1,0 +1,149 @@
+﻿namespace Lesson9_练习题
+{
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            DoubleLinkedList<int> dl = new DoubleLinkedList<int>();
+            dl.Add(1);
+            dl.Add(2);
+            dl.Add(3);
+            Console.WriteLine(dl.head.value);
+            Console.WriteLine(dl.last.value);
+            Console.WriteLine(dl.head.nextNode.value);
+            Console.WriteLine(dl.head.nextNode.nextNode.value);
+            Console.WriteLine(dl.last.prevNode.value);
+            Console.WriteLine(dl.last.prevNode.prevNode.value);
+            dl.Remove(3);
+            Console.WriteLine(dl.head.value);
+            Console.WriteLine(dl.last.value);
+            Console.WriteLine(dl.head.nextNode.value);
+            Console.WriteLine(dl.last.prevNode.value);
+        }
+    }
+
+    class DoubleLinkedNode<T>
+    {
+        public T value;
+
+        public DoubleLinkedNode<T> nextNode;
+        public DoubleLinkedNode<T> prevNode;
+
+        public DoubleLinkedNode(T value)
+        {
+            this.value = value;
+        }
+    }
+
+    class DoubleLinkedList<T>
+    {
+        private int count = 0;
+        public int Count
+        {
+            get
+            {
+                return count;
+            }
+        }
+        public DoubleLinkedNode<T> head;
+        public DoubleLinkedNode<T> last;
+
+        public void Add(T value)
+        {
+            DoubleLinkedNode<T> node = new DoubleLinkedNode<T>(value);
+            if (head == null)
+            {
+                head = node;
+                last = node;
+            }
+            else
+            {
+                last.nextNode = node;
+                node.prevNode = last;
+                last = node;
+            }
+            ++count;
+        }
+
+        public void Remove(T value)
+        {
+            #region MyRegion
+            //if (head == null)
+            //{
+            //    return;
+            //}
+
+            //if (head.value.Equals(value))
+            //{
+            //    head = head.nextNode;
+            //    head.prevNode = null;
+            //    --count;
+            //    if (head == null)
+            //    {
+            //        last = null;
+            //        count = 0;
+            //    }
+            //}
+
+            //if (last.value.Equals(value))
+            //{
+            //    last = last.prevNode;
+            //    last.nextNode = null;
+            //    --count;
+            //    if (last == null)
+            //    {
+            //        head = null;
+            //        count = 0;
+            //    }
+            //}
+
+            //DoubleLinkedNode<T> node = head;
+            //while (node.nextNode != null)
+            //{
+            //    if (node.nextNode.value.Equals(value))
+            //    {
+            //        node.nextNode.nextNode.prevNode = node;
+            //        node.nextNode = node.nextNode.nextNode;
+            //        --count;
+            //        break;
+            //    }
+            //    node = node.nextNode;
+            //}
+            #endregion
+
+            DoubleLinkedNode<T> curr = head;
+
+            while (curr != null)
+            {
+                if (EqualityComparer<T>.Default.Equals(curr.value,value))
+                {
+                    if (curr.prevNode != null)
+                    {
+                        curr.prevNode.nextNode = curr.nextNode;
+                    }
+                    else
+                    {
+                        head = curr.nextNode;
+                    }
+
+                    if (curr.nextNode != null)
+                    {
+                        curr.nextNode.prevNode = curr.prevNode;
+                    }
+                    else
+                    {
+                        last = curr.prevNode;
+                    }
+
+                    curr.prevNode = null;
+                    curr.nextNode = null;
+
+                    --count;
+                    return;
+                }
+                curr = curr.nextNode;
+            }
+
+        }
+    }
+}

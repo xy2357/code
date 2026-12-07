@@ -13,4 +13,7 @@
   <Project Path="E:/code/C#/Tang/CSharp进阶/Lesson6_练习题/Lesson6_练习题.csproj" Id="e4bca967-a737-4297-aae4-85d12660b224" />
   <Project Path="Lesson7_List/Lesson7_List.csproj" Id="b0a8cccc-0642-427d-a615-1b4530729d69" />
   <Project Path="Lesson7_练习题/Lesson7_练习题.csproj" Id="3e5bc734-f3a4-41f4-b8e9-10c34465c677" />
+  <Project Path="Lesson8_Dictionary/Lesson8_Dictionary.csproj" />
+  <Project Path="Lesson9_练习题/Lesson9_练习题.csproj" Id="e89dcf64-db11-4c45-aa2b-76b7167b7bfd" />
+  <Project Path="Lesson9_链表/Lesson9_链表.csproj" Id="a21d33fa-1690-4dca-bd55-3a51b541004a" />
 </Solution>
