@@ -6,16 +6,14 @@ namespace Lesson4_Hashtable
     {
         static void Main(string[] args)
         {
-            Hashtable h = new Hashtable();
-            h.Add(1, "a");
-            h.Add(2, "b");
-            h.Add(3, "c");
-            h.Add(4, "d");
+            Hashtable hashTable = new Hashtable();
+            hashTable.Add(1, "111");
+            hashTable.Add(2, "222");
+            hashTable.Add(3, "333");
 
-            IDictionaryEnumerator myEnumertor = h.GetEnumerator();
-            while (myEnumertor.MoveNext() == true)
+            foreach (DictionaryEntry item in hashTable)
             {
-                Console.WriteLine(myEnumertor.Current);
+                Console.WriteLine($"{item.Key},{item.Value}");
             }
         }
     }
