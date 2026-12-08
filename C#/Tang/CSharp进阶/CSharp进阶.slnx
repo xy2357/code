@@ -1,19 +1,24 @@
 <Solution>
-  <Project Path="E:/code/C#/Tang/CSharp进阶/Lesson1_ArrayList/Lesson1_ArrayList.csproj" />
-  <Project Path="E:/code/C#/Tang/CSharp进阶/Lesson1_练习题/Lesson1_练习题.csproj" Id="cee42fa8-82c3-4602-ac5c-94abfe852ed0" />
-  <Project Path="E:/code/C#/Tang/CSharp进阶/Lesson2_Stack/Lesson2_Stack.csproj" Id="6e03ffde-a112-4b23-b742-797aaa5ebe84" />
-  <Project Path="E:/code/C#/Tang/CSharp进阶/Lesson2_练习题/Lesson2_练习题.csproj" Id="0f91c67c-3f19-4c79-80a8-2cb76965dbb6" />
-  <Project Path="E:/code/C#/Tang/CSharp进阶/Lesson3_Queue/Lesson3_Queue.csproj" Id="fcd49d38-807e-41b9-9238-3f0a5e0cfd60" />
-  <Project Path="E:/code/C#/Tang/CSharp进阶/Lesson3_练习题/Lesson3_练习题.csproj" Id="dab29116-277a-4052-a0dd-aa92561ff434" />
-  <Project Path="E:/code/C#/Tang/CSharp进阶/Lesson4_Hashtable/Lesson4_Hashtable.csproj" Id="5ffea559-45c5-4e59-9c01-7681ee8ce7aa" />
-  <Project Path="E:/code/C#/Tang/CSharp进阶/Lesson4_练习题/Lesson4_练习题.csproj" Id="e1618198-a744-4ac8-807f-a47682969226" />
-  <Project Path="E:/code/C#/Tang/CSharp进阶/Lesson5_泛型/Lesson5_泛型.csproj" Id="21e12d0b-b735-4308-86da-1c7ca86f4cfc" />
-  <Project Path="E:/code/C#/Tang/CSharp进阶/Lesson5_练习题/Lesson5_练习题.csproj" Id="c0f039ba-9fcd-4fbc-97ba-fd5dff7f53eb" />
-  <Project Path="E:/code/C#/Tang/CSharp进阶/Lesson6_泛型约束/Lesson6_泛型约束.csproj" Id="73a06d57-c9b0-4638-8e33-677f16b8911f" />
-  <Project Path="E:/code/C#/Tang/CSharp进阶/Lesson6_练习题/Lesson6_练习题.csproj" Id="e4bca967-a737-4297-aae4-85d12660b224" />
+  <Project Path="Lesson10_LinkedList/Lesson10_LinkedList.csproj" Id="084bb268-acd4-4884-a488-687d04ff47bd" />
+  <Project Path="Lesson10_练习题/Lesson10_练习题.csproj" Id="4abf2f47-2bef-42a4-b10c-d703858e3ff2" />
+  <Project Path="Lesson11_委托/Lesson11_委托.csproj" Id="178c6df1-19a8-4fe9-b03d-0d8df0a260be" />
+  <Project Path="Lesson11_练习题/Lesson11_练习题.csproj" Id="7bda40bf-0c84-4284-97d9-5de6faabce44" />
+  <Project Path="Lesson1_ArrayList/Lesson1_ArrayList.csproj" />
+  <Project Path="Lesson1_练习题/Lesson1_练习题.csproj" Id="cee42fa8-82c3-4602-ac5c-94abfe852ed0" />
+  <Project Path="Lesson2_Stack/Lesson2_Stack.csproj" Id="6e03ffde-a112-4b23-b742-797aaa5ebe84" />
+  <Project Path="Lesson2_练习题/Lesson2_练习题.csproj" Id="0f91c67c-3f19-4c79-80a8-2cb76965dbb6" />
+  <Project Path="Lesson3_Queue/Lesson3_Queue.csproj" Id="fcd49d38-807e-41b9-9238-3f0a5e0cfd60" />
+  <Project Path="Lesson3_练习题/Lesson3_练习题.csproj" Id="dab29116-277a-4052-a0dd-aa92561ff434" />
+  <Project Path="Lesson4_Hashtable/Lesson4_Hashtable.csproj" Id="5ffea559-45c5-4e59-9c01-7681ee8ce7aa" />
+  <Project Path="Lesson4_练习题/Lesson4_练习题.csproj" Id="e1618198-a744-4ac8-807f-a47682969226" />
+  <Project Path="Lesson5_泛型/Lesson5_泛型.csproj" Id="21e12d0b-b735-4308-86da-1c7ca86f4cfc" />
+  <Project Path="Lesson5_练习题/Lesson5_练习题.csproj" Id="c0f039ba-9fcd-4fbc-97ba-fd5dff7f53eb" />
+  <Project Path="Lesson6_泛型约束/Lesson6_泛型约束.csproj" Id="73a06d57-c9b0-4638-8e33-677f16b8911f" />
+  <Project Path="Lesson6_练习题/Lesson6_练习题.csproj" Id="e4bca967-a737-4297-aae4-85d12660b224" />
   <Project Path="Lesson7_List/Lesson7_List.csproj" Id="b0a8cccc-0642-427d-a615-1b4530729d69" />
   <Project Path="Lesson7_练习题/Lesson7_练习题.csproj" Id="3e5bc734-f3a4-41f4-b8e9-10c34465c677" />
   <Project Path="Lesson8_Dictionary/Lesson8_Dictionary.csproj" />
+  <Project Path="Lesson9_循环链表/Lesson9_循环链表.csproj" Id="76ccc975-8895-43b3-a03d-33d37b57faa7" />
   <Project Path="Lesson9_练习题/Lesson9_练习题.csproj" Id="e89dcf64-db11-4c45-aa2b-76b7167b7bfd" />
   <Project Path="Lesson9_链表/Lesson9_链表.csproj" Id="a21d33fa-1690-4dca-bd55-3a51b541004a" />
 </Solution>

@@ -8,17 +8,20 @@
             dl.Add(1);
             dl.Add(2);
             dl.Add(3);
-            Console.WriteLine(dl.head.value);
-            Console.WriteLine(dl.last.value);
-            Console.WriteLine(dl.head.nextNode.value);
-            Console.WriteLine(dl.head.nextNode.nextNode.value);
-            Console.WriteLine(dl.last.prevNode.value);
-            Console.WriteLine(dl.last.prevNode.prevNode.value);
+            DoubleLinkedNode<int> node = dl.head;
+            while (node != null)
+            {
+                Console.WriteLine(node.value);
+                node = node.nextNode;
+            }
+
             dl.Remove(3);
-            Console.WriteLine(dl.head.value);
-            Console.WriteLine(dl.last.value);
-            Console.WriteLine(dl.head.nextNode.value);
-            Console.WriteLine(dl.last.prevNode.value);
+            node = dl.head;
+            while (node != null)
+            {
+                Console.WriteLine(node.value);
+                node = node.nextNode;
+            }
         }
     }
 
@@ -144,6 +147,47 @@
                 curr = curr.nextNode;
             }
 
+        }
+
+        public void RemoveAt(int index)
+        {
+            if (index >= count || index < 0)
+            {
+                Console.WriteLine($"只有{count}个节点，请输入合法位置");
+                return;
+            }
+            int currCount = 0;
+            DoubleLinkedNode<T> curr = head;
+            while (true)
+            {
+                if (currCount == index)
+                {
+                    if (curr.prevNode != null)
+                    {
+                        curr.prevNode.nextNode = curr.nextNode;
+                    }
+                    if (curr.nextNode != null)
+                    {
+                        curr.nextNode.prevNode = curr.prevNode;
+                    }
+                    if (index == 0)
+                    {
+                        head = head.nextNode;
+                    }
+                    if (index == count - 1)
+                    {
+                        last = last.prevNode;
+                    }
+
+                    curr.prevNode = null;
+                    curr.nextNode = null;
+
+                    --count;
+                    break;
+                }
+                curr = curr.nextNode;
+                ++currCount;
+            }
         }
     }
 }
