@@ -9,6 +9,10 @@
   <Project Path="Lesson12_练习题_标准版/Lesson12_练习题_标准版.csproj" Id="2c7630ca-3af9-4724-910f-5d554b82db36" />
   <Project Path="Lesson13_匿名函数/Lesson13_匿名函数.csproj" Id="65ebc605-f3f2-47d8-aef2-7fb82814dcb3" />
   <Project Path="Lesson13_练习题/Lesson13_练习题.csproj" Id="fee9f4aa-7732-4755-9bac-419a9fe0cc62" />
+  <Project Path="Lesson14_Lambda/Lesson14_Lambda.csproj" Id="c64f374c-aae4-4044-a913-4805c1222b76" />
+  <Project Path="Lesson14_练习题/Lesson14_练习题.csproj" Id="6f81be6a-04ae-498b-b52b-8e46fd055749" />
+  <Project Path="Lesson15_List排序/Lesson15_List排序.csproj" Id="479fc98e-1986-407f-ae6b-c337a74f7274" />
+  <Project Path="Lesson15_练习题/Lesson15_练习题.csproj" Id="5f43523e-2669-4e23-9138-bd40a8e6de1b" />
   <Project Path="Lesson1_ArrayList/Lesson1_ArrayList.csproj" />
   <Project Path="Lesson1_练习题/Lesson1_练习题.csproj" Id="cee42fa8-82c3-4602-ac5c-94abfe852ed0" />
   <Project Path="Lesson2_Stack/Lesson2_Stack.csproj" Id="6e03ffde-a112-4b23-b742-797aaa5ebe84" />
