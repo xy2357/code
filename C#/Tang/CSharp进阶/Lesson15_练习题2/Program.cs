@@ -41,9 +41,29 @@
             itemList.Add(item8);
             itemList.Add(item6);
 
+            itemList.Sort((a, b) =>
+            {
+                //类型不同按类型比较
+                if (a.Type != b.Type)
+                {
+                    return a.Type > b.Type ? 1 : -1;
+                }
+                //按品质比较
+                else if (a.Quality != b.Quality)
+                {
+                    return a.Quality > b.Quality ? 1 : -1;
+                }
+                //否则直接按名字长度比
+                else
+                {
+                    return a.Name.Length > b.Name.Length ? 1 : -1;
+                }
+            });
+
             itemList.Sort((a, b) => a.Name.Length.CompareTo(b.Name.Length));
             itemList.Sort((a, b) => a.Quality.CompareTo(b.Quality));
             itemList.Sort((a, b) => a.Type.CompareTo(b.Type));
+
             foreach (var item in itemList)
             {
                 Console.WriteLine(item.Name);
