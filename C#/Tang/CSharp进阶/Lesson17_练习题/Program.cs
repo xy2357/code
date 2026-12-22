@@ -5,45 +5,46 @@
         public static int weight = 100;
         public static int height = 50;
 
+        public static Block block;
+
         static void Main(string[] args)
         {
-            int updateIndex = 0;
             Console.SetWindowSize(weight, height);
             Console.SetBufferSize(weight, height);
             Console.CursorVisible = false;
-            Block block = new Block(weight, height);
-
+            block = new Block(weight, height);
+            Thread t = new Thread(ChangeDir);
+            t.IsBackground = true;
+            t.Start();
             while (true)
             {
-                if (Console.KeyAvailable)
-                {
-                    switch (Console.ReadKey(true).Key)
-                    {
-                        case ConsoleKey.W:
-                            block.dir = E_Dir.up;
-                            break;
-                        case ConsoleKey.S:
-                            block.dir = E_Dir.down;
-                            break;
-                        case ConsoleKey.A:
-                            block.dir = E_Dir.left;
-                            break;
-                        case ConsoleKey.D:
-                            block.dir = E_Dir.right;
-                            break;
-                        default:
-                            break;
-                    }
-                }
+                block.Move();
+                block.Draw();
+                Thread.Sleep(500);
+            }
+        }
 
-                if (updateIndex % 50000 == 0)
+        static void ChangeDir()
+        {
+            while (true)
+            {
+                switch (Console.ReadKey(true).Key)
                 {
-                    block.Move();
-                    block.Draw();
-
-                    updateIndex = 0;
+                    case ConsoleKey.W:
+                        block.dir = E_Dir.up;
+                        break;
+                    case ConsoleKey.S:
+                        block.dir = E_Dir.down;
+                        break;
+                    case ConsoleKey.A:
+                        block.dir = E_Dir.left;
+                        break;
+                    case ConsoleKey.D:
+                        block.dir = E_Dir.right;
+                        break;
+                    default:
+                        break;
                 }
-                ++updateIndex;
             }
         }
     }
@@ -76,7 +77,7 @@
         public void Draw()
         {
             Console.SetCursorPosition(pos.posX, pos.posY);
-            Console.WriteLine("■");
+            Console.Write("■");
         }
 
         public void Move()

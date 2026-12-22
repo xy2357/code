@@ -20,6 +20,8 @@
   <Project Path="Lesson16_练习题/Lesson16_练习题.csproj" Id="5f508cd9-a9db-4f5a-bd0d-e0bb1a830f1a" />
   <Project Path="Lesson17_多线程/Lesson17_多线程.csproj" Id="abe4c549-edad-450a-8fbe-a22f086f51f1" />
   <Project Path="Lesson17_练习题/Lesson17_练习题.csproj" Id="9546b359-64bd-4cee-80dc-50e8f69d219c" />
+  <Project Path="Lesson18_练习题/Lesson18_练习题.csproj" Id="e9bc0d20-ca34-4d64-bba2-fc157fe8acfb" />
+  <Project Path="Lesson18_预处理器指令/Lesson18_预处理器指令.csproj" Id="574caa39-26ff-4e89-906e-8bcca3432a13" />
   <Project Path="Lesson1_ArrayList/Lesson1_ArrayList.csproj" />
   <Project Path="Lesson1_练习题/Lesson1_练习题.csproj" Id="cee42fa8-82c3-4602-ac5c-94abfe852ed0" />
   <Project Path="Lesson2_Stack/Lesson2_Stack.csproj" Id="6e03ffde-a112-4b23-b742-797aaa5ebe84" />
