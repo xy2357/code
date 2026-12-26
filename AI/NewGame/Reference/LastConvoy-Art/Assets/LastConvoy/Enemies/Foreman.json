@@ -1,0 +1,98 @@
+{
+  "size": 256,
+  "columns": 16,
+  "pivot": 21,
+  "ppu": 64,
+  "clips": [
+    {
+      "name": "idle",
+      "row": 0,
+      "count": 16,
+      "duration": 1,
+      "loop": true,
+      "contact": -1,
+      "flip": false
+    },
+    {
+      "name": "walk",
+      "row": 1,
+      "count": 32,
+      "duration": 1.2380952380952381,
+      "loop": true,
+      "contact": -1,
+      "flip": false
+    },
+    {
+      "name": "attack",
+      "row": 3,
+      "count": 48,
+      "duration": 1.7,
+      "loop": false,
+      "contact": 1.02,
+      "flip": false
+    },
+    {
+      "name": "fall",
+      "row": 6,
+      "count": 16,
+      "duration": 0.55,
+      "loop": false,
+      "contact": -1,
+      "flip": false
+    },
+    {
+      "name": "hit",
+      "row": 7,
+      "count": 12,
+      "duration": 0.2,
+      "loop": false,
+      "contact": -1,
+      "flip": false
+    },
+    {
+      "name": "idleLeft",
+      "row": 8,
+      "count": 16,
+      "duration": 1,
+      "loop": true,
+      "contact": -1,
+      "flip": true
+    },
+    {
+      "name": "walkLeft",
+      "row": 9,
+      "count": 32,
+      "duration": 1.2380952380952381,
+      "loop": true,
+      "contact": -1,
+      "flip": true
+    },
+    {
+      "name": "attackLeft",
+      "row": 11,
+      "count": 48,
+      "duration": 1.7,
+      "loop": false,
+      "contact": 1.02,
+      "flip": true
+    },
+    {
+      "name": "fallLeft",
+      "row": 14,
+      "count": 16,
+      "duration": 0.55,
+      "loop": false,
+      "contact": -1,
+      "flip": true
+    },
+    {
+      "name": "hitLeft",
+      "row": 15,
+      "count": 12,
+      "duration": 0.2,
+      "loop": false,
+      "contact": -1,
+      "flip": true
+    }
+  ]
+}

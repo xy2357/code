@@ -1,0 +1,70 @@
+[ActionsPlay05]
+Initialize engine version: 6000.3.22f1 (1c726e1fb402)
+    Version:  Direct3D 11.0 [level 11.1]
+    Renderer: NVIDIA GeForce RTX 5080 (ID=0x2c02)
+[Actions] 8 weapons / 5 actions / 4 presets
+Route 07 OK | scene bindings, 4 prefabs, camera, atlas dimensions, pose banks
+[PlayCheck] Entering Route 07 Play Mode
+[PlayCheck] Ready, 8 movement and aim directions, turn, 4 outfits and 6 slots OK
+[PlayCheck] JS Courier.layout vs Unity, 12536 tips | 11520 muzzle max 9.43769E-06 px | 1016 bat max 4.50788E-06 px | RMS 2.36681E-06 logical px
+[PlayCheck] All 8 directions, turn aim / reverse both / idle reverse, 10 steps each OK
+[PlayCheck] 12800 loadouts, visible layer counts and transforms OK
+[PlayCheck] All 4 attack clips, facing, contact timing, damage and recovery OK
+[PlayCheck] Four guns, reload, grenade, bat frames 11/45/90, miss and dodge OK
+[PlayCheck] Lost t=16.43 kills=0 hp=0 enemies=38
+[PlayCheck] Boss t=15.13 kills=42 hp=58 enemies=37
+[PlayCheck] Collect t=23.38 kills=54 hp=31 enemies=34
+[PlayCheck] Exit t=24.05 kills=54 hp=31 enemies=32
+[PlayCheck] Won t=26.52 kills=59 hp=31 enemies=30
+[PlayCheck] Defeat, restart, 40-kill hunt, foreman, chip, extraction and reset OK
+[Actions] Split auto targets, manual focus, two live sockets, alternating hands, separate pool and reload OK
+[Actions] Axe tap | contact 9, HP -68, hold 3
+[Actions] Axe charged | contact 13, HP -174, hold 6
+[Actions] Axe miss, roll during charge and roll before impact OK
+[Actions] Charge cancellation, paused weapon swap, live shell and firing interval OK
+[PlayCheck] Roll 30 Hz | 8 headings, cooldown, cues, wardrobe, damage window, truck and boundary OK
+[PlayCheck] Roll 60 Hz | 8 headings, cooldown, cues, wardrobe, damage window, truck and boundary OK
+[PlayCheck] Roll 120 Hz | 8 headings, cooldown, cues, wardrobe, damage window, truck and boundary OK
+[PlayCheck] PASS | Route 07 Play Mode, 60 Hz simulation
+Input System module state changed to: Shutdown.
+
+[ActionsReview02]
+Initialize engine version: 6000.3.22f1 (1c726e1fb402)
+    Version:  Direct3D 11.0 [level 11.1]
+    Renderer: NVIDIA GeForce RTX 5080 (ID=0x2c02)
+[Actions] 8 weapons / 5 actions / 4 presets
+Route 07 OK | scene bindings, 4 prefabs, camera, atlas dimensions, pose banks
+Build Finished, Result: Success.
+Input System module state changed to: Shutdown.
+
+[ActionsCapture02]
+Initialize engine version: 6000.3.22f1 (1c726e1fb402)
+    Version:         Direct3D 12 [level 12.2]
+    Renderer:        NVIDIA GeForce RTX 5080 (ID=0x2c02)
+[Capture] 1280x720 (x:0.00, y:0.00, width:1280.00, height:720.00) / cursor mapping OK
+[Capture] 1280x720 / 28 wardrobe icons OK
+[Capture] 1280x720 / 28 wardrobe icons OK
+[Capture] 1600x1000 (x:0.00, y:50.00, width:1600.00, height:900.00) / cursor mapping OK
+[Capture] 1600x1000 / 28 wardrobe icons OK
+[Capture] 1680x720 (x:200.00, y:0.00, width:1280.00, height:720.00) / cursor mapping OK
+[Capture] 1680x720 / 28 wardrobe icons OK
+[Capture] 1920x1080 (x:0.00, y:0.00, width:1920.00, height:1080.00) / cursor mapping OK
+[Capture] 1920x1080 / 28 wardrobe icons OK
+[Capture] PASS / 586 video frames
+Input System module state changed to: Shutdown.
+
+[ActionsWin01]
+Initialize engine version: 6000.3.22f1 (1c726e1fb402)
+    Version:  Direct3D 11.0 [level 11.1]
+    Renderer: NVIDIA GeForce RTX 5080 (ID=0x2c02)
+[Actions] 8 weapons / 5 actions / 4 presets
+Route 07 OK | scene bindings, 4 prefabs, camera, atlas dimensions, pose banks
+Build Finished, Result: Success.
+Input System module state changed to: Shutdown.
+
+[ActionsWindowsPlayer]
+Initialize engine version: 6000.3.22f1 (1c726e1fb402)
+    Version:         Direct3D 12 [level 12.2]
+    Renderer:        NVIDIA GeForce RTX 5080 (ID=0x2c02)
+Input System module state changed to: Shutdown.
+

@@ -1,0 +1,228 @@
+{
+  "icons": [
+    {
+      "index": 1,
+      "name": "丧钟",
+      "category": "武器",
+      "file": "Icons/01.png",
+      "shape": "双枪管、黄铜箍与悬挂的铜铃。"
+    },
+    {
+      "index": 2,
+      "name": "巡警左轮",
+      "category": "武器",
+      "file": "Icons/02.png",
+      "shape": "短枪托、圆弹巢和加厚枪管。"
+    },
+    {
+      "index": 3,
+      "name": "猎鹿者",
+      "category": "武器",
+      "file": "Icons/03.png",
+      "shape": "长枪管配瞄准镜，前端架有脚架。"
+    },
+    {
+      "index": 4,
+      "name": "野牛",
+      "category": "武器",
+      "file": "Icons/04.png",
+      "shape": "短枪身，下方装有大型圆形弹鼓。"
+    },
+    {
+      "index": 5,
+      "name": "信号枪",
+      "category": "武器",
+      "file": "Icons/05.png",
+      "shape": "粗短的红色枪管，枪口向上翘起。"
+    },
+    {
+      "index": 6,
+      "name": "破拆斧",
+      "category": "武器",
+      "file": "Icons/06.png",
+      "shape": "长柄配宽大斧刃，刃口留亮边。"
+    },
+    {
+      "index": 7,
+      "name": "复合弩",
+      "category": "武器",
+      "file": "Icons/07.png",
+      "shape": "两端滑轮与弩臂构成宽三角形。"
+    },
+    {
+      "index": 8,
+      "name": "旧式步枪",
+      "category": "武器",
+      "file": "Icons/08.png",
+      "shape": "弯弹匣和木质枪托。"
+    },
+    {
+      "index": 9,
+      "name": "矿工盔",
+      "category": "防具",
+      "file": "Icons/09.png",
+      "shape": "宽帽沿与突出的圆形头灯。"
+    },
+    {
+      "index": 10,
+      "name": "引路雨披",
+      "category": "防具",
+      "file": "Icons/10.png",
+      "shape": "黄色兜帽、撕裂的下摆和深色内衬。"
+    },
+    {
+      "index": 11,
+      "name": "滤毒面罩",
+      "category": "防具",
+      "file": "Icons/11.png",
+      "shape": "双镜片，两侧带独立滤罐。"
+    },
+    {
+      "index": 12,
+      "name": "巡逻背心",
+      "category": "防具",
+      "file": "Icons/12.png",
+      "shape": "双肩带、正面护板和四个弹匣袋。"
+    },
+    {
+      "index": 13,
+      "name": "焊工手套",
+      "category": "防具",
+      "file": "Icons/13.png",
+      "shape": "五指分离，深色腕带。"
+    },
+    {
+      "index": 14,
+      "name": "长途行军靴",
+      "category": "防具",
+      "file": "Icons/14.png",
+      "shape": "高鞋帮，成对错位摆放。"
+    },
+    {
+      "index": 15,
+      "name": "勤务腰带",
+      "category": "防具",
+      "file": "Icons/15.png",
+      "shape": "横向环带，中间有矩形铜扣。"
+    },
+    {
+      "index": 16,
+      "name": "搜救背包",
+      "category": "防具",
+      "file": "Icons/16.png",
+      "shape": "顶部提手，双侧袋与搜救队标识。"
+    },
+    {
+      "index": 17,
+      "name": "连锁放电",
+      "category": "模块",
+      "file": "Icons/17.png",
+      "shape": "六边外壳代表主动模块，折线闪电代表放电。"
+    },
+    {
+      "index": 18,
+      "name": "燃烧弹",
+      "category": "模块",
+      "file": "Icons/18.png",
+      "shape": "同样的六边外壳，火苗替换了闪电。"
+    },
+    {
+      "index": 19,
+      "name": "穿透",
+      "category": "模块",
+      "file": "Icons/19.png",
+      "shape": "菱形外壳，箭头穿过竖线。"
+    },
+    {
+      "index": 20,
+      "name": "多重投射",
+      "category": "模块",
+      "file": "Icons/20.png",
+      "shape": "菱形外壳，三根箭头向外分叉。"
+    },
+    {
+      "index": 21,
+      "name": "换弹触发",
+      "category": "模块",
+      "file": "Icons/21.png",
+      "shape": "方形触点外壳，双向回环包住弹匣。"
+    },
+    {
+      "index": 22,
+      "name": "暴击触发",
+      "category": "模块",
+      "file": "Icons/22.png",
+      "shape": "方形触点外壳，中央为准星。"
+    },
+    {
+      "index": 23,
+      "name": "感染扩散",
+      "category": "模块",
+      "file": "Icons/23.png",
+      "shape": "刺状外壳，三个相连的孢子。"
+    },
+    {
+      "index": 24,
+      "name": "尸体爆炸",
+      "category": "模块",
+      "file": "Icons/24.png",
+      "shape": "刺状外壳，中央是带齿的骷髅。"
+    },
+    {
+      "index": 25,
+      "name": "中继芯片",
+      "category": "补给",
+      "file": "Icons/25.png",
+      "shape": "独立天线和信号波纹，以旗帜标明任务。"
+    },
+    {
+      "index": 26,
+      "name": "金属废料",
+      "category": "补给",
+      "file": "Icons/26.png",
+      "shape": "断管横放在两块废铁上。"
+    },
+    {
+      "index": 27,
+      "name": "传动齿轮",
+      "category": "补给",
+      "file": "Icons/27.png",
+      "shape": "外圈有大轮齿，中心镂空。"
+    },
+    {
+      "index": 28,
+      "name": "铜线圈",
+      "category": "补给",
+      "file": "Icons/28.png",
+      "shape": "卷轴和一段伸出的铜线。"
+    },
+    {
+      "index": 29,
+      "name": "急救包",
+      "category": "补给",
+      "file": "Icons/29.png",
+      "shape": "横向手提箱带医疗标记。"
+    },
+    {
+      "index": 30,
+      "name": "备用油桶",
+      "category": "补给",
+      "file": "Icons/30.png",
+      "shape": "红色方桶，上方有中空提手和斜盖。"
+    },
+    {
+      "index": 31,
+      "name": "病毒样本",
+      "category": "补给",
+      "file": "Icons/31.png",
+      "shape": "窄口试管，内有带气泡的样本。"
+    },
+    {
+      "index": 32,
+      "name": "动力电池",
+      "category": "补给",
+      "file": "Icons/32.png",
+      "shape": "矩形外壳，上方的正负极比电池本体突出。"
+    }
+  ]
+}

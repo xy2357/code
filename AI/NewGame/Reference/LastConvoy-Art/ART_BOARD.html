@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>末日远征 ｜ Unity 2D 美术基准</title>
+<style>
+:root{--dark:#0d1424;--line:#32425c;--soft:#b3c2d7;--paper:#fff6d3;--gold:#ffcd13;--cyan:#64e4ea}
+*{box-sizing:border-box}body{color:#edf1fa;background:var(--dark);margin:0;font:15px/1.65 Arial,"Microsoft YaHei","Noto Sans CJK SC",sans-serif}main{margin:auto;width:min(94vw,1410px);padding:24px 0}
+h1,h2,p{margin:0}button,a{font:inherit;cursor:pointer;font-weight:700;appearance:none;border:0;text-decoration:none;color:inherit;border-radius:5px;background:transparent}
+button:focus-visible,a:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+header,.action,nav,footer,.ctrl,.identity,.palette,.thumbs,.top,.foot,.stats{display:flex;align-items:center}
+header,footer,.top,.foot{justify-content:space-between;gap:16px}
+h1{font-size:25px;letter-spacing:.07em;font-weight:1000;transform:skew(-8deg);color:var(--paper);line-height:1.3}
+.logo{height:50px;width:50px}.identity{gap:12px}.brand small{font:bold italic 10px/1.2 Arial;letter-spacing:.205em;color:var(--gold);display:block}
+.sub{border-left:1px solid var(--line);margin-left:8px;padding-left:20px;font-weight:700;color:var(--soft)}
+.action{gap:16px}header button,dialog button{padding:8px 15px;background:var(--gold);color:#121a2b;font-size:14px}
+.action a{font-size:14px;color:var(--soft);padding:7px}nav{gap:5px;margin:22px 0 17px;border-bottom:1px solid var(--line)}
+nav button{font-size:16px;color:var(--soft);border-radius:0;padding:9px 17px 14px;border-bottom:3px solid transparent}
+nav button[aria-pressed=true]{color:var(--gold);border-bottom-color:var(--gold)}
+nav button:hover,a:hover{color:#fff6d3}
+nav button span{font:700 12px monospace;opacity:.7;padding-right:7px}
+section{display:grid;grid-template-columns:2.36fr 1fr;gap:16px}
+#stage{display:block;border:1px solid #445570;aspect-ratio:16/9;width:100%;padding:0;background:#1b2940;overflow:hidden;cursor:zoom-in}
+img{display:block;width:100%;height:100%;object-fit:contain}#stage img{max-height:100%;max-width:100%}
+.left{min-width:0}.ctrl{gap:8px;font:700 14px monospace}
+.ctrl button{border:1px solid #40516b;background:#1c2a40;color:#d1dceb;line-height:1;padding:6px 11px;font-size:17px}
+.top small{font:bold 12px monospace;letter-spacing:.15em;color:var(--cyan)}
+aside{padding:clamp(14px,1.65vw,28px);background:#18243a;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:6px;min-width:0}
+h2{margin:15px 0 5px;color:var(--paper);font-size:clamp(19px,1.6vw,27px);line-height:1.4}
+#subject{color:var(--gold);font-size:15px;margin:12px 0 5px;font-weight:700}
+#desc{color:#e2e8f2;line-height:1.8;font-size:clamp(14px,1.1vw,17px);margin-bottom:20px}
+.stats{border-top:1px solid var(--line);padding-top:15px;margin-top:auto;gap:16px;justify-content:space-between}
+.stats b{display:block;color:var(--paper);font-size:clamp(16px,1.5vw,24px);line-height:1.5}
+.stats span{font-size:12px;color:var(--soft)}.src{margin-top:20px;font:12px/1.6 monospace;color:var(--soft);overflow-wrap:anywhere}
+.foot{margin-top:8px;color:var(--soft);font-size:13px}#source{font:12px monospace}
+.thumbs{margin:18px 0 22px;gap:11px;flex-wrap:wrap}.thumbs button{background:#172439;display:flex;align-items:center;gap:9px;padding:5px 15px 5px 5px;border:1px solid #364861;font-size:14px;color:var(--soft)}
+.thumbs img{border-radius:3px;height:51px;width:81px;object-fit:cover;background:#27354d}
+.thumbs button[aria-pressed=true]{color:var(--gold);border-color:var(--gold);background:#2a3040}footer{border-top:1px solid var(--line);padding-top:17px;color:var(--soft);font-size:12px;flex-wrap:wrap}
+.palette{gap:14px;flex-wrap:wrap}.swatch{display:flex;align-items:center;gap:7px}.swatch i{display:block;width:30px;height:30px;border:1px solid #ffffff33;border-radius:3px}
+.swatch strong{display:block;font:12px monospace;color:#e2e9f8}.swatch label{font-weight:700}
+dialog{color:inherit;background:#19253a;border:1px solid #536784;border-radius:9px;width:min(700px,95vw);padding:22px}dialog::backdrop{background:#050b19db}
+textarea{border:1px solid #364861;color:#eee;background:var(--dark);font:15px/1.65 inherit;font-family:inherit;font-size:15px;line-height:1.75;width:100%;height:44vh;resize:vertical;margin:15px 0;padding:15px}
+#zoom{padding:0;background:#172337;max-width:99vw;width:max-content;max-height:98vh;overflow:auto}#zoom img{max-height:none;width:auto;height:auto;cursor:zoom-out;max-width:none}
+#zoom button{position:fixed;top:15px;right:20px;z-index:2}.muted{font-size:13px;color:var(--soft)}button:hover{filter:brightness(1.12)}
+@media(max-width:1150px){nav button{padding:8px 10px;font-size:14px}.thumbs img{width:61px;height:40px}.thumbs button{font-size:13px;padding-right:9px}.stats{gap:5px}.stats b{font-size:17px}.sub{font-size:13px}}
+@media(max-width:960px){section{grid-template-columns:1fr}.sub{display:none}nav{flex-wrap:wrap;gap:4px}nav button{font-size:14px}.stats{justify-content:flex-start;gap:32px}.thumbs{margin:12px 0;gap:8px}.src{margin-top:10px}h2{margin:10px 0 0}#subject{margin-top:6px}main{padding:15px 0}.action{gap:5px}}
+@media(max-width:650px){nav{display:grid;grid-template-columns:repeat(3,1fr);margin:14px 0}nav button{font-size:13px;padding:7px 3px;background:#162237}nav button span{display:none}.logo{width:34px;height:34px}.identity{gap:5px}h1{font-size:19px}.brand small{font-size:7px}.action a,header button{padding:7px;font-size:12px}.thumbs button{flex:1 0 auto;font-size:12px}.thumbs img{width:43px;height:30px}.stats{justify-content:space-between;gap:5px}.palette{display:grid;width:100%;grid-template-columns:repeat(3,1fr)}.palette i{width:24px;height:24px}.foot{font-size:11px}header{gap:5px}#source{font-size:10px}}
+</style>
+</head>
+<body><main>
+<header><div class="identity"><svg class="logo" viewBox="0 0 50 50" aria-hidden="true"><path fill="#ffcd13" d="M3 19 22 4 47 8 44 37 25 46 4 36Z"/><path fill="#0d1424" d="M8 20 26 12 43 14 39 34 25 40 9 32Z"/><path fill="#fff6d3" d="M20 20h6l-5 12h-6zm10 0h6l-5 12h-6z"/></svg><div class="brand"><h1>末日远征</h1><small>LAST CONVOY</small></div><span class="sub">Unity 2D　/　美术基准</span></div>
+<div class="action"><a href="Prototype/Bat.html" target="_blank" rel="noopener">动作样机 ↗</a><button id="handoff">复制开工说明</button></div></header>
+<nav id="nav" aria-label="按主题选图"></nav>
+<section><div class="left"><button id="stage" aria-label="查看原图"><img id="shot" alt=""></button><div class="foot"><span id="source"></span><span>单击看原图　← → 切换</span></div></div>
+<aside aria-live="polite"><div class="top"><small id="en"></small><div class="ctrl"><button id="prev" aria-label="上一张">←</button><span id="pos"></span><button id="next" aria-label="下一张">→</button></div></div>
+<h2 id="title"></h2><div id="subject"></div><p id="desc"></p><div class="stats" id="metrics"></div><div class="src" id="locationInfo"></div></aside></section>
+<div id="thumbs" class="thumbs"></div>
+<footer><div class="palette" id="palette"></div><span>07 号公路　/　网页原型与美术原件　·　Unity 运行待验</span></footer>
+</main>
+<dialog id="send"><div class="top"><b>把 ZIP 与这段话一起发给新聊天</b><button id="close">关闭</button></div><textarea id="brief" aria-label="开工说明" readonly>我是游戏策划，正在做一款美国末日丧尸题材的 PC 刷宝游戏《末日远征》。请接手附件里的 Unity 2D 美术。先读 START_HERE.md、ART_DIRECTION.md、UNITY_IMPORT.md，查看 Reference/Farm.jpg、Uniforms.png、Turn.png、Boss.png，动作以 Prototype/Bat.html 中的分层换装、八向训练和农场围猎为准。请直接在我的 Unity 项目里执行，先检查编辑器版本、渲染管线、旧脚本和同名 Resources。若只有此资源包，先整理成可导入的场景和脚本，并说明哪些步骤仍须在编辑器验证。
+
+保持纯 2D、高俯视全景、粗深色轮廓、明快色块和双黄线标志。正交 16∶9，1280×720 逻辑画面，32 逻辑像素/世界单位，Size 11.25，默认主角高约 40 像素。延续现有分层人物和怪物图集。请保留原资源和 .meta，先核对冲突，不要把多版 Unity 包叠加导入。
+
+第一轮请完成一个能在 Unity 里运行的农场美术验证场景。放好 07 号公路、撤离皮卡、黄线信使和四种敌人。先核对静态构图，再让主角能八向移动、独立瞄准和突然回身，能切换四套衣装、清道夫榴弹枪、九局下半球棒。敌人要有真实步态与攻击前摇。请复用 22 通道共享姿态，处理脚底、层级、握把和枪口。交付运行步骤、全景截图、回身与攻击短录屏、缺口清单。遇到缺少编辑器等限制时，只报告实际验证过的内容。
+
+已决定装备与技能分开，旧图里的装备连孔或背具装技能仅供美术参考。第一轮集中验证美术和动作，战斗数值、职业、养成、车辆驾驶留到后续。以后场景会扩到美国小镇、农村、荒漠和公路。保持角色时装、车辆外观可扩展。</textarea><div class="top"><span class="muted" id="msg">若浏览器不允许复制，可手动全选复制。</span><button id="copy">复制文字</button></div></dialog>
+<dialog id="zoom"><button id="leave">关闭 ×</button><img id="original" alt="原尺寸"></dialog>
+<script>
+const categories=[["全景与比例", "密苏里 · 07 号公路", "CAMERA", [["Panorama.png", "全景构图", "红谷仓、左侧皮卡、下方双黄线和右下路牌完整入画。中心地面留给走位和危险预警。这张早期静帧用于核对取景。"], ["Farm.jpg", "战斗界面", "以球棒版为准。角色高约 40 逻辑像素，黄箭头和脚环帮助定位。顶角保留生命与任务信息。"], ["Crowd.png", "尸群密度", "150 名敌人的网页同屏测试。检查主角的可辨识度、预警和掉落遮挡。Unity 性能需在目标设备实测。"]], ["1280 × 720|逻辑画布", "11.25|正交 Size", "5.6%|主角占画高"], "World/Route07.png"], ["主角与时装", "黄线信使 · 分层换装", "WARDROBE", [["Uniforms.png", "四套预设", "同一套挥棒动作，分别换成黄线信使、七号消防队、西部巡警与雪原白狼。大色块和头部轮廓承担辨识。"], ["Outfit.jpg", "六个部位", "头饰、外套、下装、背具、披带和武器。背具、披带可以隐藏。换装时优先核对手和握点，随后检查后摆。"]], ["219|部件图块", "22|姿态通道", "6|外观部位"], "Resources/ConvoyLayers/Parts.png"], ["跑射与回身", "八向移动 · 独立瞄准", "MOTION", [["Turn.png", "突然转身", "看支撑脚、髋、肩、枪口和披带先后到位。枪口旁的细红线是调试标记。"], ["Aim8x8.png", "八向矩阵", "8 个移动方向 × 8 个射击方向。另有只转瞄准和转向跑动两组回身。检查枪支从手后到手前的遮挡。"]], ["8 × 8|跑向与瞄准", "24|每组跑射采样", "48|每组回身采样"], "Resources/ConvoyLayers/Skeleton.bytes"], ["武器与打击", "清道夫与九局下半", "WEAPONS", [["Arc.png", "榴弹抛射", "先辨认弹道与落点，再看枪身后坐和转轮。Unity 近景预览使用 Sweeper 和 RunFire。"], ["Detonation.png", "爆点", "爆心短促高亮，烟尘和焦痕迅速退场，敌方预警仍需清晰。"], ["Sweeper-16.png", "枪体朝向", "枪体十六个方向配合独立转轮，实际使用 Parts 图集和握持参数。"], ["Sweep.png", "横扫", "前脚支撑，以身体带动双手。金黄弧线强调横扫方向。"], ["HomeRun.png", "全垒打", "第三棒先蓄力再向前送出，击中的一刻停顿，恢复时还要有重心回收。"], ["Bat-Detail.png", "棒身细节", "近看红色缠带和星章，实战远景优先识别棒头和轮廓。"]], ["6|武器外观", "127|每方向挥棒帧", "11 · 45 · 90|三次接触帧"], "Resources/ConvoyLayers/"], ["感染者与掉落", "从封路工头到截停拳套", "ENCOUNTERS", [["Stop.png", "首领掉落", "红色停牌、带轮胎的拳套、金色冲击波沿用同一八角轮廓。用形状和颜色共同区分敌我。"], ["Boss.png", "红色预警", "大范围特效出现时，工头预警仍要可读。刹车犬的直线扑袭与八角形重击必须一眼能分开。"], ["Crew.png", "角色图鉴", "图鉴负责脸部和服饰细节。实战直接使用分层主角与四组怪物动作。"], ["Drops.png", "战利品", "青绿药箱、蓝白闪电和金色中继芯片。物品效果文字为原型示例。"], ["PickupPaint-early.png", "早期车漆", "只看配色变化。当前 07 号皮卡采用 RoadCrew 中的双黄线版，暂为固定停靠。"]], ["4|敌人类型", "572|动作有效帧", "1.02 s|工头接触时刻"], "Enemies/  +  World/AtlasRects.json"], ["图标与界面", "小尺寸下的拾取判断", "INVENTORY", [["Icons-4x.png", "类型轮廓", "六边形主动、菱形辅助、方形触发、带刺变异。展示图已放大，实际图标保持 32 × 32。"], ["Shotguns.png", "同类底材", "观察枪管、握把、枪身前端与外挂部件。用主要轮廓区分同类武器。"], ["Gray.png", "灰度检查", "去掉颜色后还能认出需要的物品。品质短线、角标和边框在界面叠加。"], ["Bag.png", "背包参考", "参考格子、筛选和选中态。旧版连线及属性示例不作为新系统规则。"], ["Garage-UI.png", "改装台参考", "已确认装备与技能分开。这里仅参考深蓝面板、对比条和主次按钮。"]], ["32 px|小图标", "32|物品样本", "5|霰弹枪对比"], "Items/IconIndex.json"]], colors=[["墨线", "10152A"], ["纸白", "FFF6D3"], ["双黄线", "FFCD13"], ["危险", "FC4328"], ["放电", "16F4FF"], ["恢复", "43FFAE"]], pics={"Panorama.png": "Reference/Panorama.png", "Farm.jpg": "Reference/Farm.jpg", "Crowd.png": "Reference/Crowd.png", "Uniforms.png": "Reference/Uniforms.png", "Outfit.jpg": "Reference/Outfit.jpg", "Turn.png": "Reference/Turn.png", "Aim8x8.png": "Reference/Aim8x8.png", "Arc.png": "Reference/Arc.png", "Detonation.png": "Reference/Detonation.png", "Sweeper-16.png": "Reference/Sweeper-16.png", "Sweep.png": "Reference/Sweep.png", "HomeRun.png": "Reference/HomeRun.png", "Bat-Detail.png": "Reference/Bat-Detail.png", "Stop.png": "Reference/Stop.png", "Boss.png": "Reference/Boss.png", "Crew.png": "Reference/Crew.png", "Drops.png": "Reference/Drops.png", "PickupPaint-early.png": "Reference/PickupPaint-early.png", "Icons-4x.png": "Reference/Icons-4x.png", "Shotguns.png": "Reference/Shotguns.png", "Gray.png": "Reference/Gray.png", "Bag.png": "Reference/Bag.png", "Garage-UI.png": "Reference/Garage-UI.png"};
+const $=id=>document.getElementById(id);let section=0,view=0;
+function button(title,handler){const b=document.createElement('button');b.innerHTML=title;b.onclick=handler;return b}
+function choose(n){section=n;view=0;const g=categories[section];$('en').textContent=g[2];$('title').textContent=g[1];$('locationInfo').textContent='Assets/LastConvoy/'+g[5];$('metrics').innerHTML=g[4].map(t=>{const [a,b]=t.split('|');return '<div><b>'+a+'</b><span>'+b+'</span></div>'}).join('');
+[...$('nav').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===n));$('thumbs').replaceChildren();
+g[3].forEach(([file,label],i)=>{const b=button(label,()=>show(i));const img=new Image();img.src=pics[file];img.alt='';b.prepend(img);$('thumbs').append(b)});show(0)}
+function show(n){const files=categories[section][3];view=(files.length+n)%files.length;const [file,label,desc]=files[view];$('shot').src=pics[file];$('shot').alt=label;$('subject').textContent=label;$('desc').textContent=desc;$('source').textContent='Reference/'+file;$('pos').textContent=(view+1)+' / '+files.length;[...$('thumbs').children].forEach((b,i)=>b.setAttribute('aria-pressed',view===i))}
+categories.forEach((g,i)=>$('nav').append(button('<span>0'+(i+1)+'</span>'+g[0],()=>choose(i))));
+$('palette').innerHTML=colors.map(([name,hex])=>'<div class="swatch"><i style="background:#'+hex+'"></i><div><label>'+name+'</label><strong>#'+hex+'</strong></div></div>').join('');
+$('next').onclick=()=>show(view+1);$('prev').onclick=()=>show(view-1);$('stage').onclick=()=>{$('original').src=$('shot').src;$('zoom').showModal()};$('original').onclick=$('leave').onclick=()=>$('zoom').close();
+$('handoff').onclick=()=>{$('send').showModal();$('brief').select()};$('close').onclick=()=>$('send').close();$('copy').onclick=async()=>{const t=$('brief');t.focus();t.select();let ok=false;try{await navigator.clipboard.writeText(t.value);ok=true}catch(e){try{ok=document.execCommand('copy')}catch{}}$('msg').textContent=ok?'已复制，粘贴到新聊天即可。':'文字已选中，请按 Ctrl+C 或 ⌘C 复制。'};
+document.addEventListener('keydown',e=>{if($('send').open||$('zoom').open)return;if(e.key==='ArrowLeft')show(view-1);if(e.key==='ArrowRight')show(view+1)});choose(0)
+</script></body></html>

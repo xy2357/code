@@ -1,0 +1,393 @@
+{
+  "slots": [
+    {
+      "label": "头饰",
+      "items": [
+        {
+          "id": "head-0",
+          "label": "信使兜帽",
+          "art": 0
+        },
+        {
+          "id": "head-1",
+          "label": "消防头盔",
+          "art": 1
+        },
+        {
+          "id": "head-2",
+          "label": "荒野宽檐帽",
+          "art": 2
+        },
+        {
+          "id": "head-3",
+          "label": "白狼面罩",
+          "art": 3
+        }
+      ]
+    },
+    {
+      "label": "外套",
+      "items": [
+        {
+          "id": "coat-0",
+          "label": "公路夹克",
+          "art": 0
+        },
+        {
+          "id": "coat-1",
+          "label": "反光消防服",
+          "art": 1
+        },
+        {
+          "id": "coat-2",
+          "label": "牛仔风衣",
+          "art": 2
+        },
+        {
+          "id": "coat-3",
+          "label": "雪线护甲",
+          "art": 3
+        }
+      ]
+    },
+    {
+      "label": "下装",
+      "items": [
+        {
+          "id": "leg-0",
+          "label": "巡路工装",
+          "art": 0
+        },
+        {
+          "id": "leg-1",
+          "label": "防火裤",
+          "art": 1
+        },
+        {
+          "id": "leg-2",
+          "label": "马靴牛仔裤",
+          "art": 2
+        },
+        {
+          "id": "leg-3",
+          "label": "冰原护腿",
+          "art": 3
+        }
+      ]
+    },
+    {
+      "label": "背具",
+      "items": [
+        {
+          "id": "pack-0",
+          "label": "警灯挎包",
+          "art": 0
+        },
+        {
+          "id": "pack-1",
+          "label": "双瓶呼吸器",
+          "art": 1
+        },
+        {
+          "id": "pack-2",
+          "label": "营地铺盖",
+          "art": 2
+        },
+        {
+          "id": "pack-3",
+          "label": "蓄电背箱",
+          "art": 3
+        },
+        {
+          "id": "pack-4",
+          "label": "无背具",
+          "art": -1
+        }
+      ]
+    },
+    {
+      "label": "披带",
+      "items": [
+        {
+          "id": "scarf-0",
+          "label": "双黄线",
+          "art": 0
+        },
+        {
+          "id": "scarf-1",
+          "label": "救援红",
+          "art": 1
+        },
+        {
+          "id": "scarf-2",
+          "label": "湖水蓝",
+          "art": 2
+        },
+        {
+          "id": "scarf-3",
+          "label": "雪原白",
+          "art": 3
+        },
+        {
+          "id": "scarf-4",
+          "label": "无披带",
+          "art": -1
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "label": "黄线信使",
+      "pieces": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "label": "七号消防队",
+      "pieces": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "label": "西部巡警",
+      "pieces": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "label": "雪原白狼",
+      "pieces": [
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    }
+  ],
+  "weapons": [
+    {
+      "id": "nailer",
+      "label": "双线钉枪",
+      "art": 0,
+      "action": "long-gun",
+      "hotkey": 0,
+      "hint": "直射",
+      "capacity": 16,
+      "pool": 0,
+      "damage": 23,
+      "fx": 0,
+      "reload": 0.92,
+      "interval": 0.14
+    },
+    {
+      "id": "breaker",
+      "label": "破门双管",
+      "art": 1,
+      "action": "long-gun",
+      "hotkey": 0,
+      "hint": "五发散射",
+      "bullet": 3,
+      "bulletSpeed": 730,
+      "spread": 16,
+      "pellets": 5,
+      "capacity": 16,
+      "pool": 0,
+      "damage": 23,
+      "fx": 1,
+      "reload": 0.92,
+      "interval": 0.32
+    },
+    {
+      "id": "rifle",
+      "label": "荒原长枪",
+      "art": 2,
+      "action": "long-gun",
+      "hotkey": 0,
+      "hint": "高速步枪弹",
+      "bullet": 2,
+      "bulletSpeed": 1260,
+      "spread": 0,
+      "pellets": 1,
+      "capacity": 16,
+      "pool": 0,
+      "damage": 23,
+      "fx": 2,
+      "reload": 0.92,
+      "interval": 0.14
+    },
+    {
+      "id": "coil",
+      "label": "电弧线圈枪",
+      "art": 3,
+      "action": "long-gun",
+      "hotkey": 0,
+      "hint": "直射",
+      "capacity": 16,
+      "pool": 0,
+      "damage": 23,
+      "fx": 3,
+      "reload": 0.92,
+      "interval": 0.14
+    },
+    {
+      "id": "sweeper",
+      "label": "清道夫",
+      "art": 4,
+      "action": "grenade",
+      "hotkey": 5,
+      "hint": "高爆榴弹",
+      "capacity": 6,
+      "pool": 1,
+      "damage": 132,
+      "fx": 0,
+      "reload": 1.45,
+      "interval": 0.68,
+      "blastRadius": 79
+    },
+    {
+      "id": "bat",
+      "label": "九局下半",
+      "art": 5,
+      "action": "bat-combo",
+      "hotkey": 6,
+      "hint": "三段连击",
+      "capacity": 0
+    },
+    {
+      "id": "twins",
+      "label": "双持手枪",
+      "art": 6,
+      "action": "akimbo",
+      "hotkey": 7,
+      "hint": "交替实弹",
+      "bullet": 1,
+      "bulletSpeed": 820,
+      "spread": 0,
+      "pellets": 1,
+      "capacity": 24,
+      "pool": 2,
+      "damage": 20,
+      "fx": 0,
+      "reload": 1.12,
+      "interval": 0.09
+    },
+    {
+      "id": "fire-axe",
+      "label": "双手消防斧",
+      "art": 7,
+      "action": "axe-charge",
+      "hotkey": 8,
+      "hint": "按住蓄力",
+      "capacity": 0
+    }
+  ],
+  "actions": [
+    {
+      "id": "long-gun",
+      "family": 0
+    },
+    {
+      "id": "grenade",
+      "family": 1
+    },
+    {
+      "id": "bat-combo",
+      "family": 2,
+      "comboWindow": 0.7,
+      "strikes": [
+        {
+          "label": "横扫",
+          "start": 0,
+          "length": 34,
+          "contact": 11,
+          "hold": 3,
+          "reach": 59,
+          "halfAngle": 65,
+          "damage": 26,
+          "step": 8,
+          "knock": 81
+        },
+        {
+          "label": "反手",
+          "start": 34,
+          "length": 35,
+          "contact": 11,
+          "hold": 3,
+          "reach": 59,
+          "halfAngle": 72,
+          "damage": 32,
+          "step": 10,
+          "knock": 135
+        },
+        {
+          "label": "全垒打",
+          "start": 69,
+          "length": 58,
+          "contact": 21,
+          "hold": 6,
+          "reach": 68,
+          "halfAngle": 91,
+          "damage": 89,
+          "step": 18,
+          "knock": 792
+        }
+      ]
+    },
+    {
+      "id": "akimbo",
+      "family": 3
+    },
+    {
+      "id": "axe-charge",
+      "family": 4,
+      "chargeTime": 0.68,
+      "strikes": [
+        {
+          "label": "快劈",
+          "start": 0,
+          "length": 29,
+          "contact": 9,
+          "hold": 3,
+          "reach": 67,
+          "halfAngle": 62,
+          "damage": 68,
+          "step": 10,
+          "knock": 135
+        },
+        {
+          "label": "重劈",
+          "start": 0,
+          "length": 46,
+          "contact": 13,
+          "hold": 6,
+          "reach": 84,
+          "halfAngle": 79,
+          "damage": 174,
+          "step": 19,
+          "knock": 380
+        }
+      ]
+    }
+  ],
+  "roll": {
+    "id": "tactical-roll",
+    "duration": 0.42,
+    "distance": 90,
+    "invulnerable": 0.28,
+    "cooldown": 1.4
+  }
+}

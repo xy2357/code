@@ -1,0 +1,53 @@
+{
+  "size": 128,
+  "columns": 16,
+  "pivot": 20,
+  "ppu": 64,
+  "clips": [
+    {
+      "name": "idle",
+      "row": 0,
+      "count": 16,
+      "duration": 1,
+      "loop": true,
+      "contact": -1,
+      "flip": false
+    },
+    {
+      "name": "walk",
+      "row": 1,
+      "count": 32,
+      "duration": 0.5409836065573771,
+      "loop": true,
+      "contact": -1,
+      "flip": false
+    },
+    {
+      "name": "attack",
+      "row": 3,
+      "count": 48,
+      "duration": 1.685,
+      "loop": false,
+      "contact": 0.63,
+      "flip": false
+    },
+    {
+      "name": "fall",
+      "row": 6,
+      "count": 16,
+      "duration": 0.37,
+      "loop": false,
+      "contact": -1,
+      "flip": false
+    },
+    {
+      "name": "hit",
+      "row": 7,
+      "count": 12,
+      "duration": 0.2,
+      "loop": false,
+      "contact": -1,
+      "flip": false
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+Last Convoy | Route 07 | Offline integration check
+Unity 6000.3.22f1 API compilation, Runtime and Editor, PASS
+Unity Editor: import / Play / player build pending (exit 198: no valid Unity Editor license).
+Offline YAML reference check: 4 prefabs, Route07_ArtCheck, build scene entry, PASS
+Source archive: 116 manifest entries verified, 49 PNGs and all original .bytes and .json unchanged.
+
+PASS 5 guns x 8 aim x (8 run x 24 stride + 96 idle) | 11520 muzzle positions | max error 1.024E-05 px
+PASS 8 x 127 stationary bat frames, contact, trail and misses | max tip error 1.024E-05 px
+PASS 64 x 128 moving bat poses with no hit
+PASS 8 x (turn aim / reverse both / idle reverse), 10 frames, no replay
+PASS 9,600 loadouts on fixed gait / bat contact including hidden pack and scarf
+PASS 32016 C# rig evaluations in offline engine adapter. Not Unity Play Mode.
+PASS Trucker | contact 0.34 | duration 0.58 | damage 8
+PASS Scarecrow | contact 0.34 | duration 0.58 | damage 8
+PASS Hound | contact 0.63 | duration 1.685 | damage 14
+PASS Foreman | contact 1.02 | duration 1.7 | damage 27
+PASS 197 assertions | actual enemy C# + actual timing files, UnityEngine simulated
+Scene data and Ready   0.00s Ready    kills=0 hp=100 feet=(534.0,413.0) active=21 chain=False
+Eight WASD directions = 121 px/s within .02 px
+Eight manual aims while running east, 180 turn
+Dressing paused, 4 presets, 6 individual slots, optional hides, 6 weapons, foot anchor OK
+Movement start and dash 62.55 px (.15 s)
+Practice invincible for 20s, Hunt failure  16.43s Lost     kills=0 hp=0 feet=(551.0,421.0) active=38 chain=False
+Reset after loss   0.02s Hunt     kills=0 hp=100 feet=(551.0,421.0) active=12 chain=False
+Bat contacts 11/45/90, impact holds 3/3/6, miss and dodge OK
+Four light firearms with first hit and magazine reload OK
+Grenade landed once after changing weapon and moving away
+Discharge collected   2.93s Hunt     kills=6 hp=100 feet=(551.0,277.8) active=18 chain=True
+Medkit collected   8.20s Hunt     kills=18 hp=100 feet=(563.8,248.8) active=29 chain=True before=86
+ 15.13s Boss     kills=42 hp=58 feet=(551.0,421.0) active=37 chain=False
+ 23.38s Collect  kills=54 hp=31 feet=(551.0,421.0) active=34 chain=False
+ 24.05s Exit     kills=54 hp=31 feet=(558.1,397.7) active=32 chain=False
+ 26.52s Won      kills=59 hp=31 feet=(261.4,402.0) active=30 chain=False
+Won, reset at 60 Hz
+ 15.13s Boss     kills=42 hp=58 feet=(551.0,421.0) active=37 chain=False
+ 23.40s Collect  kills=54 hp=31 feet=(551.0,421.0) active=34 chain=False
+ 24.07s Exit     kills=54 hp=31 feet=(559.6,396.3) active=32 chain=False
+ 26.55s Won      kills=59 hp=31 feet=(261.4,402.0) active=30 chain=False
+Won, reset at 30 Hz
+ 15.09s Boss     kills=42 hp=58 feet=(551.0,421.0) active=37 chain=False
+ 23.33s Collect  kills=54 hp=31 feet=(551.0,421.0) active=34 chain=False
+ 23.99s Exit     kills=54 hp=31 feet=(557.4,397.4) active=32 chain=False
+ 26.44s Won      kills=59 hp=31 feet=(262.4,401.0) active=30 chain=False
+Won, reset at 120 Hz
+ 14.89s Boss     kills=40 hp=58 feet=(551.0,421.0) active=38 chain=False
+ 23.10s Collect  kills=52 hp=30 feet=(551.0,421.0) active=33 chain=False
+ 23.75s Exit     kills=52 hp=30 feet=(533.2,403.2) active=33 chain=False
+ 25.98s Won      kills=57 hp=52 feet=(263.4,403.2) active=31 chain=False
+Won, reset at 144 Hz
+PASS | .NET shim lifecycle and input, actual FarmMission, FarmWeapons, FarmEnemy, ConvoyCelPlayer, ConvoyLayerPreview, FarmArt and JSON/bytes, no Unity rendering
+PASS | .NET offline preview | menu, 1080p, letterbox, wardrobe, F2, independent aim, weapon swap, freeze, reset, foreman attack and defeat, 20 pool resets | 60 offscreen frames in 725 ms

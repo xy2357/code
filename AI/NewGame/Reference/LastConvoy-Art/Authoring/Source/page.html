@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>末日远征 | 双黄线 · 九局下半 · 棒球棍</title>
+<style>/*STYLE*/</style>
+<div id="sheets" hidden>
+  <img id="parts" src="{{Parts}}" alt="">
+  <img id="crew" src="{{RoadCrew}}" alt=""><img id="drops" src="{{RoadDrops}}" alt="">
+</div>
+<main>
+<header>
+  <div class="title"><svg viewBox="0 0 50 50" aria-hidden="true"><path fill="#ffc500" d="M3 19L22 4 47 8 44 37 25 46 4 36Z"/><path fill="#0b1224" d="M8 20L26 12 43 14 39 34 25 40 9 32Z"/><path fill="#fff2bf" d="M20 20L26 19 22 32 16 32ZM31 19L37 18 33 31 27 32Z"/></svg><div><h1>末日远征</h1><b>LAST CONVOY</b></div></div>
+  <nav aria-label="场景"><button id="show">挥棒试打</button><button id="closet">分层换装</button><button id="action">八向训练</button><button id="mission">农场围猎</button><button id="load">同屏测试</button><button id="index">角色图鉴</button><button id="gear">战利品</button></nav>
+  <aside><button id="compare" title="V · 切换原装与当前搭配">原装对照</button><button id="still" title="F · 冻结当前画面">定格</button>
+  <button id="sound" aria-label="声音" aria-pressed="false" title="开启声音"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9h5l6-5v16l-6-5H3Z"/><path id="speaker" d="m17 9 6 6m-6 0 6-6"/></svg></button><button id="pause" aria-label="暂停或继续" title="暂停或继续">Ⅱ</button></aside>
+</header>
+<div id="stage">
+<img id="yard" src="{{Route07}}" alt="密苏里州农场公路">
+<canvas id="screen" width="1280" height="720" aria-label="公路农场战斗区域"></canvas>
+<div id="hud">
+  <div id="life" class="panel"><canvas class="portrait" width="138" height="138"></canvas><div class="stats"><div class="row"><strong>黄线信使</strong><span id="hp">100 / 100</span></div><div id="hpbar"><i></i></div><div class="row"><div id="mag"></div><span id="ammo">16 / ∞</span></div></div></div>
+  <div id="task" class="panel"><div class="eyebrow" id="taskHead">密苏里州　/　07 号公路</div><div class="goal"><strong id="goal">消灭感染者</strong><b id="count">0 / 40</b></div></div>
+  <div id="modeInfo"><canvas width="72" height="72" id="equip"></canvas><span id="chip">连锁放电</span></div><div id="notice" hidden></div>
+</div>
+<button id="start">开始任务<small>ENTER</small></button>
+<div id="lab" hidden><span>同屏敌人</span><div class="range"><button>50</button><button>150</button><button>300</button><button>500</button></div></div>
+<div id="veil" hidden><div><b class="sub">ROUTE 07　/　农场围猎</b><h2 id="title"></h2><p id="detail"></p><button id="replay" class="primary">继续</button><button id="reset">重来</button></div></div>
+<section id="book" hidden><div id="mast"><div><small id="catalogId"></small><h2 id="catalogTitle"></h2></div><div class="stripe"></div><button id="closeBook">返回战场　×</button></div><div id="cards"></div></section>
+<section id="studio" hidden><canvas width="1920" height="1080" id="labView" aria-label="可选八方向移动和瞄准的黄线信使靶场"></canvas><div id="transport"><div id="clips"><button>横跑换靶</button><button>急转身</button><button>绕靶攻击</button><button>八向总览</button><button>自由操作</button></div><div id="playback"><button id="slow">慢放</button><button id="hold">暂停</button><button id="prev" title="上一帧">◀Ⅰ</button><button id="next" title="下一帧">Ⅰ▶</button></div><button id="exitStudio">返回战场</button></div></section>
+<section id="cannon" hidden>
+  <canvas width="1280" height="720" id="gunView" aria-label="九局下半棒球棍，横扫、反手、全垒打"></canvas>
+  <div id="gunBar">
+    <button id="gunNear">武器特写</button>
+    <div><button id="gunRestart">重播</button><button id="gunSlow">慢放</button><button id="gunHold">暂停</button><button id="gunBack">上帧</button><button id="gunNext">下帧</button></div>
+    <button id="gunPlay" class="primary">去农场实战　→</button>
+  </div>
+</section>
+<section id="locker" hidden>
+  <div id="work">
+    <canvas id="hanger" width="1488" height="1088" aria-label="六个换装部位和组装好的主角同步播放"></canvas>
+    <div id="rackSwitch"><button id="split" aria-pressed="true">拆件</button><button id="large">放大</button><button id="links">骨架</button></div>
+    <div id="kits" aria-label="套装预设"></div>
+  </div>
+  <div id="rack"><div class="rackTitle"><h2>部件混搭</h2><button id="shuffle">随机混搭</button></div><div id="rackRows"></div></div>
+  <div id="closetBar">
+    <div id="takes"><button>跑射</button><button>回身</button><button>绕靶</button><button>换弹</button><button>待机</button></div>
+    <div id="steps"><button id="rackSlow">慢放</button><button id="rackHold">暂停</button><button id="rackBack">上帧</button><button id="rackNext">下帧</button></div>
+    <div><button id="toRange">去靶场</button><button class="primary" id="wear">去农场　→</button></div>
+  </div>
+</section>
+</div>
+<footer>
+  <div id="keys"><kbd>WASD</kbd>移动<kbd>空格</kbd>闪避<kbd>6</kbd>球棒<kbd>左键</kbd>按住定向，松开自动攻击<kbd>E</kbd>换武器<kbd>C</kbd>换装<kbd>F</kbd>定格</div>
+  <div id="mobile"><span>拖动移动 · 自动攻击</span><button id="reload">换弹</button><button id="dash" class="primary">闪避</button></div>
+  <span id="status">全景 1280 × 720　/　动作版</span>
+</footer>
+</main>
+<script>/*SCRIPT*/</script>
+</html>

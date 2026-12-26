@@ -1,0 +1,273 @@
+{
+  "version": 1,
+  "sheets": [
+    "RoadCrew",
+    "RoadDrops"
+  ],
+  "entries": [
+    {
+      "sheet": "RoadCrew",
+      "name": "Courier",
+      "displayName": "黄线信使",
+      "webIndex": 0,
+      "topLeftXYWH": [
+        14,
+        26,
+        483,
+        471
+      ],
+      "unityXYWH": [
+        14,
+        527,
+        483,
+        471
+      ],
+      "pivot": [
+        0.5,
+        0
+      ]
+    },
+    {
+      "sheet": "RoadCrew",
+      "name": "Trucker",
+      "displayName": "夜班司机",
+      "webIndex": 1,
+      "topLeftXYWH": [
+        535,
+        67,
+        449,
+        424
+      ],
+      "unityXYWH": [
+        535,
+        533,
+        449,
+        424
+      ],
+      "pivot": [
+        0.5,
+        0
+      ]
+    },
+    {
+      "sheet": "RoadCrew",
+      "name": "Scarecrow",
+      "displayName": "守田人",
+      "webIndex": 2,
+      "topLeftXYWH": [
+        1033,
+        22,
+        492,
+        469
+      ],
+      "unityXYWH": [
+        1033,
+        533,
+        492,
+        469
+      ],
+      "pivot": [
+        0.5,
+        0
+      ]
+    },
+    {
+      "sheet": "RoadCrew",
+      "name": "Hound",
+      "displayName": "刹车犬",
+      "webIndex": 3,
+      "topLeftXYWH": [
+        16,
+        602,
+        467,
+        372
+      ],
+      "unityXYWH": [
+        16,
+        50,
+        467,
+        372
+      ],
+      "pivot": [
+        0.5,
+        0
+      ]
+    },
+    {
+      "sheet": "RoadCrew",
+      "name": "Foreman",
+      "displayName": "封路工头",
+      "webIndex": 4,
+      "topLeftXYWH": [
+        500,
+        539,
+        510,
+        454
+      ],
+      "unityXYWH": [
+        500,
+        31,
+        510,
+        454
+      ],
+      "pivot": [
+        0.5,
+        0
+      ]
+    },
+    {
+      "sheet": "RoadCrew",
+      "name": "Pickup07",
+      "displayName": "公路七号",
+      "webIndex": 5,
+      "topLeftXYWH": [
+        1028,
+        535,
+        498,
+        476
+      ],
+      "unityXYWH": [
+        1028,
+        13,
+        498,
+        476
+      ],
+      "pivot": [
+        0.5,
+        0
+      ]
+    },
+    {
+      "sheet": "RoadDrops",
+      "name": "Medkit",
+      "displayName": "急救箱",
+      "webIndex": 0,
+      "topLeftXYWH": [
+        48,
+        55,
+        419,
+        418
+      ],
+      "unityXYWH": [
+        48,
+        551,
+        419,
+        418
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "sheet": "RoadDrops",
+      "name": "Discharge",
+      "displayName": "连锁放电",
+      "webIndex": 1,
+      "topLeftXYWH": [
+        548,
+        37,
+        440,
+        455
+      ],
+      "unityXYWH": [
+        548,
+        532,
+        440,
+        455
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "sheet": "RoadDrops",
+      "name": "RelayCore",
+      "displayName": "中继芯片",
+      "webIndex": 2,
+      "topLeftXYWH": [
+        1073,
+        59,
+        414,
+        415
+      ],
+      "unityXYWH": [
+        1073,
+        550,
+        414,
+        415
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "sheet": "RoadDrops",
+      "name": "NailGun",
+      "displayName": "双线钉枪",
+      "webIndex": 3,
+      "topLeftXYWH": [
+        44,
+        559,
+        438,
+        425
+      ],
+      "unityXYWH": [
+        44,
+        40,
+        438,
+        425
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "sheet": "RoadDrops",
+      "name": "StopGloves",
+      "displayName": "截停拳套",
+      "webIndex": 4,
+      "topLeftXYWH": [
+        529,
+        553,
+        465,
+        433
+      ],
+      "unityXYWH": [
+        529,
+        38,
+        465,
+        433
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "sheet": "RoadDrops",
+      "name": "CrowHat",
+      "displayName": "乌鸦草帽",
+      "webIndex": 5,
+      "topLeftXYWH": [
+        1024,
+        551,
+        494,
+        420
+      ],
+      "unityXYWH": [
+        1024,
+        53,
+        494,
+        420
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <NoWarn>0649</NoWarn>
+    <NuGetAudit>false</NuGetAudit>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../Assets/LastConvoy/Runtime/ConvoyLibrary.cs" />
+    <Compile Include="../../Assets/LastConvoy/Runtime/TacticalRoll.cs" />
+    <Compile Include="../../Assets/LastConvoy/Runtime/RollPose.cs" />
+    <Compile Include="../../Assets/LastConvoy/Runtime/WeaponPoses.cs" />
+    <Compile Include="../../Assets/LastConvoy/Runtime/FarmMission.cs" />
+    <Compile Include="../../Assets/LastConvoy/Runtime/FarmHud.cs" />
+    <Compile Include="../../Assets/LastConvoy/Runtime/FarmArt.cs" />
+    <Compile Include="../../Assets/LastConvoy/Runtime/ConvoyLayerPreview.cs" />
+    <Compile Include="../../Assets/LastConvoy/Runtime/FarmWeaponFx.cs" />
+    <Compile Include="../../Assets/LastConvoy/Runtime/BulletVisuals.cs" />
+    <Compile Include="../../Assets/LastConvoy/Runtime/FarmWeapons.cs" />
+    <Compile Include="../../Assets/LastConvoy/Runtime/ConvoyCelPlayer.cs" />
+    <Compile Include="../../Assets/LastConvoy/Runtime/FarmEnemy.cs" />
+    <Compile Include="../../Assets/LastConvoy/Runtime/EnemyWarning.cs" />
+    <Compile Include="../../Assets/LastConvoy/Runtime/FarmMap.cs" />
+  </ItemGroup>
+</Project>
