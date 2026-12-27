@@ -71,7 +71,7 @@ namespace LastConvoy
         {
             if (!initialized) return;
             foreach (var v in layers) v.enabled = false;
-            if (!rig || !rig.enabled || rig.weapon != ConvoyLayerPreview.Gun.Sweeper ||
+            if (!rig || !rig.enabled || rig.Equipped.family != WeaponFamily.Launcher ||
                 rig.motion != ConvoyLayerPreview.Motion.RunFire)
             {
                 previous = -1;

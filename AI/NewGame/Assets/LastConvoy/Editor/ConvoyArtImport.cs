@@ -27,6 +27,7 @@ namespace LastConvoy.Editor
             imported = warnings = 0;
             Set("Resources/ConvoyLayers/Parts", 2048, 1552);
             Set("Resources/ConvoyLayers/Arsenal", 1024, 1024);
+            Set("Resources/ConvoyLayers/ReloadKit", 256, 128);
             Set("Resources/ConvoyLayers/Cartridges", 512, 384);
             Set("Resources/ConvoyLayers/BatFX", 2016, 1904);
             Set("Resources/ConvoyLayers/SweeperFX", 2048, 1280);
@@ -43,7 +44,7 @@ namespace LastConvoy.Editor
             foreach (string name in new[] { "Bell", "Drum", "Pump", "Shield", "Short" })
                 Set("Items/Shotguns/" + name, 32, 32, true, true);
             Debug.Log("Last Convoy | textures checked: " + imported + " | warnings: " + warnings);
-            if (warnings > 0 || imported != 51)
+            if (warnings > 0 || imported != 52)
                 throw new System.InvalidOperationException("Check LastConvoy texture sizes and importer warnings.");
         }
 

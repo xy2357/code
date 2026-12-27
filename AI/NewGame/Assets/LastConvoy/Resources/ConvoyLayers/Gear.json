@@ -191,7 +191,12 @@
       "damage": 23,
       "fx": 0,
       "reload": 0.92,
-      "interval": 0.14
+      "interval": 0.14,
+      "knock": 45,
+      "bossKnock": 7,
+      "reloadStyle": 0,
+      "reloadMount": 0.49,
+      "reloadTilt": 32.085636
     },
     {
       "id": "breaker",
@@ -209,7 +214,12 @@
       "damage": 23,
       "fx": 1,
       "reload": 0.92,
-      "interval": 0.32
+      "interval": 0.32,
+      "knock": 45,
+      "bossKnock": 7,
+      "reloadStyle": 1,
+      "reloadMount": 0.28,
+      "reloadTilt": 16.042818
     },
     {
       "id": "rifle",
@@ -227,7 +237,12 @@
       "damage": 23,
       "fx": 2,
       "reload": 0.92,
-      "interval": 0.14
+      "interval": 0.14,
+      "knock": 45,
+      "bossKnock": 7,
+      "reloadStyle": 2,
+      "reloadMount": 0.23,
+      "reloadTilt": 32.085636
     },
     {
       "id": "coil",
@@ -241,7 +256,12 @@
       "damage": 23,
       "fx": 3,
       "reload": 0.92,
-      "interval": 0.14
+      "interval": 0.14,
+      "knock": 45,
+      "bossKnock": 7,
+      "reloadStyle": 3,
+      "reloadMount": 0.26,
+      "reloadTilt": 32.085636
     },
     {
       "id": "sweeper",
@@ -256,7 +276,15 @@
       "fx": 0,
       "reload": 1.45,
       "interval": 0.68,
-      "blastRadius": 79
+      "blastRadius": 79,
+      "knock": 230,
+      "bossKnock": 31,
+      "reloadStyle": 4,
+      "reloadMount": 0.306,
+      "reloadTilt": 25.210143,
+      "blastFalloff": 0.57575756,
+      "flightTimeScale": 1,
+      "arcHeightScale": 1
     },
     {
       "id": "bat",
@@ -283,7 +311,12 @@
       "damage": 20,
       "fx": 0,
       "reload": 1.12,
-      "interval": 0.09
+      "interval": 0.09,
+      "keepForTrial": true,
+      "knock": 45,
+      "bossKnock": 7,
+      "reloadStyle": 5,
+      "handDelay": 0.14
     },
     {
       "id": "fire-axe",
@@ -292,7 +325,8 @@
       "action": "axe-charge",
       "hotkey": 8,
       "hint": "按住蓄力",
-      "capacity": 0
+      "capacity": 0,
+      "keepForTrial": true
     }
   ],
   "actions": [
@@ -389,5 +423,55 @@
     "distance": 90,
     "invulnerable": 0.28,
     "cooldown": 1.4
-  }
+  },
+  "startWeapon": "sweeper",
+  "trialWeapon": "twins",
+  "rangeWeapons": [
+    "twins",
+    "rifle",
+    "breaker",
+    "coil"
+  ],
+  "weaponLooks": [
+    {
+      "label": "双线钉枪",
+      "art": 0,
+      "family": 0
+    },
+    {
+      "label": "破门双管",
+      "art": 1,
+      "family": 0
+    },
+    {
+      "label": "荒原长枪",
+      "art": 2,
+      "family": 0
+    },
+    {
+      "label": "电弧线圈枪",
+      "art": 3,
+      "family": 0
+    },
+    {
+      "label": "清道夫",
+      "art": 4,
+      "family": 1
+    },
+    {
+      "label": "九局下半",
+      "art": 5,
+      "family": 2
+    },
+    {
+      "label": "双持手枪",
+      "art": 6,
+      "family": 3
+    },
+    {
+      "label": "双手消防斧",
+      "art": 7,
+      "family": 4
+    }
+  ]
 }

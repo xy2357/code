@@ -4,37 +4,51 @@ using UnityEngine;
 namespace LastConvoy
 {
     /// The actor root is the ground contact. The atlas already includes the hound's jump.
-    public sealed class FarmEnemy : MonoBehaviour
+    public sealed partial class FarmEnemy : MonoBehaviour
     {
         public ConvoyCelPlayer visual;
         [Tooltip("0 Trucker, 1 Scarecrow, 2 Hound, 3 Foreman")]
         [Range(0, 3)] public int kind;
 
         const float Px = 1f / 32f;
-        const float RushDuration = .275f;
         const int Hound = 2, Foreman = 3;
         enum State { Approach, Attack, Stagger, Fall, Inactive }
+        // Logical pixels per authored walk cycle, in prefab order. Gameplay
+        // speed stays in the enemy profile and can change per variant.
+        static readonly float[] StridePixels = { 25, 22, 33, 52 };
 
         public Vector2 Position => transform.position;
+        public FarmField Field { get; set; }
         public bool Alive => Health > 0;
         public int Health { get; private set; }
-        public int MaxHealth => kind == Foreman ? 805 : kind == Hound ? 39 : 32;
+        EnemySpec profile;
+        public EnemySpec Spec => profile ??= EnemyCatalog.Current.Active(kind);
+        public int MaxHealth => Spec.health;
         public bool Attacking => state == State.Attack;
-        public float Radius => (kind == Foreman ? 18 : kind == Hound ? 10 : 8) * Px;
-        float Speed => (kind == Foreman ? 42 : kind == Hound ? 61 : 22.5f) * Px;
-        float Reach => (kind == Foreman ? 74 : kind == Hound ? 132 : 23) * Px;
+        public float Radius => Spec.radius * Px;
+        float Speed => Spec.speed * Px;
+        float Reach => Spec.reach * Px;
 
         SpriteRenderer body;
+        internal Transform Shadow { get; set; }
         EnemyWarning warning;
         State state = State.Inactive;
-        float phase, pace, cooldown, flash, staggerGuard;
+        float phase, pace, cooldown, flash, staggerGuard, attackTime;
+        bool onRoad;
         bool facingLeft, contact, finished, lunged;
         Vector2 attackStart, target, velocity;
         Vector2 fallTravel;
         float fallLift, fallRoll;
 
-        public void ResetActor(Vector2 position, bool left, int seed)
+        public void ResetActor(Vector2 position, bool left, int seed, EnemySpec spec=null, bool highway=false)
         {
+            // Fresh spawns can select another profile on the same prefab.
+            // Resetting a practice target in place keeps its assigned profile.
+            var selected = spec ?? Spec;
+            if (selected.kind != kind)
+                throw new ArgumentException("Enemy profile does not match prefab: " + selected.id);
+            profile = selected;
+            onRoad = highway;
             gameObject.SetActive(true);
             if (!body)
             {
@@ -47,17 +61,19 @@ namespace LastConvoy
             }
             var rng = new System.Random(seed);
             phase = (float)rng.NextDouble() * 2 * Mathf.PI;
-            pace = Mathf.Lerp(.87f, 1.15f, (float)rng.NextDouble());
-            cooldown = Mathf.Lerp(.45f, 1.58f, (float)rng.NextDouble());
-            flash = staggerGuard = 0;
+            pace = Mathf.Lerp(Spec.paceMin, Spec.paceMax, (float)rng.NextDouble());
+            cooldown = Mathf.Lerp(Spec.firstDelayMin, Spec.firstDelayMax, (float)rng.NextDouble());
+            flash = staggerGuard = attackTime = 0;
+            contact = finished = lunged = false;
             velocity = Vector2.zero;
             state = State.Approach;
             facingLeft = left;
             Health = MaxHealth;
             body.color = Color.white;
+            if (Shadow) Shadow.localScale = Vector3.one;
             visual.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
             warning.Hide();
-            Place(position);
+            Place(position, true);
             visual.Play("idle", left);
             visual.Tick((float)rng.NextDouble() * visual.Duration);
         }
@@ -65,15 +81,23 @@ namespace LastConvoy
         void OnContact() => contact = true;
         void OnFinish() => finished = true;
 
-        void Place(Vector2 p)
+        void Place(Vector2 p, bool spawning = false)
         {
-            transform.position = FarmMap.Clamp(p, true);
+            // A pooled actor starts at a validated spawn, not at its previous
+            // location. All subsequent displacement (including knockback) sweeps.
+            if (!onRoad && Field == null) p = FarmMap.Clamp(p, true);
+            else if (Field != null && !spawning)
+            {
+                Vector2 from = Position;
+                p = Field.Move(from, p - from, Radius);
+            }
+            transform.position = p;
             body.sortingOrder = FarmMap.Order(Position);
         }
 
         public void Nudge(Vector2 delta)
         {
-            if (state == State.Approach) Place(Position + delta);
+            if (state == State.Approach && Speed > 0) Place(Position + delta);
         }
 
         public void Damage(int amount, Vector2 impulse)
@@ -90,18 +114,19 @@ namespace LastConvoy
                 float force = impulse.magnitude / Px;
                 bool homeRun = force > 400, blast = force > 180;
                 float distance = kind == Foreman ? 6 : homeRun ? 121 : blast ? 57 : 13;
-                fallTravel = impulse.normalized * (distance * Px);
+                fallTravel = impulse.normalized * (distance * Px * Spec.knockbackScale);
                 fallLift = (homeRun ? 52 : blast ? 29 : 4) * Px;
                 fallRoll = homeRun ? -100 * impulse.normalized.x : 0;
                 visual.Play("fall", facingLeft);
                 return;
             }
 
-            // A light hit must not displace a committed warning or stun-lock the boss.
-            if (Attacking && kind == Foreman) return;
-            velocity += impulse;
-            if (kind == Foreman && staggerGuard > 0) return;
-            staggerGuard = 1.5f;
+            // Attack armor protects the locked warning. A stagger guard only
+            // prevents another hit reaction and still lets the actor take damage.
+            if (Attacking && Spec.armoredAttack) return;
+            velocity += impulse * Spec.knockbackScale;
+            if (staggerGuard > 0) return;
+            staggerGuard = Spec.staggerGuard;
             warning.Hide();
             state = State.Stagger;
             visual.Play("hit", facingLeft);
@@ -132,9 +157,8 @@ namespace LastConvoy
                 if (!Attacking) return;
             }
 
-            float previous = visual.Seconds;
-            visual.Tick(dt);
-            if (Attacking) Attack(previous, player, harm);
+            if (Attacking) Attack(dt, player, harm);
+            else visual.Tick(dt);
             if (state == State.Fall)
             {
                 float t = Mathf.Clamp01(visual.Seconds / visual.Duration);
@@ -143,6 +167,7 @@ namespace LastConvoy
                 visual.transform.SetLocalPositionAndRotation(Vector3.up * (arc * fallLift),
                     Quaternion.Euler(0, 0, arc * fallRoll));
                 body.color = new Color(1, 1, 1, Mathf.Clamp01((1 - t) * 2.5f));
+                if (Shadow) Shadow.localScale = Vector3.one * body.color.a;
                 if (finished)
                 {
                     state = State.Inactive;
@@ -164,79 +189,111 @@ namespace LastConvoy
             float d = delta.magnitude;
             if (Mathf.Abs(delta.x) > Px) facingLeft = delta.x < 0;
             Vector2 dir = d > .0001f ? delta / d : facingLeft ? Vector2.left : Vector2.right;
-            if (cooldown <= 0 && d < Reach)
+            if (cooldown <= 0 && d < Reach &&
+                (Field == null || Field.Clear(from, player, kind == Hound ? Radius : 0)))
             {
                 state = State.Attack;
                 velocity = Vector2.zero;
                 attackStart = from;
-                target = kind == Foreman ? from + dir * (27 * Px)
-                    : kind == Hound ? RushEndpoint(from, dir) : from;
+                target = kind == Foreman ? from + dir * (Spec.slamOffset * Px)
+                    : kind == Hound ? RushEndpoint(from, dir, Spec.rushDistance) : from;
+                if (kind == Foreman && Field != null) target = Field.Clip(from, target);
+                attackTime = 0;
                 lunged = false;
                 visual.Play("attack", facingLeft);
                 return;
             }
 
-            float gap = d - Radius - 10 * Px;
-            if (gap > 0)
+            // A short-reach variant must still get inside its attack trigger.
+            float range = Spec.hitRadius + (kind == Hound ? Spec.rushDistance : kind == Foreman ? Spec.slamOffset : 0);
+            float stop = Mathf.Min(Radius + 10 * Px, Mathf.Min(Reach, range * Px) * .99f);
+            float gap = d - stop;
+            if (Field != null && Speed > 0 && !Field.Clear(from, player, Radius))
             {
-                var drift = Vector2.Perpendicular(dir) * (.21f * Mathf.Sin(phase));
+                // A target can be in claw range on the other side of a fence.
+                // Follow the detour without the open-ground lateral drift.
+                var steering = Field.Steer(from, player, Radius);
+                if (Mathf.Abs(steering.x) > .05f) facingLeft = steering.x < 0;
+                Place(from + steering * (Speed * pace * dt));
+            }
+            else if (gap > 0 && Speed > 0)
+            {
+                var drift = Vector2.Perpendicular(dir) * (Spec.drift * Mathf.Sin(phase));
                 Place(from + (dir + drift) * Mathf.Min(gap, Speed * pace * dt));
             }
-            else if (gap < -Px) Place(from + dir * gap * Mathf.Min(1, 22 * dt));
+            else if (gap < -Px && Speed > 0) Place(from + dir * gap * Mathf.Min(1, 22 * dt));
 
             float distance = (Position - from).magnitude;
             bool walking = distance > .00001f;
             visual.Play(walking ? "walk" : "idle", facingLeft, false);
-            // Exported walk durations encode the different strides of the two walkers.
-            visual.Tick(walking ? distance / Speed : dt);
+            // Drive footfalls from actual travel, including detours and slowing to a stop.
+            visual.Tick(walking ? Mathf.Min(dt * 2.8f, visual.Duration * distance / (StridePixels[kind] * Px)) : dt);
         }
 
-        static Vector2 RushEndpoint(Vector2 from, Vector2 dir)
+        Vector2 RushEndpoint(Vector2 from, Vector2 dir, float distance)
         {
+            if (Field != null) return Field.Clip(from, from + dir * (distance * Px), Radius);
             // Clip the warning and the actual dash together at the truck or yard edge.
             Vector2 end = from;
-            for (int i = 1; i <= 35; ++i)
+            int steps = Mathf.CeilToInt(distance / 4);
+            for (int i = 1; i <= steps; ++i)
             {
-                var p = from + dir * (4 * i * Px);
+                var p = from + dir * (Mathf.Min(distance, 4f * i) * Px);
                 if ((FarmMap.Clamp(p, true) - p).sqrMagnitude > .000001f) break;
                 end = p;
             }
             return end;
         }
 
-        void Attack(float previous, Vector2 player, Action<int, Vector2> harm)
+        void Attack(float dt, Vector2 player, Action<int, Vector2> harm)
         {
-            float age = visual.Seconds - visual.ContactAt;
-            if (age < 0)
+            // Retime each side of the authored contact independently. A long
+            // frame crossing both events is still sampled exactly once.
+            float previous = attackTime;
+            attackTime += dt;
+            float age = attackTime - Spec.windup;
+            if (Spec.windup == visual.ContactAt && Spec.windup + Spec.recovery == visual.Duration)
+                visual.Tick(dt);
+            else
             {
-                warning.Charge(attackStart, target, visual.Seconds / visual.ContactAt);
+                float sample = age < 0
+                    ? visual.ContactAt * (attackTime / Spec.windup)
+                    : Mathf.Lerp(visual.ContactAt, visual.Duration, age / Spec.recovery);
+                visual.Tick(sample - visual.Seconds);
+            }
+            if (age < 0 && !contact)
+            {
+                warning.Charge(attackStart, target, attackTime / Spec.windup, Spec.hitRadius);
                 return;
             }
             if (contact)
             {
                 warning.Hide();
-                cooldown = kind == Foreman ? 2.16f : kind == Hound ? 2.4f : 1.15f;
+                cooldown = Spec.cooldown;
                 if (kind == Foreman)
                 {
-                    if (EnemyWarning.OctagonDistance(player - target) <= EnemyWarning.SlamRadius)
-                        harm?.Invoke(27, target);
+                    if (Spec.damage > 0 && EnemyWarning.OctagonDistance(player - target) <= Spec.hitRadius * Px &&
+                        (Field == null || (Field.Clear(Position, player) && Field.Clear(target, player))))
+                        harm?.Invoke(Spec.damage, target);
                 }
-                else if (kind != Hound && (Position - player).magnitude <= 26 * Px)
-                    harm?.Invoke(8, Position);
+                else if (kind != Hound && Spec.damage > 0 && (Position - player).magnitude <= Spec.hitRadius * Px &&
+                         (Field == null || Field.Clear(Position, player)))
+                    harm?.Invoke(Spec.damage, Position);
             }
-            if (kind == Foreman) warning.Impact(target, age / .33f);
-            if (kind != Hound || previous >= visual.ContactAt + RushDuration) return;
+            if (kind == Foreman) warning.Impact(target, age / .33f, Spec.hitRadius);
+            if (kind != Hound || previous >= Spec.windup + Spec.rushDuration) return;
 
             // Sweep along the traversed segment so even a long frame cannot skip a bite.
             var start = Position;
-            Place(Vector2.Lerp(attackStart, target, age / RushDuration));
+            Place(Vector2.Lerp(attackStart, target, age / Spec.rushDuration));
             var segment = Position - start;
             float t = Vector2.Dot(player - start, segment) / Mathf.Max(.000001f, segment.sqrMagnitude);
             var closest = start + segment * Mathf.Clamp01(t);
-            if (!lunged && (player - closest).magnitude <= 21 * Px)
+            if (!lunged && Spec.damage > 0 && (player - closest).magnitude <= Spec.hitRadius * Px &&
+                (Field == null || Field.Clear(closest, player)))
             {
                 lunged = true;
-                harm?.Invoke(14, closest);
+                harm?.Invoke(Spec.damage, closest);
             }
         }
 

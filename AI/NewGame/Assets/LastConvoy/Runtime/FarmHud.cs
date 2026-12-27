@@ -7,24 +7,30 @@ namespace LastConvoy
 {
     // All HUD coordinates refer to the same 1280 x 720 rectangle as gameplay.
     // Kit thumbnails are atlas UVs, not copies of the reference boards.
-    internal sealed class FarmHud : IDisposable
+    internal sealed partial class FarmHud : IDisposable
     {
         readonly FarmMission game;
         readonly FarmArt art;
         readonly ConvoyLayerPreview rig;
         readonly FarmWeapons gun;
         readonly Font font;
+        internal Font LabelFont => font;
         Camera closeup;
         RenderTexture image;
         Texture2D backdrop;
         GUIStyle text;
+#if UNITY_6000_3_OR_NEWER
+        readonly GUIContent measure = new GUIContent();
+#endif
         static readonly Color Ink = new Color32(16,21,42,255), Panel = new Color32(14,20,39,238),
             Gold = new Color32(255,205,19,255), Paper = new Color32(255,246,211,255),
             Gray = new Color32(187,201,221,255), Cell = new Color32(41,54,79,255),
             Red = new Color32(252,67,40,255), Mint = new Color32(67,255,174,255);
         readonly ConvoyLibrary gear=ConvoyLibrary.Gear;
         static readonly string[] Pieces = { "head","coat","shoe","bag","scarf","gun" };
-        int presetPage;
+        readonly string wardrobeKeys;
+        int presetPage, wardrobeWeapon, rangePage;
+        string rangeSelection;
         readonly int[] pages = new int[6];
         int Count(int slot) => slot==5 ? gear.weapons.Length : gear.slots[slot].items.Length;
         string ItemName(int slot) => slot==5 ? rig.Equipped.label : gear.slots[slot].items[Current(slot)].label;
@@ -34,6 +40,11 @@ namespace LastConvoy
             this.art = art;
             rig = game.rig;
             gun = game.weapons;
+            var bound=Array.FindAll(gear.weapons,w=>w.hotkey>0);
+            Array.Sort(bound,(a,b)=>a.hotkey.CompareTo(b.hotkey));
+            var keys=Array.ConvertAll(bound,w=>w.hotkey+"  "+w.label);
+            int presets=Mathf.Min(4,gear.presets.Length);
+            wardrobeKeys=(presets==1?"1":"1–"+presets)+"  整套     E  循环     "+string.Join("     ",keys);
             font = Font.CreateDynamicFontFromOSFont(new []{"Microsoft YaHei","Microsoft YaHei UI","SimHei","Noto Sans CJK SC","Arial"},20);
         }
 
@@ -41,6 +52,7 @@ namespace LastConvoy
         {
             for (int slot=0;slot<6;++slot) pages[slot]=Current(slot)/8;
             presetPage=Mathf.Max(0,Outfit)/4;
+            wardrobeWeapon=Current(5);
             if (closeup) return;
             image = new RenderTexture(640,480,16,RenderTextureFormat.ARGB32);
             closeup = new GameObject("Wardrobe camera").AddComponent<Camera>();
@@ -101,6 +113,32 @@ namespace LastConvoy
             text.fontSize=size;
             text.normal.textColor=c;
             text.alignment=align;
+#if UNITY_6000_3_OR_NEWER
+            // A translated name or a new variant may be longer than the old
+            // button. Measure only strings that could exceed the available width.
+            if (!string.IsNullOrEmpty(s) && s.Length*size>w-4)
+            {
+                measure.text=s;
+                float width=text.CalcSize(measure).x;
+                if (width>w-4)
+                {
+                    text.fontSize=Mathf.Clamp(Mathf.FloorToInt(size*(w-4)/width),12,size);
+                    if (text.CalcSize(measure).x>w-4)
+                    {
+                        int keep=Mathf.Max(1,Mathf.FloorToInt((w-4)/text.fontSize)-1);
+                        if (keep<s.Length)
+                        {
+                            // Keep a variant suffix visible when several guns share a prefix.
+                            int tail=keep>=5 ? 2 : 0;
+                            int head=keep-tail;
+                            if (char.IsHighSurrogate(s[head-1])) head--;
+                            if (tail>0 && char.IsLowSurrogate(s[s.Length-tail])) tail--;
+                            s=s.Substring(0,head)+"…"+s.Substring(s.Length-tail);
+                        }
+                    }
+                }
+            }
+#endif
             GUI.Label(new Rect(x,y,w,h),s,text);
         }
         void Center(float x,float y,float w,float h,string s,int size,Color c) =>
@@ -205,9 +243,13 @@ namespace LastConvoy
             Box(0,0,rect.x,Screen.height,Color.black);
             Box(Screen.width-rect.x,0,rect.x,Screen.height,Color.black);
             GUI.matrix=Matrix4x4.TRS(new Vector3(rect.x,rect.y,0),Quaternion.identity,new Vector3(scale,scale,1));
-            if (game.Dressing) Wardrobe();
+            if (game.InGarage || (game.GarageWasOpen && Event.current.type==EventType.MouseDown))
+            { GUI.matrix=original; return; }
+            if (game.InHighway) HighwayHud();
+            else if (game.Dressing) Wardrobe();
             else if (game.Finished) Result();
             else if (!game.HideHud) Battlefield();
+            if(game.MapOpen) DrawMap();
             GUI.matrix=original;
         }
 
@@ -216,20 +258,62 @@ namespace LastConvoy
 
         void RangeStrip()
         {
+            const int perPage=4;
+            var ids=FarmMission.RangeWeapons;
+            int count=(ids.Length+perPage-1)/perPage;
+            // Follow Q and the number keys. Browsing a different page alone
+            // never changes the equipped weapon or interrupts its reload.
+            if (rangeSelection!=rig.Equipped.id)
+            {
+                rangeSelection=rig.Equipped.id;
+                rangePage=Mathf.Max(0,Array.IndexOf(ids,rangeSelection))/perPage;
+            }
             Box(bar.x,bar.y,bar.width,bar.height,Ink);
             Center(307,18,86,53,"Q  换枪",15,Gold);
-            for(int i=0;i<FarmMission.RangeWeapons.Length;i++)
+            if (count>1)
             {
-                var entry=gear.weapons[gear.WeaponIndex(FarmMission.RangeWeapons[i])];
-                string caption=i==3?"线圈枪 · 对照":entry.label;
-                var cell=new Rect(393+i*145,23,139,42);
+                if(Button(854,24,28,40,"<")) rangePage=(rangePage+count-1)%count;
+                if(Button(939,24,28,40,">")) rangePage=(rangePage+1)%count;
+                Center(883,24,55,40,(rangePage+1)+"/"+count,14,Gray);
+            }
+            int pitch=count>1 ? 115 : 580/ids.Length;
+            for(int col=0;col<perPage;col++)
+            {
+                int i=rangePage*perPage+col;
+                if(i>=ids.Length) break;
+                var entry=gear.weapons[gear.WeaponIndex(ids[i])];
+                var cell=new Rect(393+col*pitch,23,pitch-6,42);
                 bool active=entry==rig.Equipped;
                 Box(cell.x,cell.y,cell.width,cell.height,active?Gold:Cell);
                 if(!active && cell.Contains(Event.current.mousePosition))
                     Box(cell.x,cell.yMax-3,cell.width,3,Gold);
-                Center(cell.x,cell.y,cell.width,cell.height,caption,16,active?Ink:Paper);
+                Center(cell.x,cell.y,cell.width,cell.height,entry.label,16,active?Ink:Paper);
                 if(Click(cell)) game.RangeGun(i);
             }
+        }
+
+        string WeaponTip(WeaponSpec weapon)
+        {
+            if (weapon.family==WeaponFamily.Axe)
+            {
+                var strikes=weapon.Action.strikes;
+                return "左键点按  "+strikes[0].label+"    蓄力松开  "+strikes[1].label+"      E  切换武器";
+            }
+            if (weapon.Melee) return "左键  攻击      空格  战术翻滚      E  切换武器";
+            if (!game.InRange)
+                return weapon.family==WeaponFamily.Dual ? "左键集中射击    自动模式分头瞄准      R  换弹" :
+                    "左键  射击      R  换弹      E  切换武器      F4  实弹靶场";
+            string mode;
+            if (weapon.family==WeaponFamily.Launcher) mode="抛射    爆炸半径 "+weapon.blastRadius.ToString("0.#")+" 像素";
+            else if (weapon.bullet==BulletKind.None) mode="瞬间命中";
+            else
+            {
+                string ammo=weapon.bullet==BulletKind.Buckshot?"霰弹":weapon.bullet==BulletKind.Rifle?"步枪弹":"手枪弹";
+                mode=weapon.pellets>1 ? weapon.pellets+" 颗"+ammo+"    散布 "+weapon.spread.ToString("0.#")+"°" :
+                    ammo+"    弹速 "+weapon.bulletSpeed.ToString("0.#")+" 像素/秒";
+                mode+="    在途 "+gun.BulletsInFlight;
+            }
+            return mode+"      左键  射击    R  换弹";
         }
 
         void Battlefield()
@@ -238,15 +322,19 @@ namespace LastConvoy
             var boss = game.Boss;
             if (boss && boss.Alive)
             {
-                Vector2 b = ScreenPoint(boss.Position);
+                Vector2 b = game.HudPoint(boss.Position);
                 float x=b.x, y=b.y-(boss.Attacking ? 122 : 94);
-                Center(x-62,y-21,126,21,"封路工头",14,Ink);
-                Center(x-63,y-22,126,21,"封路工头",14,Paper);
+                Center(x-62,y-21,126,21,boss.Spec.label,14,Ink);
+                Center(x-63,y-22,126,21,boss.Spec.label,14,Paper);
                 Box(x-43,y,86,8,Ink);
                 Box(x-41,y+2,82f*boss.Health/boss.MaxHealth,4,Red);
                 for (int i=-2;i<=2;++i) Box(x+i*14,y+2,1,4,Ink);
             }
-            if (game.State==Mode.Exit) Center(156,346,130,24,"返回皮卡",16,Mint);
+            if (game.State==Mode.Exit)
+            {
+                var e=game.HudPoint(game.ExitPoint);
+                Center(e.x-65,e.y-72,130,24,"返回皮卡",16,Mint);
+            }
             if (game.Hurt>0)
             {
                 Color red = new Color(1,.21f,.1f,.65f*game.Hurt);
@@ -289,23 +377,28 @@ namespace LastConvoy
                 Right(195,62,64,23,gun.Capacity==0 ? (pose.strike!=null?pose.strike.label:"就绪") :
                     gun.ReloadProgress>0 ? "换弹" : gun.Ammo+" / "+count,13,Paper);
             }
-            Box(1044,18,217,64,Panel);
-            Box(1256,18,5,64,Gold);
-            Label(1059,23,194,22,ready ? "密苏里州    /    07 号公路" :
-                (game.InRange ? "实弹靶场" : game.InTrial ? "武器训练" : practice ? "动作训练" : "农场围猎")+"    /    击杀 "+game.Kills,13,Gold);
-            string task = "消灭感染者", progress = game.Kills+" / "+game.waveKills;
-            switch (game.State)
+            if(gun.Field!=null) MapStatus();
+            else
             {
-                case Mode.Boss: task="击败封路工头"; progress=Mathf.CeilToInt(100f*boss.Health/boss.MaxHealth)+"%"; break;
-                case Mode.Collect: task="拾取中继芯片"; progress="0 / 1"; break;
-                case Mode.Exit: task="返回左侧皮卡"; progress="撤离"; break;
-                case Mode.Practice: task="回车进围猎"; progress=game.InRange?"F4 重置":game.InTrial?"F3 重置":"F2 重置"; break;
+                Box(1044,18,217,64,Panel);
+                Box(1256,18,5,64,Gold);
+                Label(1059,23,194,22,ready ? "密苏里州    /    07 号公路" :
+                    (game.InRange ? "实弹靶场" : game.InTrial ? "武器训练" : practice ? "动作训练" : "农场围猎")+"    /    击杀 "+game.Kills,13,Gold);
+                string task = ready ? "随机农场" : "消灭感染者", progress = ready ? "待命" : game.Kills+" / "+game.waveKills;
+                switch (game.State)
+                {
+                    case Mode.Boss: task="击败"+boss.Spec.label; progress=Mathf.CeilToInt(100f*boss.Health/boss.MaxHealth)+"%"; break;
+                    case Mode.Collect: task="拾取中继芯片"; progress="0 / 1"; break;
+                    case Mode.Exit: task="返回左侧皮卡"; progress="撤离"; break;
+                    case Mode.Practice: task="回车进农场"; progress=game.InRange?"F4 重置":game.InTrial?"F3 重置":"F2 重置"; break;
+                }
+                Label(1059,45,141,30,task,16,Paper);
+                Right(1183,45,58,30,progress,15,Paper);
             }
-            Label(1059,45,141,30,task,16,Paper);
-            Right(1183,45,58,30,progress,15,Paper);
             Box(19,657,250,43,Panel);
             Icon(5,Current(5),29,663,40,29);
-            Label(77,657,189,42,rig.Equipped.label+"   ·   "+(gun.Chain ? "连锁放电" : rig.Equipped.hint),14,Paper);
+            string hint=gun.Chain ? "连锁放电" : rig.Equipped.hint;
+            Label(77,657,189,42,rig.Equipped.label+(string.IsNullOrEmpty(hint)?"":"   ·   "+hint),14,Paper);
             if(!ready)
             {
                 float readyFraction=1-game.Cooldown/gear.roll.cooldown;
@@ -316,11 +409,12 @@ namespace LastConvoy
             }
             if (game.Manual && !ready)
             {
-                var q = ScreenPoint(game.CursorPoint);
+                var q = game.HudPoint(game.CursorPoint);
                 Box(q.x-8,q.y-1,16,2,Ink); Box(q.x-1,q.y-8,2,16,Ink);
                 Box(q.x-6,q.y,13,1,Gold); Box(q.x,q.y-6,1,13,Gold);
             }
             if(game.InRange) RangeStrip();
+            else rangeSelection=null;
             if (game.Frozen || game.Slow || game.Notice.Length>0)
             {
                 float top=game.InRange?79:24;
@@ -331,32 +425,17 @@ namespace LastConvoy
             if(game.Inspecting) DetailPanel(pose);
             if (ready && !game.Frozen)
             {
+                MapSelector();
                 Box(283,665,714,37,Panel);
-                Center(283,665,714,37,"WASD  移动     左键  攻击     空格  翻滚     7  双枪     8  消防斧     C  换装     F2  训练",15,Paper);
-                Box(328,607,624,53,Ink);
-                if (Button(332,611,224,45,"开始任务    ENTER",true,18)) game.Begin(Mode.Hunt);
-                if (Button(563,611,183,45,"F3    动作训练",false,17)) game.StartTrial();
-                if (Button(753,611,195,45,"F4    实弹靶场",false,17)) game.StartRange();
+                Center(283,665,714,37,"WASD  移动     左键  攻击     空格  翻滚     E  切换武器     C  换装     F2  训练",15,Paper);
+                ReadyActions();
             }
             else
             {
                 Box(288,657,640,43,Panel);
-                string tip=axe ? "左键点按快劈    按住蓄力，松开重劈      7  双枪" :
-                    rig.Equipped.family==WeaponFamily.Dual ? "左键集中射击    自动模式分头瞄准      8  消防斧" :
-                    rig.Equipped.bullet!=BulletKind.None ? "按住左键瞄准射击      R  换弹      F4  实弹靶场" :
-                    "7  双持手枪     8  消防斧     空格  战术翻滚";
-                if(game.InRange)
-                {
-                    var weapon=rig.Equipped;
-                    tip=weapon.bullet!=BulletKind.None ?
-                        (weapon.bullet==BulletKind.Buckshot ? weapon.pellets+" 颗霰弹   /   "+weapon.spread+"° 散布" :
-                         weapon.bullet==BulletKind.Rifle ? "高速尖头弹" : "双枪交替射击")+
-                        "      在途  "+gun.BulletsInFlight+"      左键  手动瞄准" :
-                        weapon.id=="coil"?"原版光束    /    瞬间命中       Q  切换实弹":"Q  返回实弹对比";
-                }
-                Center(288,657,640,43,tip+"      V  特写      T  慢放",15,Gold);
+                Center(288,657,640,43,WeaponTip(rig.Equipped)+"      V  特写      T  慢放",15,Gold);
                 Box(947,657,314,43,Panel);
-                Center(947,657,314,43,(game.autoAttack ? "自动攻击" : "手动攻击")+"   TAB    /    C  换装    F  定格",14,Paper);
+                Center(947,657,314,43,(game.autoAttack ? "自动攻击" : "手动攻击")+"    TAB 切换    C 换装    F 定格",14,Paper);
             }
         }
 
@@ -372,18 +451,42 @@ namespace LastConvoy
 
         void DetailPanel(ActionPose pose)
         {
-            float x=ScreenPoint(game.Feet).x>895 ? 19 : 933;
+            float x=game.HudPoint(game.Feet).x>895 ? 19 : 933;
             Box(x,106,328,302,Ink);
             Box(x,106,5,42,Gold);
-            Label(x+16,106,217,42,rig.Equipped.label,18,Paper);
+            Label(x+16,106,194,42,rig.Equipped.label,18,Paper);
             Right(x+204,106,109,42,"特写   V",14,Gray);
             RenderCloseup(new Rect(x+6,148,316,237),true);
-            string action=game.Rolling?"战术翻滚":pose.charging?(pose.charge>=1?"蓄力完成    松开重劈":"蓄力中") :
+            string action=game.Rolling?"战术翻滚":pose.charging?(pose.charge>=1?"蓄力完成    松开释放":"蓄力中") :
                 pose.swinging ? pose.strike.label+(pose.impact?"    命中":"") :
                 gun.ReloadProgress>0?"换弹中":rig.Equipped.family==WeaponFamily.Dual && gun.ShotAge<.24f?
                 (gun.LastHand==1?"左手开火":"右手开火"):game.InTrial?"F3   重置训练":"动作观察";
             Center(x,385,328,23,action,14,Gold);
             if(pose.charging) Box(x+6,381,316*pose.charge,4,pose.charge>=1?Mint:Red);
+            if(game.State==Mode.Practice && !game.InTrial && !game.InRange) EnemyReadout(x);
+        }
+
+        // In F2 the player is immune. Show attack damage beside live health
+        // so designers can check the loaded profile without changing the hunt.
+        void EnemyReadout(float x)
+        {
+            Box(x,416,328,166,Panel);
+            Box(x,416,5,34,Gold);
+            Label(x+15,416,135,34,"训练怪物  /  F2",15,Gold);
+            Right(x+155,416,92,34,"生命",13,Gray);
+            Right(x+252,416,60,34,"伤害",13,Gray);
+            var actors=game.Enemies;
+            for(int i=0;i<actors.Count;i++)
+            {
+                var actor=actors[i];
+                float y=450+31*i;
+                Box(x+14,y+28,298,2,Cell);
+                Box(x+14,y+28,298f*actor.Health/actor.MaxHealth,2,actor.Attacking?Gold:Mint);
+                Label(x+15,y,137,27,actor.Spec.label,14,actor.Attacking?Gold:Paper);
+                Right(x+151,y,96,27,actor.Health+" / "+actor.MaxHealth,14,Paper);
+                Right(x+252,y,60,27,actor.Spec.damage.ToString(),14,Paper);
+            }
+            if(actors.Count==0) Center(x,468,328,64,"按 F2 重置训练",15,Gray);
         }
 
         void Result()
@@ -393,7 +496,7 @@ namespace LastConvoy
             Box(392,234,496,6,Gold);
             Center(392,257,496,57,game.State==Mode.Won ? "信号恢复，撤离成功" : "救援中断",30,Paper);
             Center(392,317,496,39,"击杀  "+game.Kills+"      /      用时  "+game.Clock.ToString("0.0")+" 秒",18,Gray);
-            if (Button(536,387,208,49,"再来一次    ENTER",true,18)) game.Begin(Mode.Hunt);
+            if (Button(536,387,208,49,"再来一次    ENTER",true,18)) game.PlayFarm();
         }
 
         void Wardrobe()
@@ -402,13 +505,18 @@ namespace LastConvoy
             Box(56,47,1168,622,Ink);
             Box(56,47,7,58,Gold);
             Label(82,54,340,42,"分层换装    /    07 号公路",23,Paper);
-            Right(431,54,626,42,"1–4  整套     5  清道夫     6  球棒     7  双枪     8  消防斧     E  循环",15,Gray);
+            Right(431,54,626,42,wardrobeKeys,15,Gray);
             if (Button(1080,56,121,37,"返回   C",true)) game.SetDressing(false);
 
             RenderCloseup(new Rect(78,115,542,406.5f),false);
+            if (wardrobeWeapon!=Current(5))
+            {
+                wardrobeWeapon=Current(5);
+                pages[5]=wardrobeWeapon/8;
+            }
             Box(96,133,165,36,Ink);
             Center(96,133,165,36,Outfit<0 ? "自由混搭" : gear.presets[Outfit].label,18,Gold);
-            Right(345,467,251,40,(Current(5)+1).ToString("D2")+"    /    "+ItemName(5),20,Ink);
+            Right(216,467,380,40,(Current(5)+1).ToString("D2")+"    /    "+ItemName(5),20,Ink);
             if(gear.presets.Length>4 && Button(95,471,108,35,"下组预设"))
                 presetPage=(presetPage+1)%((gear.presets.Length+3)/4);
             for(int col=0;col<4;col++)
@@ -426,7 +534,7 @@ namespace LastConvoy
                 float y=115+i*89;
                 Box(640,y,562,82,Panel);
                 Label(652,y+9,114,29,i==5?"武器":gear.slots[i].label,17,Paper);
-                Label(652,y+40,114,29,ItemName(i),14,Gold);
+                Label(652,y+40,104,29,ItemName(i),14,Gold);
                 int count=Count(i);
                 bool compact=count>6;
                 if(count>8 && Button(707,y+7,43,29,">",false,14))
@@ -440,6 +548,17 @@ namespace LastConvoy
                     Box(box.x,box.y,box.width,box.height,selected?Gold:hot?Gray:Cell);
                     if (selected || hot) Box(box.x+3,box.y+3,box.width-6,box.height-6,Cell);
                     Icon(i,j,box.x+5,box.y+7,box.width-10,box.height-14);
+                    if(i==5 && gear.weapons[j].hotkey>0)
+                    {
+                        Box(box.x+3,box.y+3,15,16,Ink);
+                        Center(box.x+3,box.y+3,15,16,gear.weapons[j].hotkey.ToString(),12,Gold);
+                    }
+                    if (i==5 && hot)
+                    {
+                        // Multiple variants can use the same thumbnail.
+                        Box(278,133,322,36,Ink);
+                        Center(284,133,310,36,gear.weapons[j].label,16,Paper);
+                    }
                     if (Click(box)) game.Wear(i,j);
                 }
             }

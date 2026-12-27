@@ -4,7 +4,6 @@ using UnityEditor;
 using UnityEngine;
 using static LastConvoy.FarmMap;
 using Direction = LastConvoy.ConvoyLayerPreview.Direction;
-using Gun = LastConvoy.ConvoyLayerPreview.Gun;
 using Mode = LastConvoy.FarmMission.Mode;
 using Rig = LastConvoy.ConvoyLayerPreview;
 
@@ -88,10 +87,18 @@ namespace LastConvoy.Editor
                 RigMatrix();
                 EnemyActions();
                 Combat();
+                ReloadGauge();
                 Mission();
                 WeaponCheck.Verify(game);
                 BulletCheck.Verify(game);
                 RollCheck.Verify(game);
+                ReloadPoseCheck.Verify(game);
+                GearVariantCheck.Verify(game);
+                EnemyConfigCheck.Verify(game);
+                FarmExpeditionCheck.Verify(game);
+                FarmAltarCheck.Verify(game);
+                HighwayCheck.Verify(game);
+                VehicleCheck.Verify(game);
                 SessionState.SetBool(Key + "done", true);
                 EditorApplication.ExitPlaymode();
             }
@@ -120,11 +127,14 @@ namespace LastConvoy.Editor
             var rig = game.rig;
             Check(game.State == Mode.Ready && game.Feet == At(534, 413) && game.Enemies.Count == 21 &&
                   game.Boss.Position == At(888, 423) && game.pickup.sprite.name == "Pickup07" &&
-                  game.autoAttack && game.waveKills == 40 && rig.weapon == Gun.Sweeper && rig.enabled,
+                  !game.autoAttack && game.waveKills == 40 && rig.Equipped.id == ConvoyLibrary.Gear.startWeapon && rig.enabled,
                   "Initial actors or mission defaults");
             Check(Mathf.Approximately(game.lens.aspect, 16f / 9) && game.lens.orthographicSize == 11.25f,
                   "Field camera");
-            game.autoAttack = false;
+            game.Wear(5,ConvoyLibrary.Gear.WeaponIndex("sweeper"));
+            game.Begin(Mode.Hunt);
+            for (int i=0;i<75;++i) game.Step(Dt,Vector2.zero,Vector2.right,false,false);
+            Check(game.weapons.Ammo==game.weapons.Capacity && game.Kills==0, "Hunt fired without input");
             for (int i = 0; i < 8; i++)
             {
                 game.Begin(Mode.Practice);
@@ -155,14 +165,14 @@ namespace LastConvoy.Editor
             {
                 game.Wear(-1, i);
                 Check((int)rig.head == i && (int)rig.jacket == i && (int)rig.trousers == i &&
-                      (int)rig.pack == i && (int)rig.scarf == i && rig.weapon == Gun.Sweeper, "Preset " + i);
+                      (int)rig.pack == i && (int)rig.scarf == i && rig.Equipped.id == "sweeper", "Preset " + i);
             }
-            int[] mixed = { 1, 2, 3, 4, 4, 5 };
+            int[] mixed = { 1, 2, 3, 4, 4, ConvoyLibrary.Gear.WeaponIndex("bat") };
             for (int i = 0; i < mixed.Length; i++) game.Wear(i, mixed[i]);
             game.Step(Dt, Vector2.left, Vector2.zero, true, true);
             Check(game.Dressing && game.Clock == clock && game.Feet == feet && rig.enabled &&
                   (int)rig.head == 1 && (int)rig.jacket == 2 && (int)rig.trousers == 3 &&
-                  (int)rig.pack == 4 && (int)rig.scarf == 4 && rig.weapon == Gun.BaseballBat,
+                  (int)rig.pack == 4 && (int)rig.scarf == 4 && rig.Equipped.family == WeaponFamily.Bat,
                   "Mixed wardrobe, optional layers and pause");
             game.Wear(-1, 0);
             game.SetDressing(false);
@@ -178,7 +188,7 @@ namespace LastConvoy.Editor
             var arsenal = Resources.Load<Texture2D>("ConvoyLayers/Arsenal");
             var gear = ConvoyLibrary.Gear;
             var slots = gear.slots;
-            rig.Wear(0,0,0,0,0,(int)Gun.DualPistols);
+            rig.Wear(0,0,0,0,0,gear.WeaponIndex("twins"));
             rig.Pose(Direction.E,Direction.NE,true,0,0,10,-1,false);
             var views = rig.GetComponentsInChildren<SpriteRenderer>(true);
             var previousMarker = rig.muzzleMarker;
@@ -225,7 +235,7 @@ namespace LastConvoy.Editor
                 for (int turn = 0; turn < 3; turn++)
                 {
                     rig.ResetPose();
-                    rig.Wear(0, 0, 0, 0, 0, (int)Gun.Sweeper);
+                    rig.Wear(0, 0, 0, 0, 0, ConvoyLibrary.Gear.WeaponIndex("sweeper"));
                     var from = (Direction)d;
                     var opposite = (Direction)((d + 4) % 8);
                     bool moving = turn != 2;
@@ -269,7 +279,7 @@ namespace LastConvoy.Editor
             {
                 rig.muzzleMarker = previousMarker;
                 UnityEngine.Object.Destroy(marker.gameObject);
-                rig.Wear(0, 0, 0, 0, 0, (int)Gun.Sweeper);
+                rig.Wear(0, 0, 0, 0, 0, ConvoyLibrary.Gear.WeaponIndex("sweeper"));
             }
         }
 
@@ -292,16 +302,16 @@ namespace LastConvoy.Editor
                 double error = Math.Sqrt(dx * dx + dy * dy) * .4;
                 if (!(error < .005))
                     throw new InvalidOperationException($"Tip {samples} error {error:G6} px at {rig.weapon}/{rig.run}/{rig.aim}/{frame}");
-                if (rig.weapon == Gun.BaseballBat) maxBat = Math.Max(error, maxBat);
+                if (rig.Equipped.family == WeaponFamily.Bat) maxBat = Math.Max(error, maxBat);
                 else maxMuzzle = Math.Max(error, maxMuzzle);
                 sumSquares += error * error;
                 samples++;
             }
 
-            for (int weapon = 0; weapon < 5; weapon++)
+            foreach (string id in new[]{"nailer","breaker","rifle","coil","sweeper"})
             for (int aim = 0; aim < 8; aim++)
             {
-                rig.Wear(0, 0, 0, 0, 0, weapon);
+                rig.Wear(0, 0, 0, 0, 0, ConvoyLibrary.Gear.WeaponIndex(id));
                 for (int run = 0; run < 8; run++)
                 for (int i = 0; i < 24; i++)
                 {
@@ -317,7 +327,7 @@ namespace LastConvoy.Editor
                 }
             }
             Check(samples == muzzleCount, "Incomplete muzzle matrix");
-            rig.Wear(0, 0, 0, 0, 0, (int)Gun.BaseballBat);
+            rig.Wear(0, 0, 0, 0, 0, ConvoyLibrary.Gear.WeaponIndex("bat"));
             for (int aim = 0; aim < 8; aim++)
             for (int i = 0; i < 127; i++)
             {
@@ -351,7 +361,7 @@ namespace LastConvoy.Editor
                 for (int i = 0; i < 150 && enemy.Attacking; i++)
                     enemy.Tick(Dt, game.Feet, (n, p) => damage += n);
                 cel.Contact -= OnHit;
-                Check(!enemy.Attacking && hits == 1 && damage == (kind == 3 ? 27 : kind == 2 ? 14 : 8),
+                Check(!enemy.Attacking && hits == 1 && damage == enemy.Spec.damage,
                       "Contact and recovery " + kind);
             }
             Check(kinds == 15, "Enemy roster");
@@ -364,9 +374,9 @@ namespace LastConvoy.Editor
         static void Combat()
         {
             var w = game.weapons;
-            for (int i = 0; i < 4; i++)
+            foreach(string i in new[]{"nailer","breaker","rifle","coil"})
             {
-                game.Wear(5, i);
+                game.Wear(5,ConvoyLibrary.Gear.WeaponIndex(i));
                 game.Begin(Mode.Practice);
                 game.Step(Dt, Vector2.zero, game.Boss.Position + Vector2.up * (30 * Px), true, false);
                 bool flying = game.rig.Equipped.bullet != BulletKind.None;
@@ -377,11 +387,11 @@ namespace LastConvoy.Editor
                 Check(w.ReloadProgress == 0 && w.Ammo == 16, "Finish reload " + i);
                 Check(game.Boss.Health == game.Boss.MaxHealth - 23, "Impact damage " + i);
             }
-            game.Wear(5, (int)Gun.Sweeper);
+            game.Wear(5, ConvoyLibrary.Gear.WeaponIndex("sweeper"));
             game.Begin(Mode.Practice);
             game.Step(Dt, Vector2.zero, game.Boss.Position, true, false);
             Check(w.Ammo == 5 && game.Boss.Health == game.Boss.MaxHealth, "Grenade launch");
-            game.Wear(5, 0);
+            game.Wear(5,ConvoyLibrary.Gear.WeaponIndex("nailer"));
             int impacts = 0;
             for (int i = 0; i < 80; i++)
             {
@@ -393,7 +403,7 @@ namespace LastConvoy.Editor
             }
             Check(impacts == 1 && w.Ammo == 16, "Grenade after weapon swap");
 
-            game.Wear(5, (int)Gun.BaseballBat);
+            game.Wear(5, ConvoyLibrary.Gear.WeaponIndex("bat"));
             game.Begin(Mode.Practice);
             game.Boss.ResetActor(game.Feet + Vector2.right * 1.5f, true, 17);
             int[] frames = { 11, 45, 90 }, damage = { 26, 32, 89 };
@@ -418,6 +428,83 @@ namespace LastConvoy.Editor
             Debug.Log("[PlayCheck] Four guns, reload, grenade, bat frames 11/45/90, miss and dodge OK");
         }
 
+        static void ReloadGauge()
+        {
+            var w=game.weapons;
+            var fill=game.player.Find("Reload fill").GetComponent<SpriteRenderer>();
+            var track=game.player.Find("Reload track").GetComponent<SpriteRenderer>();
+            var border=game.player.Find("Reload border").GetComponent<SpriteRenderer>();
+            void CheckMotion(int rounds)
+            {
+                float progress=w.ReloadProgress;
+                Check(progress>.46f && progress<.54f && w.Pose.reloadProgress==progress,
+                      "Reload action and gauge diverged");
+                Check(w.Ammo==rounds,"Reload changed ammo before completion");
+                if(game.rig.Equipped.family!=WeaponFamily.Dual)
+                    Check(game.rig.transform.Find("Reload prop 1").GetComponent<SpriteRenderer>().enabled,
+                          "No ammo in hand during reload");
+            }
+            void CheckBar(bool visible)
+            {
+                Check(fill.enabled==visible && track.enabled==visible && border.enabled==visible,
+                      "Reload gauge visibility");
+                if(!visible) return;
+                float span=track.transform.localScale.x;
+                Check(Mathf.Abs(fill.transform.localScale.x/span-w.ReloadProgress)<.0001f &&
+                      Mathf.Abs(fill.bounds.min.x-track.bounds.min.x)<.0001f &&
+                      Mathf.Abs(track.transform.position.x-game.Feet.x)<.0001f &&
+                      track.transform.position.y>game.Feet.y+50*Px,"Reload fill alignment or timing");
+            }
+            void Tick(bool shoot=false) =>
+                game.Step(Dt,Vector2.right,game.Feet+Vector2.right*7,shoot,false);
+            var guns=ConvoyLibrary.Gear.weapons;
+            int tested=0;
+            for(int i=0;i<guns.Length;i++)
+            {
+                if(guns[i].Melee) continue;
+                game.Wear(5,i);
+                game.Begin(Mode.Practice);
+                w.Reload();
+                Tick();
+                CheckBar(false);
+                Tick(true);
+                Check(w.Ammo==w.Capacity-1,"Single shot "+guns[i].id);
+                w.Reload();
+                int duration=Mathf.CeilToInt(guns[i].reload/Dt);
+                for(int j=0;j<duration/2;j++) Tick();
+                CheckBar(true);
+                float progress=w.ReloadProgress;
+                CheckMotion(w.Capacity-1);
+                game.SetDressing(true);
+                Tick();
+                Check(w.ReloadProgress==progress,"Paused reload advanced");
+                game.SetDressing(false);
+                for(int j=0;j<=duration/2+1;j++) Tick();
+                Check(w.Ammo==w.Capacity && w.ReloadProgress==0,"Manual reload completion");
+                CheckBar(false);
+                for(int j=0;j<600 && w.Ammo>0;j++) Tick(true);
+                Check(w.Ammo==0 && w.ReloadProgress>0,"Empty magazine did not reload");
+                CheckBar(true);
+                for(int j=0;j<duration/2;j++) Tick(true);
+                CheckBar(true);
+                CheckMotion(0);
+                if (guns[i].family==WeaponFamily.Dual)
+                {
+                    for(int j=0;j<=duration/2+1;++j) Tick();
+                    Check(w.Ammo==w.Capacity && w.ReloadProgress==0,"Empty reload completion");
+                    CheckBar(false);
+                    Tick(true);
+                    w.Reload();
+                    Tick();
+                    CheckBar(true);
+                }
+                game.Wear(5,ConvoyLibrary.Gear.WeaponIndex("fire-axe"));
+                CheckBar(false);
+                tested++;
+            }
+            Debug.Log($"[PlayCheck] {tested} guns | Manual and empty reload poses, bars, ammo, movement, pause, completion and switch OK");
+        }
+
         static Vector2 WalkTo(Vector2 point)
         {
             var d = point - game.Feet;
@@ -428,7 +515,7 @@ namespace LastConvoy.Editor
 
         static void Mission()
         {
-            game.Wear(5, (int)Gun.Sweeper);
+            game.Wear(5, ConvoyLibrary.Gear.WeaponIndex("sweeper"));
             game.Begin(Mode.Hunt);
             for (int i = 0; i < 6000 && !game.Finished; i++)
                 game.Step(Dt, Vector2.zero, Vector2.zero, false, false);

@@ -20,7 +20,7 @@ internal static class Smoke
         void Press(Keys k) { Preview.Key(k, true); p.Tick(1f / 60); Preview.Key(k, false); }
         void Click(int x, int y) { p.Pointer(new Point(x, y), p.Frame.Size); p.Click(); Input.click = false; }
         bool Yellow(int x, int y) { var c = p.Frame.GetPixel(x, y); return c.R > 220 && c.G > 160 && c.B < 65; }
-        Expect(m.Enemies.Count == 21 && m.State == FarmMission.Mode.Ready && Yellow(505, 620), "opening frame");
+        Expect(m.Enemies.Count == 21 && m.State == FarmMission.Mode.Ready && !m.autoAttack && Yellow(505, 620), "opening frame");
         Save("Ready");
         var wide = new Size(1920, 1080);
         using (var target = new Bitmap(wide.Width, wide.Height))
@@ -32,7 +32,7 @@ internal static class Smoke
         var box = Preview.View(new Size(1600, 1000));
         Expect(box == new Rectangle(0, 50, 1600, 900), "letterbox correction");
         p.Pointer(new Point(765, 945), wide); p.Click(); Input.click = false;
-        Expect(m.State == FarmMission.Mode.Hunt, "start via mouse");
+        Expect(m.State == FarmMission.Mode.Hunt && !m.autoAttack, "manual hunt via mouse");
         Press(Keys.C);
         Click(1009, 155);
         Save("Wardrobe");
@@ -40,6 +40,12 @@ internal static class Smoke
         Click(1145, 74);
         Expect(!m.Dressing, "return via GUI");
         Press(Keys.F2);
+        Expect(!m.autoAttack, "F2 manual by default");
+        m.Inspect(true);
+        Save("EnemyStats");
+        Expect(m.Enemies.Count==4 && Yellow(934,425) && m.Enemies[0].Health == m.Enemies[0].Spec.health,
+               "F2 enemy profile panel");
+        m.Inspect(false);
         p.Pointer(new Point(150, 505), new Size(1600, 1000)); p.Click();
         Preview.Key(Keys.D, true);
         var x = m.Feet.x;
@@ -53,7 +59,7 @@ internal static class Smoke
         Expect(m.Manual && m.Feet.x > x && m.rig.aim == ConvoyLayerPreview.Direction.W, "right run left aim");
         p.ClearInput();
         Press(Keys.D6);
-        Expect(m.rig.weapon == ConvoyLayerPreview.Gun.BaseballBat, "equipment swap");
+        Expect(m.rig.Equipped.family == WeaponFamily.Bat, "equipment swap");
         Press(Keys.F);
         var before = m.Feet;
         Press(Keys.Left);
@@ -63,8 +69,30 @@ internal static class Smoke
         for (int i = 0; i < 15; i++) Press(Keys.F1);
         Expect(m.State == FarmMission.Mode.Ready && GameObject.Views.Count == count, "reset lifetime");
         Save("Restart");
+        Press(Keys.F4);
+        var weapon = m.weapons;
+        // Aim first so the preceding left-facing test's 180-degree turn has
+        // completed before we check one isolated trigger press.
+        p.Pointer(new Point(886,374),p.Frame.Size);
+        for (int i = 0; i < 15; i++) p.Tick(1f / 60);
+        Expect(m.InRange && !m.autoAttack && weapon.Ammo == weapon.Capacity, "range idle");
+        Click(886, 374);
+        p.Tick(1f / 60);
+        Expect(m.Manual && weapon.Ammo == weapon.Capacity - 1, "manual range shot");
+        for (int i = 0; i < 15; i++) p.Tick(1f / 60);
+        Expect(!m.Manual && weapon.Ammo == weapon.Capacity - 1, "trigger release");
+        Press(Keys.R);
+        int reloadFrames = (int)Math.Ceiling(m.rig.Equipped.reload * 60);
+        for (int i = 1; i < reloadFrames / 2; i++) p.Tick(1f / 60);
+        Expect(weapon.ReloadProgress > .45f && weapon.ReloadProgress < .55f, "reload midpoint");
+        Save("Reload");
+        for (int i = reloadFrames / 2; i <= reloadFrames; i++) p.Tick(1f / 60);
+        Expect(weapon.ReloadProgress == 0 && weapon.Ammo == weapon.Capacity, "manual reload complete");
+        Press(Keys.F1);
         Press(Keys.D5);
         Press(Keys.Enter);
+        Press(Keys.Tab);
+        Expect(m.autoAttack, "Tab enables automatic hunt");
         bool charged = false;
         for (int i = 0; i < 60 * 45 && !m.Finished; ++i)
         {
@@ -83,6 +111,6 @@ internal static class Smoke
         for (int i = 0; i < 20; ++i) { Press(Keys.F2); Press(Keys.F1); }
         Expect(renderers == GameObject.Views.Count && textures == Texture2D.All.Count, "pool lifetime");
         File.WriteAllText(Path.Combine(path, "check.txt"),
-            $"PASS | .NET offline preview | menu, 1080p, letterbox, wardrobe, F2, independent aim, weapon swap, freeze, reset, foreman attack and defeat, 20 pool resets | 60 offscreen frames in {t.ElapsedMilliseconds} ms");
+            $"PASS | .NET offline preview | menu, 1080p, letterbox, wardrobe, F2, independent aim, weapon swap, freeze, reset, F4 single shot, release, manual reload, Tab, foreman attack and defeat, 20 pool resets | 60 offscreen frames in {t.ElapsedMilliseconds} ms");
     }
 }

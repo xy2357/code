@@ -15,13 +15,12 @@ namespace LastConvoy
         public enum Motion { RunFire, TurnAim, TurnBoth }
         public enum Style { Courier, FireCrew, Ranger, WhiteWolf }
         public enum Accessory { Courier, FireCrew, Ranger, WhiteWolf, Hidden }
-        // Names retained for serialized scenes and hot paths. Gear defines the available IDs.
-        public enum Gun { NailGun, DoubleBarrel, LongRifle, CoilGun, Sweeper, BaseballBat, DualPistols, FireAxe }
-        public WeaponSpec Equipped => ConvoyLibrary.Gear.weapons[(int)weapon];
+        // An index only for the live selection. Persistent references use the catalogue ID.
+        public WeaponSpec Equipped => ConvoyLibrary.Gear.weapons[ConvoyLibrary.Gear.Limit(5,weapon)];
         [Header("Change any slot during playback")]
         public Style head, jacket, trousers;
         public Accessory pack, scarf;
-        public Gun weapon = Gun.BaseballBat;
+        public int weapon;
         [Tooltip("Baseball Bat uses Aim and a three-hit preview. Run and Motion apply to guns.")]
         public bool showBatContact = true;
         [Header("Motion")]
@@ -44,7 +43,7 @@ namespace LastConvoy
             trousers = (Style)gear.Limit(2,legs);
             pack = (Accessory)gear.Limit(3,bag);
             scarf = (Accessory)gear.Limit(4,ribbon);
-            weapon = (Gun)gear.Limit(5,gun);
+            weapon = gear.Limit(5,gun);
         }
 
         [Serializable] sealed class Piece
@@ -219,7 +218,7 @@ namespace LastConvoy
                     frame.action.weapon=spec;
                     DrawWeaponPose(source,record,frame.action);
                 }
-                else DrawGun(source,record);
+                else DrawGun(source,record,frame.action.reloadProgress);
             }
         }
 
@@ -441,7 +440,7 @@ namespace LastConvoy
             : t < .123f ? Tween(t,.049f,.123f,1,.52f)
             : t < .23f ? Tween(t,.123f,.23f,.52f,-.1f) : Tween(t,.23f,.37f,-.1f,0);
 
-        void DrawGun(BinaryReader input, int record)
+        void DrawGun(BinaryReader input, int record, float reloadProgress=0)
         {
             if (trailView) trailView.enabled=false;
             if (contactView) contactView.enabled=false;
@@ -496,6 +495,16 @@ namespace LastConvoy
                 dir = new Vector2(Mathf.Cos(pitch), Mathf.Sin(pitch));
                 if (!controlled) kick = jolt;
             }
+            var load = new ReloadMotion(reloadProgress);
+            if (load.active)
+            {
+                var dip = new Vector2(0, 5f * load.lift);
+                offset += dip;
+                left += dip;
+                right += dip;
+                reload = load.lift;
+                load.Raise(Equipped, hips, lookX, ref receiver, ref dir);
+            }
             var across = new Vector2(-dir.y, dir.x);
             var root = receiver + dir * (gun.slide - gun.kick * kick);
             float yaw = Mathf.Atan2(dir.y,dir.x);
@@ -505,6 +514,14 @@ namespace LastConvoy
             var grip = root + dir*gun.grip + across*3.7f + new Vector2(0,4.6f);
             var support = Vector2.Lerp(root + dir*(gun.hold*factor) - across*2.8f +
                 new Vector2(0,5), hips + new Vector2(-6*facing.y,-2), tug);
+            if (load.active)
+            {
+                support = load.TakeAmmo(hips,root,dir,gun.len*factor,support);
+                // When reaching around the pack, roll the far shoulder forward
+                // under the coat so the cuff can still meet the glove.
+                var tucked = support + Vector2.ClampMagnitude(left-support,37);
+                left = Vector2.Lerp(left,tucked,load.lift);
+            }
             MuzzleLocal = ToLocal(root + dir*(gun.len*factor) + new Vector2(0,-.7f));
             if (muzzleMarker && muzzleMarker.parent == transform)
                 muzzleMarker.localPosition = MuzzleLocal;
@@ -532,6 +549,8 @@ namespace LastConvoy
                         {
                             pos.x -= 2 * lookX * kickDelta;
                             rotation -= .081f * lookX * kickDelta;
+                            pos.y += 2.7f * load.lift;
+                            rotation += .23f * lookX * load.lift;
                         }
                     }
                 }
@@ -549,15 +568,21 @@ namespace LastConvoy
                     if (launcher)
                     {
                         float twist = yaw - snapped;
-                        Vector2 pivot = root + dir * (.306f * gun.len * factor) +
+                        Vector2 pivot = root + dir * (Equipped.reloadMount * gun.len * factor) +
                             4f * new Vector2(-Mathf.Sin(twist), Mathf.Cos(twist));
                         float spin = Mathf.SmoothStep(0f, 60f, (CycleTime-.057f)/.209f);
+                        if (load.active)
+                        {
+                            pivot += load.drumOffset;
+                            spin += 360f * Tween(reloadProgress,.18f,.72f,0,1);
+                        }
                         drum.sortingOrder = i*2 + 1;
                         drum.sprite = sprites[Key(13,Equipped.art,0)];
                         drum.transform.localPosition = ToLocal(pivot);
                         drum.transform.localRotation = Quaternion.Euler(0,0,-twist*Mathf.Rad2Deg - spin);
                         drum.enabled = true;
                     }
+                    if (load.active) DrawReload(load,i*2+1,support);
                     rotation=yaw-image*Mathf.PI/8f;
                 }
                 DrawLayer(i,type,slot,image,pos,rotation,sx,sy);

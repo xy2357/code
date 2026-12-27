@@ -20,6 +20,7 @@ namespace LastConvoy
 
         void InitWeaponPoses()
         {
+            InitReloadArt();
             var sheet = Resources.Load<Texture2D>(Root+"Arsenal");
             var catalog = Resources.Load<TextAsset>(Root+"Arsenal");
             var set = catalog ? JsonUtility.FromJson<Atlas>(catalog.text) : null;
@@ -52,6 +53,7 @@ namespace LastConvoy
         void ClearWeaponPoses()
         {
             OffMuzzleLocal=Vector2.zero;
+            foreach (var prop in reloadProps) if (prop) prop.enabled=false;
             if (!mainHand) return;
             mainHand.enabled=offHand.enabled=mainFlash.enabled=offFlash.enabled=false;
             bladeArc.enabled=bladeSpark.enabled=false;
@@ -59,6 +61,7 @@ namespace LastConvoy
 
         void DisposeWeaponPoses()
         {
+            foreach (var prop in reloadProps) if (prop) Destroy(prop.gameObject);
             foreach (var layer in new[]{mainHand,offHand,mainFlash,offFlash,bladeArc,bladeSpark})
                 if (layer) Destroy(layer.gameObject);
             foreach (var s in arsenalPieces) if (s) Destroy(s);
@@ -181,16 +184,12 @@ namespace LastConvoy
         void Glove(ref int n,int side,Vector2 hand,Vector2 axis) =>
             DrawLayer(n++,11,1,0,hand,-side*axis.x*.22f,side,1);
 
-        void PistolArm(ref int n,Torso body,int side,Vector2 dir,float age)
+        void PistolArm(ref int n,Torso body,int side,Vector2 dir,float age,float phase)
         {
             bool primary=side==1;
             int h=primary?0:1;
             float kick=Kick(age);
             float yaw=Mathf.Atan2(dir.y,dir.x)-dir.x*(.19f*kick-.054f*Rebound(age));
-            int index=Mathf.RoundToInt(yaw*8/Mathf.PI)&15;
-            float snap=index*Mathf.PI/8,sy=Mathf.Sin(snap);
-            float stretch=1-.31f*Mathf.Max(sy,0)+.13f*Mathf.Max(-sy,0);
-            float flip=Mathf.Cos(snap)<-.0001f?-1:1;
             var shoulder=primary?body.right:body.left;
             // Separate high/low hands even in strict profile. When firing
             // backward with the other arm, keep each elbow on its own side.
@@ -198,11 +197,19 @@ namespace LastConvoy
             var wrist=shoulder+dir*(22-7*kick)+
                 new Vector2(9*side*lateral.x,6*side*lateral.y+6-3*kick);
             wrist=shoulder+Vector2.ClampMagnitude(wrist-shoulder,33);
+            if (phase>0 && phase<1)
+                FoldPistol(body,side,phase,ref wrist,ref yaw);
+            int index=Mathf.RoundToInt(yaw*8/Mathf.PI)&15;
+            float snap=index*Mathf.PI/8,sy=Mathf.Sin(snap);
+            float stretch=1-.31f*Mathf.Max(sy,0)+.13f*Mathf.Max(-sy,0);
+            float flip=Mathf.Cos(snap)<-.0001f?-1:1;
             var barrel=ArsenalDir(yaw);
             Vector2 tip=wrist+barrel*(34*stretch)-Vector2.Perpendicular(barrel)*(7*flip);
             var gun=primary?mainHand:offHand;
             Reach(ref n,body,side,wrist);
             gun.sortingOrder=2*n-1;
+            if (phase>0 && phase<1)
+                DrawPistolReload(h,phase,gun.sortingOrder-2,wrist,barrel,stretch,flip);
             PlaceOverlay(gun,pistols[h,index],wrist,yaw-snap);
             Glove(ref n,side,wrist,dir);
             if (primary) MuzzleLocal=ToLocal(tip);
@@ -221,19 +228,25 @@ namespace LastConvoy
             var left=Turning?b.axis:DrawAim(pose.leftAim,right);
             float kr=Kick(pose.rightAge),kl=Kick(pose.leftAge);
             b.Shift(-(right*kr+left*kl)*2.1f-Vector2.up*(kr+kl),.054f*(kl-kr));
+            float load=ReloadMotion.Lift(pose.reloadProgress);
+            float delay=pose.weapon.handDelay;
+            float rightPhase=pose.reloadProgress/(1-delay);
+            float leftPhase=(pose.reloadProgress-delay)/(1-delay);
+            b.Shift(new Vector2(0,4*load),.16f*b.axis.x*load);
+            b.hood.y+=2.7f*load;
             int n=12;
             bool back=b.axis.y<-.29f;
             bool leftFirst=b.facing.x>0;
             bool behindL=left.y<-.29f || (leftFirst && left.y<.62f);
             bool behindR=right.y<-.29f || (!leftFirst && right.y<.62f);
             if (!back) Pack(ref n,b);
-            if (behindL) PistolArm(ref n,b,-1,left,pose.leftAge);
-            if (behindR) PistolArm(ref n,b,1,right,pose.rightAge);
+            if (behindL) PistolArm(ref n,b,-1,left,pose.leftAge,leftPhase);
+            if (behindR) PistolArm(ref n,b,1,right,pose.rightAge,rightPhase);
             Jacket(ref n,b);
             if (back) Pack(ref n,b);
             Hood(ref n,b);
-            if (!behindL) PistolArm(ref n,b,-1,left,pose.leftAge);
-            if (!behindR) PistolArm(ref n,b,1,right,pose.rightAge);
+            if (!behindL) PistolArm(ref n,b,-1,left,pose.leftAge,leftPhase);
+            if (!behindR) PistolArm(ref n,b,1,right,pose.rightAge,rightPhase);
             views[n].enabled=false; // the two independently ordered gun layers replace the rifle
         }
 

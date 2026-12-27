@@ -7,6 +7,7 @@ namespace LastConvoy
     // every trail starts at the actual socket, including the first shot after a turn.
     public sealed class FarmWeapons : MonoBehaviour
     {
+        public FarmField Field { get; set; }
         public Vector2 Aim { get; private set; } = Vector2.right;
         public float ShotAge { get; private set; } = 10f;
         public int LastHand { get; private set; } = -1;
@@ -27,13 +28,16 @@ namespace LastConvoy
         // clothing. Only the combat clock below commits shots or contacts.
         public ActionPose Pose => new ActionPose {
             weapon = equipped, rightAim = Aim, leftAim = offAim,
-            rightAge = rightAge, leftAge = leftAge,
+            rightAge = rightAge, leftAge = leftAge, reloadProgress = ReloadProgress,
             charging = charging, charge = charge,
             swinging = strike != null, impact = hit, strike = strike,
             swing = strike == null ? 0 : sample / (float)Mathf.Max(1, strike.length - 1)
         };
 
         const float Pixel = 1f / 32f;
+        // Terrain colliders live at foot level. Project the visual flight
+        // segment down by the shooter's shoulder height for each sweep.
+        static readonly Vector2 Lift = Vector2.up * (17 * Pixel);
         readonly Dictionary<int,int> magazines = new Dictionary<int,int>();
         // Keep the firing interval with its ammo pool, even while holstered.
         readonly Dictionary<int,double> nextShot = new Dictionary<int,double>();
@@ -42,6 +46,7 @@ namespace LastConvoy
         readonly List<Bullet> bullets = new List<Bullet>(64);
         List<FarmEnemy> foes;
         FarmWeaponFx fx;
+        internal FarmWeaponFx Effects => fx;
         WeaponSpec equipped;
         StrikeSpec strike;
         Vector2 destination, offDestination, offAim;
@@ -62,7 +67,7 @@ namespace LastConvoy
         {
             public WeaponSpec source;
             public Vector2 shoulder, nearEnd, muzzle, direction;
-            public float traveled, speed;
+            public float traveled, speed, age;
             public int damage, hand, chainId;
         }
 
@@ -90,7 +95,7 @@ namespace LastConvoy
                 if (!item.Melee) magazines[item.pool] = item.capacity;
             Chain = false;
             Aim = Vector2.right;
-            Equip(rig ? entries[(int)rig.weapon] : null);
+            Equip(rig ? rig.Equipped : null);
         }
 
         void Equip(WeaponSpec next, float delay = 0)
@@ -138,7 +143,7 @@ namespace LastConvoy
             foes = enemies;
             pending = false;
             Step = Vector2.zero;
-            var next = ConvoyLibrary.Gear.weapons[(int)rig.weapon];
+            var next = rig.Equipped;
             if (next != equipped) Equip(next, equipped == null ? 0 : .09f);
             // On button release the mission may immediately select an auto
             // target. Lock a manual chop to the last direction actually held.
@@ -186,32 +191,37 @@ namespace LastConvoy
         // track a threat behind the player, falling back to the same target.
         void AcquireOffHand(Vector2 player)
         {
-            float best = float.MaxValue;
+            float best = Field == null ? float.MaxValue : 490 * 490 * Pixel * Pixel;
             foreach (var enemy in foes)
             {
                 if (!enemy.Alive || (enemy.Position - destination).sqrMagnitude < Pixel * Pixel) continue;
                 float d = (enemy.Position - player).sqrMagnitude;
-                if (d >= best) continue;
+                if (d >= best || (Field != null && !Field.Clear(player, enemy.Position))) continue;
                 best = d;
                 offDestination = enemy.Position;
-                Vector2 ray = Chest(enemy) - player - Vector2.up * (17 * Pixel);
+                Vector2 ray = Chest(enemy) - player - Lift;
                 offAim = ray.sqrMagnitude > .0001f ? ray.normalized : Aim;
             }
         }
 
         public void Fire(ConvoyLayerPreview rig, Vector2 muzzleWorld)
         {
-            if (!pending || rig.Turning || ConvoyLibrary.Gear.weapons[(int)rig.weapon] != equipped) return;
+            if (!pending || rig.Turning || rig.Equipped != equipped) return;
             pending = false;
             int hand = equipped.family == WeaponFamily.Dual && LastHand == 0 ? 1 : 0;
             if (hand == 1) muzzleWorld = rig.transform.TransformPoint(rig.OffMuzzleLocal);
+            Vector2 feet = transform.position;
+            // An octant-snapped barrel can protrude through a wall. Retract
+            // the shot start instead of creating a projectile on its far side.
+            if (Field != null && !Field.Clear(feet, muzzleWorld - Lift)) muzzleWorld = feet + Lift;
             if (equipped.family == WeaponFamily.Launcher)
             {
-                float distance = Vector2.Distance(muzzleWorld, destination);
+                var landing = Field == null ? destination : Field.Clip(feet, destination);
+                float distance = Vector2.Distance(muzzleWorld, landing);
                 var shell = new Shell {
-                    source = equipped, start = muzzleWorld, end = destination, direction = Aim, charged = Chain,
-                    duration = Mathf.Clamp(.24f + distance * 32f * .00085f, .27f, .69f),
-                    height = Mathf.Min(115 * Pixel, 20 * Pixel + .26f * distance)
+                    source = equipped, start = muzzleWorld, end = landing, direction = Aim, charged = Chain,
+                    duration = equipped.flightTimeScale * Mathf.Clamp(.24f + distance * 32f * .00085f, .27f, .69f),
+                    height = equipped.arcHeightScale * Mathf.Min(115 * Pixel, 20 * Pixel + .26f * distance)
                 };
                 shells.Add(shell);
                 DrawShell(shell);
@@ -234,7 +244,7 @@ namespace LastConvoy
         }
 
         static Vector2 Chest(FarmEnemy foe) =>
-            foe.Position + Vector2.up * ((foe.kind == 3 ? 30 : 14) * Pixel);
+            foe.Position + Vector2.up * (foe.Spec.aimHeight * Pixel);
 
         void LaunchBullets(Vector2 muzzle, int hand)
         {
@@ -253,7 +263,7 @@ namespace LastConvoy
                 if (!live) return;
                 target = Chest(live);
             }
-            Vector2 shoulder = (Vector2)transform.position + Vector2.up * (17 * Pixel);
+            Vector2 shoulder = (Vector2)transform.position + Lift;
             Vector2 forward = (target - shoulder).normalized;
             if (forward == Vector2.zero) forward = hand == 0 ? Aim : offAim;
             Vector2 aim = target - muzzle;
@@ -314,6 +324,8 @@ namespace LastConvoy
                 if (along + half < 0) continue;
                 float entry = Mathf.Max(0, along - half);
                 if (entry > length || entry >= best) continue;
+                // The enlarged hit circle can overlap the near side of cover.
+                if (Field != null && !Field.Clear(start - Lift, foe.Position)) continue;
                 best = entry;
                 victim = foe;
                 point = start + ray * entry;
@@ -329,15 +341,32 @@ namespace LastConvoy
                 // Check the part between shoulder and muzzle only on the first
                 // simulation step. Even a point-blank hit follows the Fire cue.
                 Vector2 point = b.muzzle;
-                FarmEnemy victim = b.traveled == 0 ? FirstHit(b.shoulder, b.nearEnd, out point) : null;
+                FarmEnemy victim = null;
+                if (b.traveled == 0)
+                {
+                    var near = Field == null ? b.nearEnd : Field.Clip(b.shoulder - Lift, b.nearEnd - Lift) + Lift;
+                    victim = FirstHit(b.shoulder, near, out point);
+                }
+                bool blocked = false;
                 if (!victim)
                 {
                     Vector2 start = b.muzzle + b.direction * (b.traveled * Pixel);
                     b.traveled += dt * b.speed;
+                    b.age += dt;
+                    if (Field != null) b.traveled = Mathf.Min(1280, b.traveled);
                     Vector2 end = b.muzzle + b.direction * (b.traveled * Pixel);
+                    if (Field != null)
+                    {
+                        var stop = Field.Clip(start - Lift, end - Lift);
+                        blocked = stop != end - Lift;
+                        if (blocked) end = stop + Lift;
+                    }
                     victim = FirstHit(start, end, out point);
                 }
-                if (!victim && Mathf.Abs(point.x) <= 640 * Pixel && Mathf.Abs(point.y) <= 360 * Pixel)
+                bool flying = Field == null
+                    ? Mathf.Abs(point.x) <= 640 * Pixel && Mathf.Abs(point.y) <= 360 * Pixel
+                    : !blocked && b.traveled < 1280 && b.age < 3;
+                if (!victim && flying)
                 {
                     bullets[i] = b;
                     fx.Round(point, b.direction, b.source.bullet, b.traveled);
@@ -346,7 +375,7 @@ namespace LastConvoy
                 bullets.RemoveAt(i);
                 if (victim)
                 {
-                    float impulse = (victim.kind == 3 ? 7 : 45) * Pixel * b.damage / b.source.damage;
+                    float impulse = (victim.kind == 3 ? b.source.bossKnock : b.source.knock) * Pixel * b.damage / b.source.damage;
                     victim.Damage(b.damage, b.direction * impulse);
                     fx.HitRound(point, b.direction, b.source.bullet);
                     if (b.chainId != 0)
@@ -361,9 +390,10 @@ namespace LastConvoy
                         }
                         struck.Clear();
                         struck.Add(victim);
-                        Arc(Chest(victim), 103, 18);
+                        Arc(Chest(victim), victim.Position, 103, 18);
                     }
                 }
+                else if (blocked) fx.HitRound(point, b.direction, b.source.bullet);
                 Cue?.Invoke(new ActionCue(victim ? CueType.Contact : CueType.Miss, b.source.id, point, b.hand));
             }
         }
@@ -372,7 +402,8 @@ namespace LastConvoy
         {
             // For point-blank shots an enemy may stand between the shooter and
             // the end of the barrel. Start the hit test at the shoulder.
-            Vector2 origin = (Vector2)transform.position + Vector2.up * (17 * Pixel);
+            Vector2 feet = transform.position;
+            Vector2 origin = feet + Lift;
             Vector2 target = hand == 0 ? destination : offDestination;
             Vector2 ray = manualAim ? (target - origin).normalized : hand == 0 ? Aim : offAim;
             if (ray == Vector2.zero) ray = Aim;
@@ -392,20 +423,21 @@ namespace LastConvoy
                         continue;
                 }
                 else metric = (foe.Position - target).sqrMagnitude;
-                if (metric >= best) continue;
+                if (metric >= best || (Field != null && !Field.Clear(feet, foe.Position))) continue;
                 best = metric;
                 victim = foe;
             }
             if (!manualAim && !victim) return;
             CommitShot(muzzle, hand);
             Vector2 end = victim ? Chest(victim) : origin + ray * best;
+            if (!victim && Field != null) end = Field.Clip(feet, end - Lift) + Lift;
             fx.Trace(muzzle, end, equipped.fx, victim != null, equipped.family == WeaponFamily.Dual);
             if (victim)
             {
                 struck.Clear();
                 struck.Add(victim);
-                victim.Damage(equipped.damage, ray * ((victim.kind == 3 ? 7 : 45) * Pixel));
-                if (Chain) Arc(end, 103, 18);
+                victim.Damage(equipped.damage, ray * ((victim.kind == 3 ? equipped.bossKnock : equipped.knock) * Pixel));
+                if (Chain) Arc(end, victim.Position, 103, 18);
             }
             Cue?.Invoke(new ActionCue(victim ? CueType.Contact : CueType.Miss, equipped.id, end, hand));
         }
@@ -448,13 +480,13 @@ namespace LastConvoy
                 if (!foe.Alive) continue;
                 Vector2 delta = foe.Position - shell.end;
                 float d = delta.magnitude;
-                if (d > radius) continue;
+                if (d > radius || (Field != null && !Field.Clear(shell.end, foe.Position))) continue;
                 struck.Add(foe);
                 Vector2 push = d > .001f ? delta / d : shell.direction;
-                foe.Damage(Mathf.RoundToInt(shell.source.damage * (1f - 76f / 132f * d / radius)),
-                           push * ((foe.kind == 3 ? 31 : 230) * Pixel));
+                foe.Damage(Mathf.RoundToInt(shell.source.damage * (1f - shell.source.blastFalloff * d / radius)),
+                           push * ((foe.kind == 3 ? shell.source.bossKnock : shell.source.knock) * Pixel));
             }
-            if (shell.charged && struck.Count > 0) Arc(shell.end + Vector2.up * (12 * Pixel), 122, 20);
+            if (shell.charged && struck.Count > 0) Arc(shell.end + Vector2.up * (12 * Pixel), shell.end, 122, 20);
             Cue?.Invoke(new ActionCue(struck.Count > 0 ? CueType.Contact : CueType.Miss,
                                       shell.source.id, shell.end));
         }
@@ -552,6 +584,7 @@ namespace LastConvoy
                     if (Vector2.Dot(offset, Aim) > 0) gap = Mathf.Min(gap, offset.magnitude);
                 }
                 Step = Vector2.ClampMagnitude(Step, Mathf.Max(0, gap - 30 * Pixel));
+                if (Field != null) Step = Field.Move(player, Step, 11 * Pixel) - player;
             }
             bool impact = !tested && frames >= strike.contact;
             if (impact)
@@ -580,16 +613,17 @@ namespace LastConvoy
                 Vector2 delta = foe.Position - player;
                 float d = delta.magnitude;
                 if (d > swing.reach * Pixel || Vector2.Dot(delta, Aim) < d * edge - .00001f) continue;
+                if (Field != null && !Field.Clear(player, foe.Position)) continue;
                 struck.Add(foe);
                 Vector2 push = d > .001f ? delta / d : Aim;
                 foe.Damage(swing.damage, push * ((foe.kind == 3 ? 7 : swing.knock) * Pixel));
             }
-            if (Chain && struck.Count > 0) Arc(Chest(struck[0]), 94, 18);
+            if (Chain && struck.Count > 0) Arc(Chest(struck[0]), struck[0].Position, 94, 18);
             return struck.Count > 0;
         }
 
         // Optional pickup effect. Each jump can only visit a fresh enemy.
-        void Arc(Vector2 from, int range, int damage)
+        void Arc(Vector2 from, Vector2 ground, int range, int damage)
         {
             for (int jump = 0; jump < 3; jump++)
             {
@@ -599,7 +633,7 @@ namespace LastConvoy
                 {
                     if (!foe.Alive || struck.Contains(foe)) continue;
                     float distance = (Chest(foe) - from).sqrMagnitude;
-                    if (distance >= best) continue;
+                    if (distance >= best || (Field != null && !Field.Clear(ground, foe.Position))) continue;
                     best = distance;
                     next = foe;
                 }
@@ -609,6 +643,7 @@ namespace LastConvoy
                 fx.Trace(from, to, -1, true);
                 next.Damage(damage, (to - from).normalized * ((next.kind == 3 ? 7 : 45) * Pixel));
                 from = to;
+                ground = next.Position;
             }
         }
 

@@ -9,7 +9,8 @@ namespace LastConvoy
         public static Vector2 At(float x, float y) => new Vector2(x - 640, 360 - y) * Px;
         public static Vector2 ScreenPoint(Vector2 p) => new Vector2(640 + p.x / Px, 360 - p.y / Px);
         public static readonly Vector2 Exit = At(221, 418);
-        public static int Order(Vector2 p) => Mathf.RoundToInt(-p.y * 640);
+        // At 10 rows, +/-140 world units must still fit between ground warnings and airborne FX.
+        public static int Order(Vector2 p) => Mathf.RoundToInt(-p.y * 60);
         public static Direction Octant(Vector2 d) =>
             (Direction)(Mathf.RoundToInt(Mathf.Atan2(-d.y, d.x) * 4f / Mathf.PI) & 7);
 

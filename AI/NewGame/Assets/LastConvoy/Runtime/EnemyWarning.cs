@@ -8,7 +8,9 @@ namespace LastConvoy
     internal sealed class EnemyWarning
     {
         const float Px = 1f / 32f;
-        public const float SlamRadius = 65 * Px;
+        // Reference dimensions of the painted cues. Gameplay radii come from
+        // the current profile; rescale the existing shared art per actor.
+        const float SlamArt = 65, RushArt = 21, ClawArt = 26;
         const int Hound = 2, Foreman = 3;
         static readonly Color32 Ink = new Color32(16, 21, 42, 255);
         static readonly Color32 Cream = new Color32(255, 246, 211, 255);
@@ -82,17 +84,18 @@ namespace LastConvoy
             return Mathf.Max(Mathf.Max(x, y), (x + y) * .70710678f);
         }
 
-        public void Charge(Vector2 from, Vector2 to, float k)
+        public void Charge(Vector2 from, Vector2 to, float k, float hitRadius)
         {
             zone.enabled = true;
             if (kind == Foreman)
             {
                 zone.sprite = sign;
                 zone.color = Color.white;
-                zone.transform.localScale = Vector3.one;
+                float factor = hitRadius / SlamArt;
+                zone.transform.localScale = label.transform.localScale = new Vector3(factor, factor, 1);
                 timer.enabled = label.enabled = true;
                 zone.transform.position = timer.transform.position = label.transform.position = to;
-                timer.transform.localScale = new Vector3(k, k, 1);
+                timer.transform.localScale = new Vector3(k * factor, k * factor, 1);
             }
             else if (kind == Hound)
             {
@@ -103,24 +106,25 @@ namespace LastConvoy
                 zone.transform.position = from + d * .5f;
                 timer.transform.position = from + d * (.5f * k);
                 float length = d.magnitude / (140 * Px);
-                zone.transform.localScale = new Vector3(length, 1, 1);
-                timer.transform.localScale = new Vector3(length * k, 1, 1);
+                float width = hitRadius / RushArt;
+                zone.transform.localScale = new Vector3(length, width, 1);
+                timer.transform.localScale = new Vector3(length * k, width, 1);
             }
             else
             {
-                float scale = .85f + k * .25f;
+                float scale = (.85f + k * .25f) * (hitRadius / ClawArt);
                 zone.transform.localScale = new Vector3(scale, scale, 1);
             }
         }
 
-        public void Impact(Vector2 target, float t)
+        public void Impact(Vector2 target, float t, float hitRadius)
         {
             zone.enabled = t < 1;
             if (!zone.enabled) return;
             zone.sprite = wave;
             zone.color = new Color(1, 1, 1, 1 - t);
             zone.transform.position = target;
-            float scale = Mathf.Lerp(44, 82, t) / 65;
+            float scale = Mathf.Lerp(44, 82, t) / SlamArt * (hitRadius / SlamArt);
             zone.transform.localScale = new Vector3(scale, scale, 1);
         }
 

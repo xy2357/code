@@ -30,7 +30,7 @@ namespace LastConvoy.Editor
             Vector2 Point(float x, float y = 0) => game.Feet + new Vector2(x, 17 + y) * Px;
             void Place(FarmEnemy foe, float x, float y = 0)
             {
-                float chest = foe.kind == 3 ? 30 : 14;
+                float chest = foe.Spec.aimHeight;
                 foe.ResetActor(Point(x, y - chest), x > 0, 17);
             }
 
@@ -159,14 +159,17 @@ namespace LastConvoy.Editor
                       "Projectile survived practice reset");
                 Debug.Log("[Bullets] Live interception at 144/30/10 Hz, fan, close damage, single chain, expiry and reset OK");
                 game.StartRange();
-                Check(game.InRange && game.autoAttack && game.rig.Equipped.id=="twins", "Range setup");
+                Check(game.InRange && !game.autoAttack && game.rig.Equipped.id=="twins", "Range setup");
+                for(int i=0;i<90;i++) Tick(Dt);
+                Check(w.Ammo==w.Capacity && w.BulletsInFlight==0 && game.Kills==0,"Idle range fired");
+                game.autoAttack=true;
                 var stand=game.Boss.Position;
                 for(int i=0;i<900;i++) Tick(Dt);
                 Check(game.Boss.Position==stand && game.Kills>0 && game.Enemies.Count==4 &&
                     game.Health==100,"Range target lifecycle");
                 game.RangeGun(2);
                 game.StartRange();
-                Check(game.rig.Equipped.id=="breaker" && w.BulletsInFlight==0, "Range reset");
+                Check(!game.autoAttack && game.rig.Equipped.id=="breaker" && w.BulletsInFlight==0, "Range reset");
                 game.Begin(FarmMission.Mode.Hunt);
                 Check(!game.InRange && !game.autoAttack && game.Enemies.Count==12, "Range leaked into hunt");
                 Debug.Log("[Bullets] Range restart, target respawn and return to mission OK");

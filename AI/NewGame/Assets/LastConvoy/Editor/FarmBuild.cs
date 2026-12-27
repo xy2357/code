@@ -91,7 +91,8 @@ namespace LastConvoy.Editor
             visual.layer = 8;
             visual.transform.SetParent(farm.player,false);
             farm.rig = visual.AddComponent<ConvoyLayerPreview>();
-            farm.rig.weapon = ConvoyLayerPreview.Gun.Sweeper;
+            var gear=ConvoyLibrary.Gear;
+            farm.rig.weapon = gear.WeaponIndex(gear.startWeapon);
             farm.rig.aim = ConvoyLayerPreview.Direction.NE;
             farm.rig.showBatContact = false;
             farm.prefabs = new FarmEnemy[Types.Length];
@@ -134,6 +135,9 @@ namespace LastConvoy.Editor
             }
             foreach (string key in new[]{"Skeleton","Bat","Idle","Catalog","Arsenal","Gear"})
                 if (!Resources.Load<TextAsset>("ConvoyLayers/"+key)) throw new InvalidDataException(key);
+            EnemyCatalog.ResetCache();
+            var enemies=EnemyCatalog.Current;
+            Debug.Log($"[Enemies] {enemies.enemies.Length} profiles / {EnemyCatalog.KindCount} templates");
             ConvoyLibrary.ResetCache();
             var gear=ConvoyLibrary.Gear;
             ConvoyLayerPreview.CheckArt(gear);

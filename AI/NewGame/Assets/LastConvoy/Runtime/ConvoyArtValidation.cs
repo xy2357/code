@@ -39,6 +39,9 @@ namespace LastConvoy
             }
             var parts=Read("Catalog","Parts");
             Read("Arsenal","Arsenal");
+            var reload=Resources.Load<Texture2D>(Root+"ReloadKit");
+            if (!reload || reload.width!=256 || reload.height!=128)
+                throw new InvalidDataException("换弹图集应为 256 × 128 / ReloadKit");
             var ammo=Resources.Load<Texture2D>(Root+"Cartridges");
             if (!ammo || ammo.width!=512 || ammo.height!=384)
                 throw new InvalidDataException("实弹图集应为 512 × 384 / Cartridges");
@@ -56,7 +59,7 @@ namespace LastConvoy
                     case 4: Require("scarf",art,2); break;
                 }
             }
-            foreach(var w in gear.weapons)
+            foreach(var w in gear.weaponLooks)
             {
                 switch(w.family)
                 {
@@ -74,15 +77,11 @@ namespace LastConvoy
                     default:
                         Require("gun",w.art,16);
                         if (parts.guns==null || w.art>=parts.guns.Length || parts.guns[w.art]==null || parts.guns[w.art].len<=0)
-                            throw new InvalidDataException("缺少握持参数 / "+w.id);
+                            throw new InvalidDataException("缺少握持参数 / "+w.label);
                         if(w.family==WeaponFamily.Launcher) Require("drum",w.art);
                         break;
                 }
             }
-            if (gear.weapons[gear.WeaponIndex("twins")].family!=WeaponFamily.Dual ||
-                gear.weapons[gear.WeaponIndex("fire-axe")].family!=WeaponFamily.Axe)
-                throw new InvalidDataException("请保留训练场使用的双枪与消防斧");
-            foreach (var id in FarmMission.RangeWeapons) gear.WeaponIndex(id);
         }
     }
 }

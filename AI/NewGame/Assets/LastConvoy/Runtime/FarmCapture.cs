@@ -138,6 +138,7 @@ namespace LastConvoy
             foreach(int selection in new[]{0,1,2,3})
             {
                 m.StartRange();
+                m.autoAttack=true;
                 m.RangeGun(selection);
                 int ticks=selection==3 ? 78 : 161;
                 string label=new[]{"Pistols","Rifle","Buckshot","Beam"}[selection];
@@ -164,6 +165,7 @@ namespace LastConvoy
                 Save(i==60?"Hunt":i==82?"Dodge":null);
             }
             m.StartRange();
+            m.autoAttack=true;
             m.RangeGun(2);
             for(int i=0;i<44;i++) m.Step(Dt,Vector2.zero,Vector2.right,false,false);
             foreach(var size in new[]{new Vector2Int(1600,1000),new Vector2Int(1680,720),new Vector2Int(1920,1080)})
@@ -337,6 +339,7 @@ namespace LastConvoy
             if (hits!=3) throw new Exception("Expected three contacts");
             m.Wear(5,4);
             m.Begin(Mode.Hunt);
+            m.autoAttack=true;
             bool seen=false;
             for(int i=0;i<1430 && !m.Finished;i++)
             {

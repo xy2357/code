@@ -12,6 +12,7 @@
     <Compile Include="../../Assets/LastConvoy/Runtime/TacticalRoll.cs" />
     <Compile Include="../../Assets/LastConvoy/Runtime/RollPose.cs" />
     <Compile Include="../../Assets/LastConvoy/Runtime/WeaponPoses.cs" />
+    <Compile Include="../../Assets/LastConvoy/Runtime/ReloadPoses.cs" />
     <Compile Include="../../Assets/LastConvoy/Runtime/FarmMission.cs" />
     <Compile Include="../../Assets/LastConvoy/Runtime/FarmHud.cs" />
     <Compile Include="../../Assets/LastConvoy/Runtime/FarmArt.cs" />
@@ -21,6 +22,7 @@
     <Compile Include="../../Assets/LastConvoy/Runtime/FarmWeapons.cs" />
     <Compile Include="../../Assets/LastConvoy/Runtime/ConvoyCelPlayer.cs" />
     <Compile Include="../../Assets/LastConvoy/Runtime/FarmEnemy.cs" />
+    <Compile Include="../../Assets/LastConvoy/Runtime/EnemyCatalog.cs" />
     <Compile Include="../../Assets/LastConvoy/Runtime/EnemyWarning.cs" />
     <Compile Include="../../Assets/LastConvoy/Runtime/FarmMap.cs" />
   </ItemGroup>

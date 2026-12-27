@@ -9,6 +9,7 @@ namespace LastConvoy
     // content in tools and events. Art indices remain local to an atlas.
     public enum WeaponFamily { Direct, Launcher, Bat, Dual, Axe }
     public enum BulletKind { None, Pistol, Rifle, Buckshot }
+    public enum ReloadStyle { Nails, Shells, Rifle, Cell, Drum, Dual }
     public enum CueType { Fire, Charge, Contact, Miss, Reload, Roll, Recover }
     public readonly struct ActionCue
     {
@@ -42,6 +43,11 @@ namespace LastConvoy
         public string id, label, action, hint;
         public int art, capacity, pool, damage, fx, hotkey;
         public float reload, interval, blastRadius;
+        public bool keepForTrial;
+        public ReloadStyle reloadStyle;
+        public float reloadMount, reloadTilt, handDelay;
+        public float knock, bossKnock;
+        public float blastFalloff, flightTimeScale, arcHeightScale;
         // World travel in logical pixels/second. Spread is the whole fan in degrees.
         public BulletKind bullet;
         public float bulletSpeed, spread;
@@ -53,6 +59,12 @@ namespace LastConvoy
     [Serializable] public sealed class ItemSpec
     {
         public string id, label;
+        public int art;
+    }
+    [Serializable] public sealed class WeaponLook
+    {
+        public string label;
+        public WeaponFamily family;
         public int art;
     }
     [Serializable] public sealed class SlotSpec
@@ -77,7 +89,7 @@ namespace LastConvoy
     {
         public WeaponSpec weapon;
         public Vector2 rightAim, leftAim;
-        public float rightAge, leftAge, charge, swing;
+        public float rightAge, leftAge, charge, swing, reloadProgress;
         public bool charging, swinging, impact;
         public StrikeSpec strike;
     }
@@ -103,8 +115,15 @@ namespace LastConvoy
         public SlotSpec[] slots;
         public OutfitSpec[] presets;
         public WeaponSpec[] weapons;
+        public WeaponLook[] weaponLooks;
+        public string startWeapon, trialWeapon;
+        public string[] rangeWeapons;
         public ActionSpec[] actions;
         public RollSpec roll;
+        // Rebuilt on validation. The authoring draft can still be edited and
+        // reordered between validations, so verify the cached ID on lookup.
+        Dictionary<string,int> indices;
+        int[] hotkeys;
         static ConvoyLibrary cached;
         public static ConvoyLibrary Gear
         {
@@ -132,9 +151,12 @@ namespace LastConvoy
             Mathf.Clamp(index,0,(slot==5?weapons.Length:slots[slot].items.Length)-1);
         public int WeaponIndex(string id)
         {
+            if(id!=null && indices!=null && indices.TryGetValue(id,out int index) &&
+               index<weapons.Length && weapons[index].id==id) return index;
             for (int i=0;i<weapons.Length;i++) if (weapons[i].id==id) return i;
-            throw new InvalidDataException("Unknown weapon "+id);
+            throw new InvalidDataException("武器 ID 不存在 / "+id);
         }
+        public int WeaponForKey(int number) => number>=5 && number<=9 ? hotkeys[number]-1 : -1;
 
         static void Require(bool test, string message)
         {
@@ -174,15 +196,24 @@ namespace LastConvoy
                         s.reach>0 && s.step>=0 && s.halfAngle>0 && s.halfAngle<=180 && s.damage>0 &&
                         (a.family!=WeaponFamily.Bat || s.start+s.length<=127),"Invalid strike / "+a.id);
             }
+            Require(weaponLooks!=null && weaponLooks.Length>0,"请配置武器外观");
+            var looks=new HashSet<(WeaponFamily,int)>();
+            foreach(var look in weaponLooks)
+                Require(look!=null && !string.IsNullOrWhiteSpace(look.label) && look.art>=0 && look.art<65535 &&
+                    Enum.IsDefined(typeof(WeaponFamily),look.family) && looks.Add((look.family,look.art)),
+                    "武器外观重复或无效 / "+look?.label);
             var capacities=new Dictionary<int,int>();
-            var keys=new HashSet<int>();
             Require(weapons!=null && weapons.Length>0,"No weapons");
-            foreach (var w in weapons)
+            indices=new Dictionary<string,int>(weapons.Length);
+            hotkeys=new int[10];
+            for(int i=0;i<weapons.Length;i++)
             {
+                var w=weapons[i];
                 Require(w!=null && !string.IsNullOrWhiteSpace(w.id) && ids.Add(w.id) &&
-                        w.art>=0 && w.art<65535 && !string.IsNullOrEmpty(w.label),"Weapon ID or art");
-                Require(!string.IsNullOrEmpty(w.action) && drivers.ContainsKey(w.action),"Unknown driver / "+w.id);
+                        w.id==w.id.Trim() && !string.IsNullOrWhiteSpace(w.label),"武器名称缺失或 ID 重复、无效 / "+w?.id);
+                Require(!string.IsNullOrEmpty(w.action) && drivers.ContainsKey(w.action),"找不到动作 / "+w.id);
                 w.Action=drivers[w.action];
+                Require(looks.Contains((w.family,w.art)),"外观与动作类型不匹配 / "+w.id);
                 if (w.bullet!=BulletKind.None)
                 {
                     Require(Enum.IsDefined(typeof(BulletKind),w.bullet) &&
@@ -190,16 +221,35 @@ namespace LastConvoy
                         w.bulletSpeed>0 && !float.IsInfinity(w.bulletSpeed) &&
                         w.pellets>=1 && w.pellets<=w.damage && w.pellets<=32 &&
                         w.spread>=0 && w.spread<=180 &&
-                        (w.pellets==1 ? w.spread==0 : w.spread>0),"Invalid bullet / "+w.id);
+                        (w.pellets==1 ? w.spread==0 : w.spread>0),"请检查弹速、弹丸数、总伤害和散布角 / "+w.id);
                 }
-                Require(w.hotkey==0 || (w.hotkey>=5 && w.hotkey<=9 && keys.Add(w.hotkey)),"Hotkey / "+w.id);
+                indices.Add(w.id,i);
+                Require(w.hotkey==0 || (w.hotkey>=5 && w.hotkey<=9 && hotkeys[w.hotkey]==0),"快捷键重复或超出 5–9 / "+w.id);
+                if(w.hotkey!=0) hotkeys[w.hotkey]=i+1;
                 if (w.Melee) { Require(w.capacity==0,"Melee capacity / "+w.id); continue; }
-                Require(w.pool>=0 && w.pool<256 && w.capacity>0 && w.reload>0 && w.interval>0 && w.damage>0 && w.fx>=0 &&
-                    (w.family!=WeaponFamily.Launcher || w.blastRadius>0),"Invalid firearm / "+w.id);
+                Require(w.pool>=0 && w.capacity>0 && w.reload>0 && w.interval>0 && w.damage>0 &&
+                    w.fx>=0 && w.fx<4 && w.knock>=0 && w.bossKnock>=0 &&
+                    !float.IsInfinity(w.reload+w.interval+w.knock+w.bossKnock),"请检查弹匣、伤害、射击间隔、换弹时间和击退 / "+w.id);
+                if(w.family==WeaponFamily.Launcher)
+                    Require(w.blastRadius>0 && w.blastFalloff>=0 && w.blastFalloff<=1 &&
+                        w.flightTimeScale>0 && w.arcHeightScale>=0 &&
+                        !float.IsInfinity(w.blastRadius+w.flightTimeScale+w.arcHeightScale),"榴弹参数无效 / "+w.id);
+                bool styleOk=w.family==WeaponFamily.Dual ? w.reloadStyle==ReloadStyle.Dual :
+                    w.family==WeaponFamily.Launcher ? w.reloadStyle==ReloadStyle.Drum :
+                    w.reloadStyle>=ReloadStyle.Nails && w.reloadStyle<=ReloadStyle.Cell;
+                Require(styleOk && w.handDelay>=0 && w.handDelay<=.4f &&
+                    w.reloadMount>=0 && w.reloadMount<=1 && w.reloadTilt>=0 && w.reloadTilt<=80,
+                    "换弹配件、插入点、角度或左右手间隔无效 / "+w.id);
                 Require(!capacities.TryGetValue(w.pool,out int previous) || previous==w.capacity,
-                        "Conflicting capacities in pool "+w.pool);
+                        w.label+" 与共用弹匣 "+w.pool+" 的容量不一致，可改为独立弹匣");
                 capacities[w.pool]=w.capacity;
             }
+            WeaponIndex(startWeapon);
+            WeaponIndex(trialWeapon);
+            Require(rangeWeapons!=null && rangeWeapons.Length>0,"F4 靶场至少需要一把远程武器");
+            var range=new HashSet<string>();
+            foreach(string id in rangeWeapons)
+                Require(range.Add(id) && !weapons[WeaponIndex(id)].Melee,"F4 靶场不支持重复项或近战武器 / "+id);
             Require(roll!=null && !string.IsNullOrWhiteSpace(roll.id) && roll.duration>0 && roll.distance>0 &&
                 roll.invulnerable>=0 && roll.invulnerable<=roll.duration && roll.cooldown>=roll.duration,"Roll timing");
         }

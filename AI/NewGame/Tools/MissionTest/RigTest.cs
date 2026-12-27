@@ -6,7 +6,6 @@ using System.IO;
 using UnityEngine;
 using Rig=LastConvoy.ConvoyLayerPreview;
 using D=LastConvoy.ConvoyLayerPreview.Direction;
-using G=LastConvoy.ConvoyLayerPreview.Gun;
 public static class RigTest
 {
     static Rig rig = new GameObject("Test rig").AddComponent<Rig>();
@@ -26,7 +25,7 @@ public static class RigTest
             Assert(float.IsFinite(p.x+p.y+v.transform.localRotation.z+v.transform.localScale.x+v.transform.localScale.y),"nonfinite transform");
             if(v.sprite.texture==parts)visible++;
         }
-        int expected = 20+(rig.jacket==Rig.Style.Ranger?2:0)+(rig.weapon==G.Sweeper?1:0)
+        int expected = 20+(rig.jacket==Rig.Style.Ranger?2:0)+(rig.Equipped.family==LastConvoy.WeaponFamily.Launcher?1:0)
                      -(rig.pack==Rig.Accessory.Hidden?1:0)-(rig.scarf==Rig.Accessory.Hidden?2:0);
         Assert(visible==expected,$"expected {expected} visible parts, saw {visible}");
         var m=rig.MuzzleLocal;

@@ -23,6 +23,8 @@ namespace LastConvoy
         readonly List<UnityEngine.Object> generated = new List<UnityEngine.Object>();
         readonly Sprite disk, rim;
         readonly SpriteRenderer marker, ring, safe, exit;
+        readonly SpriteRenderer reloadBorder, reloadTrack, reloadFill;
+        const float ReloadWidth=44, ReloadHeight=5, ReloadY=61;
         readonly SpriteRenderer[] streak = new SpriteRenderer[2];
         public readonly Texture2D parts;
         public Sprite this[string name] => catalog[name];
@@ -61,6 +63,23 @@ namespace LastConvoy
             ring = Stamp(mission.player, rim, -10801, Gold, 40, 15);
             safe = Stamp(mission.player, rim, -10800, Color.white, 46, 19);
             marker = Stamp(mission.player, pointer, 12400, Color.white, 19, 11);
+            // Anchor the magazine gauge to the feet, outside the animated rig.
+            // The muzzle, clothes and roll pose can move without shifting the bar.
+            var white=Texture2D.whiteTexture;
+            var rect=Sprite.Create(white,new Rect(0,0,white.width,white.height),new Vector2(.5f,.5f),
+                                   white.width,0,SpriteMeshType.FullRect);
+            generated.Add(rect);
+            SpriteRenderer Gauge(string name, int order, Color color, float w, float h)
+            {
+                var sr=Stamp(mission.player,rect,order,color,w,h);
+                sr.gameObject.name=name;
+                sr.transform.localPosition=Vector2.up*(ReloadY*Px);
+                sr.enabled=false;
+                return sr;
+            }
+            reloadBorder=Gauge("Reload border",12401,Ink,ReloadWidth+4,ReloadHeight+4);
+            reloadTrack=Gauge("Reload track",12402,new Color32(63,76,99,255),ReloadWidth,ReloadHeight);
+            reloadFill=Gauge("Reload fill",12403,Gold,ReloadWidth,ReloadHeight);
             for (int i = 0; i < streak.Length; ++i)
                 streak[i] = Stamp(mission.player, disk, -10500, Gold, 47, 3);
             exit = Stamp(mission.transform, rim, -11010, new Color32(67,255,174,255), 90,90);
@@ -105,11 +124,22 @@ namespace LastConvoy
                 new Vector2(x,y)*Px;
         }
 
-        public void Mark(float time, float cd, float invulnerable, Vector2 dash, bool high, bool evacuate)
+        public void SetExit(Vector2 point) => exit.transform.position=point;
+
+        public void Mark(float time, float cd, float invulnerable, Vector2 dash, bool high, bool evacuate, float reload)
         {
             ring.color = Color.Lerp(new Color32(147,108,48,255), Gold, 1 - cd/ConvoyLibrary.Gear.roll.cooldown);
             safe.enabled = invulnerable > 0;
-            marker.transform.localPosition = Vector2.up * ((high ? 72 : 61) + Mathf.Sin(4*time)) * Px;
+            bool loading=reload>0;
+            marker.transform.localPosition = Vector2.up * ((loading ? 75 : high ? 72 : 61) + Mathf.Sin(4*time)) * Px;
+            if (reloadBorder.enabled!=loading)
+                reloadBorder.enabled=reloadTrack.enabled=reloadFill.enabled=loading;
+            if (loading)
+            {
+                float width=ReloadWidth*Mathf.Clamp01(reload);
+                reloadFill.transform.localScale=new Vector3(width*Px,ReloadHeight*Px,1);
+                reloadFill.transform.localPosition=new Vector2((width-ReloadWidth)*.5f,ReloadY)*Px;
+            }
             exit.gameObject.SetActive(evacuate);
             for (int i = 0; i < streak.Length; ++i)
             {

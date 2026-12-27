@@ -4,7 +4,6 @@ using System;
 using System.Reflection;
 using System.Linq;
 using LastConvoy;
-using Gun = LastConvoy.ConvoyLayerPreview.Gun;
 using Mode = LastConvoy.FarmMission.Mode;
 using Dir = LastConvoy.ConvoyLayerPreview.Direction;
 using static LastConvoy.FarmMap;
@@ -46,7 +45,6 @@ public static class MissionTest
         m.rig = rig = visual.AddComponent<ConvoyLayerPreview>();
         m.weapons = w = m.player.gameObject.AddComponent<FarmWeapons>();
         visual.AddComponent<SortingGroup>();
-        rig.weapon = Gun.Sweeper;
         m.crew = Resources.Load<Texture2D>("../World/RoadCrew");
         m.drops = Resources.Load<Texture2D>("../World/RoadDrops");
         m.atlasRects = Resources.Load<TextAsset>("../World/AtlasRects");
@@ -54,14 +52,14 @@ public static class MissionTest
         Call(rig, "Awake");
         Call(w, "Awake");
         Call(m, "Start");
-        Assert(m.State == Mode.Ready && m.Feet == At(534, 413) && m.Enemies.Count == 21 && m.Boss.Position == At(888, 423), "Ready state");
+        Assert(m.State == Mode.Ready && !m.autoAttack && m.Feet == At(534, 413) && m.Enemies.Count == 21 && m.Boss.Position == At(888, 423), "Ready state");
         Assert(m.lens.aspect == 16f / 9 && m.lens.rect == new Rect(0, 0, 1, 1), "16:9 camera");
         Assert(m.Enemies.Select(f => f.kind).Distinct().Count() == 4 && m.pickup.sprite.name == "Pickup07", "Actor placement");
         Console.WriteLine("Scene data and Ready " + State());
     }
     static void Controls()
     {
-        Key(K.Return, K.Tab, K.Alpha5);
+        Key(K.Return, K.Alpha5);
         Assert(m.State == Mode.Hunt && m.Feet == At(551, 421) && m.Enemies.Count == 12 && m.Boss == null && !m.autoAttack && w.Capacity == 6, "Enter hunt and equip");
         for (int i = 0; i < 8; i++)
         {
@@ -107,7 +105,7 @@ public static class MissionTest
         for (int i = 0; i < 4; i++)
         {
             Key(K.Alpha1 + i);
-            Assert((int)rig.head == i && (int)rig.jacket == i && (int)rig.trousers == i && (int)rig.pack == i && (int)rig.scarf == i && rig.weapon == Gun.Sweeper, "preset swap");
+            Assert((int)rig.head == i && (int)rig.jacket == i && (int)rig.trousers == i && (int)rig.pack == i && (int)rig.scarf == i && rig.Equipped.id == ConvoyLibrary.Gear.startWeapon, "preset swap");
         }
         m.Wear(0, 1);
         m.Wear(1, 2);
@@ -115,7 +113,7 @@ public static class MissionTest
         m.Wear(3, 4);
         m.Wear(4, 4);
         m.Wear(5, 5);
-        Assert((int)rig.head == 1 && (int)rig.jacket == 2 && (int)rig.trousers == 3 && (int)rig.pack == 4 && (int)rig.scarf == 4 && rig.weapon == Gun.BaseballBat, "part swap");
+        Assert((int)rig.head == 1 && (int)rig.jacket == 2 && (int)rig.trousers == 3 && (int)rig.pack == 4 && (int)rig.scarf == 4 && rig.Equipped.family == WeaponFamily.Bat, "part swap");
         for (int i = 0; i < ConvoyLibrary.Gear.weapons.Length; i++)
         {
             Key(K.E);
@@ -132,7 +130,29 @@ public static class MissionTest
             Key(K.D);
         Assert(Math.Abs((m.Feet - At(551, 421)).magnitude * 32 - ConvoyLibrary.Gear.roll.distance) < .02f && m.Cooldown > 0 && !m.Rolling, "roll");
         Console.WriteLine("Movement start and tactical roll OK");
+        Key(K.F3);
+        Assert(m.InTrial && !m.autoAttack, "F3 manual by default");
+        Key(K.F4);
+        Assert(m.InRange && !m.autoAttack, "F4 manual by default");
+        Input.mousePosition = new Vector3(886, 346, 0);
+        for (int i = 0; i < 15; i++) Key();
+        Assert(w.Ammo == w.Capacity, "Unexpected idle fire");
+        Input.click = true;
+        Key();
+        Input.click = false;
+        Assert(m.Manual && w.Ammo == w.Capacity - 1, "Manual single shot");
+        for (int i = 0; i < 15; i++) Key();
+        Assert(!m.Manual && w.Ammo == w.Capacity - 1, "Fire continued after release");
+        Key(K.Tab);
+        for (int i = 0; i < 15; i++) Key();
+        Assert(m.autoAttack && w.Ammo < w.Capacity - 1, "Tab enables automatic fire");
+        Key(K.Tab);
+        int remaining = w.Ammo;
+        for (int i = 0; i < 15; i++) Key();
+        Assert(!m.autoAttack && w.Ammo == remaining, "Tab disables automatic fire");
+        Console.WriteLine("F3/F4 manual defaults, single shot, release and Tab toggle OK");
         Key(K.F2);
+        Assert(!m.InRange && !m.InTrial && !m.autoAttack, "F2 manual by default");
         for (int i = 0; i < 1200; i++)
             Key();
         Assert(m.Health == 100 && m.Enemies.Count == 4 && m.State == Mode.Practice, "Practice invincible");
@@ -230,6 +250,7 @@ public static class MissionTest
     {
         m.Wear(5, 4);
         m.Begin(Mode.Hunt);
+        m.autoAttack = true;
         Mode previous = m.State;
         Vector2 chip = Vector2.zero;
         bool gotBoss = false, gotChip = false, gotExit = false;
@@ -285,6 +306,7 @@ public static class MissionTest
     {
         m.Wear(5, 4);
         m.Begin(Mode.Hunt);
+        m.autoAttack = true;
         bool heal = false, hadChain = false;
         int firstHit = 0;
         for (int i = 0; i < 2400 && !m.Finished; i++)

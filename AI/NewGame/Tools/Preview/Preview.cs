@@ -43,7 +43,6 @@ internal sealed class Preview : IDisposable
         Game.rig = visual.AddComponent<ConvoyLayerPreview>();
         Game.weapons = Game.player.gameObject.AddComponent<FarmWeapons>();
         visual.AddComponent<SortingGroup>();
-        Game.rig.weapon = ConvoyLayerPreview.Gun.Sweeper;
         Game.crew = Resources.Load<Texture2D>("../World/RoadCrew");
         Game.drops = Resources.Load<Texture2D>("../World/RoadDrops");
         Game.atlasRects = Resources.Load<TextAsset>("../World/AtlasRects");

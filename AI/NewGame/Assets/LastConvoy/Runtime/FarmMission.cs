@@ -9,7 +9,7 @@ namespace LastConvoy
 {
     // Simulation is explicitly ordered: choose target, advance weapon, move feet,
     // resolve pose, emit from the current socket, then tick the surviving enemies.
-    public sealed class FarmMission : MonoBehaviour
+    public sealed partial class FarmMission : MonoBehaviour
     {
         [Header("Route 07")]
         public Camera lens;
@@ -22,9 +22,13 @@ namespace LastConvoy
         public FarmEnemy[] prefabs;
         [Header("Playtest")]
         [Range(1,100)] public int waveKills = 40;
-        public bool autoAttack = true;
+        // Keep the startup option separate from the runtime Tab toggle. Old scenes
+        // serialized the toggle itself as enabled, including unsaved editor scenes.
+        [Tooltip("进入游戏时开启自动攻击。游戏中按 Tab 切换。")]
+        public bool startWithAutoAttack = false;
+        public bool autoAttack { get; set; }
         [Min(1)] public float speed = 121;
-        public enum Mode { Ready, Hunt, Boss, Collect, Exit, Won, Lost, Practice }
+        public enum Mode { Ready, Hunt, Boss, Collect, Exit, Won, Lost, Practice, Highway }
         public Mode State { get; private set; }
         public int Kills { get; private set; }
         public int Health { get; private set; }
@@ -42,7 +46,7 @@ namespace LastConvoy
         public bool Inspecting { get; private set; }
         public bool InTrial { get; private set; }
         public bool InRange { get; private set; }
-        public static readonly string[] RangeWeapons = { "twins", "rifle", "breaker", "coil" };
+        public static string[] RangeWeapons => ConvoyLibrary.Gear.rangeWeapons;
         static readonly Vector2[] stands = { At(886,404), At(985,297), At(926,471), At(1059,388) };
         public event Action<ActionCue> ActionTriggered;
         public float Hurt => Mathf.Clamp01((invincible - .45f) / .21f);
@@ -78,12 +82,15 @@ namespace LastConvoy
         void Start()
         {
             Application.targetFrameRate = 120;
+            autoAttack=startWithAutoAttack;
             animator=rig;
             roll=new TacticalRoll(ConvoyLibrary.Gear.roll);
             weapons.Cue+=ForwardCue;
             layers = rig.GetComponent<SortingGroup>();
             harm = Hit;
             art = new FarmArt(this);
+            var gear=ConvoyLibrary.Gear;
+            rig.weapon=gear.WeaponIndex(gear.startWeapon);
             hud = new FarmHud(this, art);
             Fit();
             Begin(Mode.Ready);
@@ -99,6 +106,14 @@ namespace LastConvoy
 
         public void Begin(Mode mode)
         {
+            if(mode==Mode.Highway) PlayHighway();
+            else ResetRun(mode,false);
+        }
+
+        void ResetRun(Mode mode,bool expedition)
+        {
+            LeaveHighway();
+            LeaveField();
             if(InTrial || InRange) autoAttack=savedAuto;
             InRange=InTrial=Inspecting=false;
             State = mode;
@@ -110,15 +125,24 @@ namespace LastConvoy
             Clock = invincible = noticeEnds = 0;
             spawnIn = .25f;
             random = new System.Random(232);
-            foreach (var enemy in pool) enemy.gameObject.SetActive(false);
+            foreach (var enemy in pool)
+            {
+                enemy.Field=null;
+                enemy.gameObject.SetActive(false);
+            }
             enemies.Clear();
             fallen.Clear();
-            foreach (var drop in loot) Destroy(drop.view.gameObject);
+            foreach (var drop in loot)
+            {
+                drop.view.gameObject.SetActive(false);
+                Destroy(drop.view.gameObject);
+            }
             loot.Clear();
             player.position = mode == Mode.Ready ? At(534,413) : At(551,421);
             run = Direction.E;
             aim = new Vector2(1,.81f).normalized;
             rig.ResetPose();
+            if (expedition) return;
             weapons.ResetWeapons();
             if (mode == Mode.Ready)
             {
@@ -140,7 +164,7 @@ namespace LastConvoy
                 Spawn(0,At(340,301));
                 Spawn(1,At(822,254));
                 Spawn(2,At(408,548));
-                Tell("动作训练    /    免伤    ·    F2 重置    ·    回车进入围猎");
+                Tell("动作训练    /    免伤    ·    V 查看属性    ·    F2 重置");
             }
             else
             {
@@ -151,7 +175,6 @@ namespace LastConvoy
             }
             SyncLook();
             UpdateLoot(0);
-            Marks();
         }
 
         public void StartTrial()
@@ -160,12 +183,12 @@ namespace LastConvoy
             savedAuto=autoAttack;
             InTrial=true;
             autoAttack=false;
-            if(rig.Equipped.family!=WeaponFamily.Dual && rig.Equipped.family!=WeaponFamily.Axe)
-                Wear(5,ConvoyLibrary.Gear.WeaponIndex("twins"));
+            var gear=ConvoyLibrary.Gear;
+            if(!rig.Equipped.keepForTrial) Wear(5,gear.WeaponIndex(gear.trialWeapon));
             // Put a sturdy target in range for the first swing.
             Boss.ResetActor(Feet+Vector2.right*(56*Px),true,17);
             Inspect(true);
-            Tell("武器训练    /    免伤    ·    F3 重置    ·    回车进入围猎");
+            Tell("武器训练    /    免伤    ·    F3 重置    ·    回车进入农场");
         }
 
         // The same weapons, hurt volumes and camera as the mission. Keep targets
@@ -175,13 +198,13 @@ namespace LastConvoy
             int index=InRange ? Array.IndexOf(RangeWeapons,rig.Equipped.id) : 0;
             Begin(Mode.Practice);
             savedAuto=autoAttack;
-            InRange=autoAttack=true;
+            InRange=true;
+            autoAttack=false;
             player.position=At(314,391);
             aim=Vector2.right;
             for(int i=0;i<enemies.Count;i++) enemies[i].ResetActor(stands[i],true,340+i);
             noticeEnds=0;
             RangeGun(Mathf.Max(0,index));
-            Marks();
         }
         public void RangeGun(int index) => Wear(5,ConvoyLibrary.Gear.WeaponIndex(RangeWeapons[index]));
         public void Inspect(bool show)
@@ -199,10 +222,15 @@ namespace LastConvoy
             if (!actor)
             {
                 actor = Instantiate(prefabs[kind], transform);
-                art.Shadow(actor.transform, kind==3 ? 38 : kind==2 ? 14 : 13);
+                actor.Shadow = new GameObject("Ground shadow").transform;
+                actor.Shadow.SetParent(actor.transform,false);
+                art.Shadow(actor.Shadow, kind==3 ? 38 : kind==2 ? 14 : 13);
                 pool.Add(actor);
             }
-            actor.ResetActor(point, point.x >= Feet.x, 232 + ++serial * 271);
+            var catalog = EnemyCatalog.Current;
+            var spec = State==Mode.Practice ? catalog.Training(kind) : catalog.Active(kind);
+            actor.Field=weapons.Field;
+            actor.ResetActor(point, point.x >= Feet.x, 232 + ++serial * 271, spec,State==Mode.Highway);
             enemies.Add(actor);
             return actor;
         }
@@ -234,29 +262,31 @@ namespace LastConvoy
             {
                 var item = loot[i];
                 float range = Vector2.Distance(Feet,item.position);
-                if (State != Mode.Ready && Clock >= item.available)
+                if (State != Mode.Ready && Clock >= item.available &&
+                    !(weapons.Field!=null && item.type==0 && Health==100))
                 {
-                    if (range <= 25*Px)
+                    if (range <= 25*Px && (weapons.Field==null || weapons.Field.Clear(Feet,item.position)))
                     {
                         if (item.type == 0) { Health = Mathf.Min(100,Health+22); Tell("急救箱    /    恢复生命"); }
                         if (item.type == 1) { weapons.Chain = true; Tell("已拾取连锁放电    /    最多跃迁 3 次"); }
-                        if (item.type == 2) { State = Mode.Exit; Tell("取得中继芯片    /    前往左侧皮卡"); }
+                        if (item.type == 2) { State = Mode.Exit; Tell(weapons.Field==null ? "取得中继芯片    /    前往左侧皮卡" : "取得中继芯片    /    返回皮卡撤离    ·    M 地图"); }
                         loot.RemoveAt(i);
+                        item.view.gameObject.SetActive(false);
                         Destroy(item.view.gameObject);
                         continue;
                     }
-                    if (range < (item.type == 1 ? 135 : 65)*Px)
+                    if (range < (item.type == 1 ? 135 : 65)*Px && (weapons.Field==null || weapons.Field.Clear(item.position,Feet)))
                         item.position = Vector2.MoveTowards(item.position,Feet,210*Px*dt);
                 }
                 item.view.transform.position = item.position + Vector2.up * ((15+2*Mathf.Sin(Clock*4+i))*Px);
                 item.view.sortingOrder = Order(item.position);
             }
-            if (State == Mode.Exit && Vector2.Distance(Feet,Exit) < 45*Px) State = Mode.Won;
+            if (State == Mode.Exit && Vector2.Distance(Feet,ExitPoint) < 45*Px) State = Mode.Won;
         }
 
         void Hit(int damage, Vector2 source)
         {
-            if (State == Mode.Practice || Protected || Finished) return;
+            if (damage<=0 || State == Mode.Practice || Protected || Finished) return;
             Health = Mathf.Max(0,Health-damage);
             invincible = .66f;
             if (Health==0) State = Mode.Lost;
@@ -264,6 +294,7 @@ namespace LastConvoy
 
         void TickEnemies(float dt)
         {
+            if (weapons.Field!=null) TickField(dt);
             for (int i=enemies.Count-1; i>=0; --i)
             {
                 var e = enemies[i];
@@ -272,11 +303,13 @@ namespace LastConvoy
                     Kills++;
                     if (State != Mode.Practice)
                     {
-                        if (e==Boss) { State = Mode.Collect; Drop(e.Position,2); Tell("封路工头倒下    /    去拾取金色芯片"); }
+                        if (e==Boss) { State = Mode.Collect; Drop(e.Position,2); Tell(e.Spec.label+"倒下    /    去拾取金色芯片"); }
                         else if (Kills==4) Drop(e.Position,1);
                         else if (Kills%18==0) Drop(e.Position,0);
                     }
                 }
+                if (weapons.Field!=null && e.Alive && !e.Attacking &&
+                    (e.Position-Feet).sqrMagnitude > (e.Health<e.MaxHealth ? 625 : 256)) continue;
                 e.Tick(dt,Feet,harm,InRange);
                 if (!e.gameObject.activeSelf)
                 {
@@ -289,7 +322,7 @@ namespace LastConvoy
             for (int i=0; i<enemies.Count; ++i)
             {
                 var a = enemies[i];
-                if (!a.Alive) continue;
+                if (!a.Alive || (weapons.Field!=null && (a.Position-Feet).sqrMagnitude>625)) continue;
                 for (int j=0; j<i; ++j)
                 {
                     var b = enemies[j];
@@ -303,11 +336,12 @@ namespace LastConvoy
                     b.Nudge(-push);
                 }
             }
+            if (weapons.Field!=null) return;
             if (State == Mode.Hunt && Kills >= waveKills)
             {
                 State = Mode.Boss;
                 Boss = Spawn(3,At(592,177));
-                Tell("工头封路    /    躲开红色八角区");
+                Tell(Boss.Spec.label+"    /    躲开红色八角区");
             }
             if (State != Mode.Practice && (spawnIn -= dt) <= 0) Wave();
         }
@@ -320,7 +354,7 @@ namespace LastConvoy
             {
                 if (!enemy.Alive) continue;
                 float d = (enemy.Position - Feet).sqrMagnitude;
-                if (d>=best) continue;
+                if (d>=best || (weapons.Field!=null && (d>490*490*Px*Px || !weapons.Field.Clear(Feet,enemy.Position)))) continue;
                 closest = enemy;
                 best = d;
             }
@@ -331,6 +365,7 @@ namespace LastConvoy
         {
             weapons.Tick(0,rig,Feet,aim,false,false,false,Feet,enemies);
             Pose(0,0);
+            Marks();
         }
 
         void Pose(float distance,float dt)
@@ -344,18 +379,24 @@ namespace LastConvoy
         }
 
         void Marks() => art.Mark(Clock,Cooldown,Protected?1:0,Rolling ? roll.Heading : Vector2.zero,
-                                 rig.Equipped.Melee || weapons.ReloadProgress>0, State==Mode.Exit);
+                                 rig.Equipped.Melee, State==Mode.Exit,
+                                 HideHud || Finished ? 0 : weapons.ReloadProgress);
 
         public void Step(float dt, Vector2 move, Vector2 cursor, bool manual, bool evade)
         {
-            if (State==Mode.Ready || Finished || Frozen || Dressing || dt<=0) return;
+            if (State==Mode.Ready || Finished || Frozen || Dressing || MapOpen || InGarage || dt<=0) return;
+            if(InHighway)
+            {
+                Drive(dt,move,cursor,manual);
+                return;
+            }
             Manual = manual;
             CursorPoint = cursor;
             var target = manual || !autoAttack ? null : Nearest();
             var destination = manual ? cursor : target ? target.Position : cursor;
             var look = destination - Feet;
             if (!rig.Equipped.Melee)
-                look.y += (target ? (target.kind==3 ? 30 : 14)-17 : -17)*Px;
+                look.y += ((target ? target.Spec.aimHeight : 0)-17)*Px;
             if (look.sqrMagnitude > .0001f) aim = look.normalized;
             move = Vector2.ClampMagnitude(move,1);
             if (evade && roll.Start(move==Vector2.zero ? aim : move))
@@ -365,7 +406,9 @@ namespace LastConvoy
             var before = Feet;
             var travel=roll.Advance(weapons.HitStop?0:dt);
             var step = dodging ? travel : move*(speed*weapons.MoveFactor*Px*dt);
-            player.position = Clamp(before+step+weapons.Step,false);
+            player.position = weapons.Field==null ? Clamp(before+step+weapons.Step,false) :
+                              weapons.Field.Move(before,step+weapons.Step,11*Px);
+            if (weapons.Field!=null) FollowField();
             if (dodging && !Rolling) ForwardCue(new ActionCue(CueType.Recover,ConvoyLibrary.Gear.roll.id,Feet));
             var delta = Feet-before;
             moving = delta.sqrMagnitude > .0000001f;
@@ -404,6 +447,7 @@ namespace LastConvoy
 
         // IMGUI consumes only the event. The legacy input API still reports the
         // held button after the menu has closed, including after Begin().
+        internal bool GarageWasOpen { get; private set; }
         internal void ConsumeHudPress() => hudOwnsPress = true;
         internal bool AttackButton(bool held)
         {
@@ -420,6 +464,9 @@ namespace LastConvoy
         }
         void Update()
         {
+            // A garage button can close the overlay in Update before the same
+            // mouse-down reaches the underlying IMGUI menu.
+            GarageWasOpen=InGarage;
             if (Screen.width!=frameWidth || Screen.height!=frameHeight) Fit();
 #if CONVOY_REVIEW
             if (Reviewing) return;
@@ -438,10 +485,11 @@ namespace LastConvoy
             if (Key(KeyCode.F4)) StartRange();
             if (Key(KeyCode.F2)) Begin(Mode.Practice);
             if (Key(KeyCode.F1)) Begin(Mode.Ready);
+            if (HighwayInput(pressed,inside) || HandleMapKeys()) return;
             if (Key(KeyCode.Return) || Key(KeyCode.KeypadEnter))
             {
                 if (Dressing) SetDressing(false);
-                else if (Finished || State==Mode.Ready || State==Mode.Practice) Begin(Mode.Hunt);
+                else if (Finished || State==Mode.Ready || State==Mode.Practice) PlayFarm();
                 else Frozen = false;
             }
             if (Finished) return;
@@ -451,13 +499,13 @@ namespace LastConvoy
                 else Frozen=!Frozen;
             }
             if (Key(KeyCode.C)) SetDressing(!Dressing);
-            if (Key(KeyCode.H)) HideHud=!HideHud;
+            if (Key(KeyCode.H)) { HideHud=!HideHud; Marks(); }
             var gear=ConvoyLibrary.Gear;
             for (int i=0;i<Mathf.Min(4,gear.presets.Length);i++) if (Key(KeyCode.Alpha1+i)) Wear(-1,i);
-            for(int i=0;i<gear.weapons.Length;i++)
+            for(int key=5;key<=9;key++)
             {
-                int key=gear.weapons[i].hotkey;
-                if(key>0 && Key(KeyCode.Alpha1+(key-1))) Wear(5,i);
+                int index=gear.WeaponForKey(key);
+                if(index>=0 && Key(KeyCode.Alpha1+(key-1))) Wear(5,index);
             }
             if (Key(KeyCode.E)) Wear(5,((int)rig.weapon+1)%gear.weapons.Length);
             if (InRange && Key(KeyCode.Q))
@@ -480,7 +528,7 @@ namespace LastConvoy
                     Marks();
                     return;
                 }
-                Begin(Mode.Hunt);
+                PlayFarm();
             }
             if (Key(KeyCode.R)) weapons.Reload();
             bool manual = pressed && inside;
@@ -489,12 +537,21 @@ namespace LastConvoy
             bool evade = Key(KeyCode.Space);
             // Subdivide long frames so short windows and high-speed dodges stay deterministic.
             int steps = Mathf.Max(1, Mathf.CeilToInt(elapsed*60f));
-            for (int i=0;i<steps;++i) Step(elapsed/steps,move,mouse,manual,evade && i==0);
+            for (int i=0;i<steps;++i)
+            {
+                // Keep the pointer on the same screen pixel while the camera scrolls.
+                var origin=lens.transform.position;
+                Step(elapsed/steps,move,mouse,manual,evade && i==0);
+                if(weapons.Field!=null) mouse+=(Vector2)(lens.transform.position-origin);
+            }
+            if(weapons.Field!=null) CursorPoint=mouse;
         }
 
         void OnGUI() => hud?.Draw();
         void OnDestroy()
         {
+            DisposeHighway();
+            DisposeField();
             if (weapons) weapons.Cue-=ForwardCue;
             hud?.Dispose();
             art?.Dispose();
