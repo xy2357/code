@@ -1,0 +1,257 @@
+{
+  "frames": [
+    {
+      "id": "pickup07",
+      "label": "07 号皮卡",
+      "body": "pickup",
+      "brakes": "brakes",
+      "turntable": "turntable",
+      "turret": {
+        "x": 0,
+        "y": -17
+      },
+      "bumper": {
+        "x": 0,
+        "y": 78
+      },
+      "engine": {
+        "x": 0,
+        "y": 64
+      },
+      "exhaust": {
+        "x": 26,
+        "y": -77
+      },
+      "halfWidth": 38.4,
+      "front": 71.36,
+      "rear": 71.36
+    }
+  ],
+  "parts": [
+    {
+      "slot": 0,
+      "id": "original",
+      "label": "原厂黄条",
+      "art": "",
+      "stats": {}
+    },
+    {
+      "slot": 0,
+      "id": "blaze",
+      "label": "赤焰闪电",
+      "art": "blaze",
+      "stats": {}
+    },
+    {
+      "slot": 0,
+      "id": "ranger",
+      "label": "沙漠游骑兵",
+      "art": "ranger",
+      "stats": {}
+    },
+    {
+      "slot": 0,
+      "id": "patrol",
+      "label": "蓝色巡警",
+      "art": "patrol",
+      "stats": {}
+    },
+    {
+      "slot": 1,
+      "id": "stock",
+      "label": "公路胎",
+      "art": "treads0",
+      "alt": "treads1",
+      "stats": {}
+    },
+    {
+      "slot": 1,
+      "id": "gravel",
+      "label": "越野胎",
+      "art": "dirt0",
+      "alt": "dirt1",
+      "stats": {
+        "steerSpeed": 2.5,
+        "maxSpeed": -0.5
+      }
+    },
+    {
+      "slot": 1,
+      "id": "fort",
+      "label": "装甲防爆胎",
+      "art": "fort0",
+      "alt": "fort1",
+      "stats": {
+        "health": 35,
+        "steerSpeed": -1,
+        "impactGuard": 0.1
+      }
+    },
+    {
+      "slot": 2,
+      "id": "open",
+      "label": "原厂车身",
+      "art": "",
+      "stats": {}
+    },
+    {
+      "slot": 2,
+      "id": "cage",
+      "label": "钢管护笼",
+      "art": "cage",
+      "extraWidth": 5,
+      "stats": {
+        "health": 45,
+        "steerSpeed": -0.5
+      }
+    },
+    {
+      "slot": 2,
+      "id": "plates",
+      "label": "铆钉重甲",
+      "art": "ironclad",
+      "extraWidth": 13,
+      "stats": {
+        "health": 100,
+        "steerSpeed": -1.5,
+        "maxSpeed": -1
+      }
+    },
+    {
+      "slot": 3,
+      "id": "standard",
+      "label": "原厂护杠",
+      "art": "",
+      "stats": {}
+    },
+    {
+      "slot": 3,
+      "id": "fang",
+      "label": "獠牙撞角",
+      "art": "fang",
+      "extraFront": 15,
+      "stats": {
+        "impactGuard": 0.22
+      }
+    },
+    {
+      "slot": 3,
+      "id": "plow",
+      "label": "开路钢铲",
+      "art": "plow",
+      "extraFront": 24,
+      "extraWidth": 13,
+      "stats": {
+        "impactDamage": -1,
+        "steerSpeed": -1
+      }
+    },
+    {
+      "slot": 4,
+      "id": "base",
+      "label": "原厂引擎",
+      "art": "",
+      "stats": {}
+    },
+    {
+      "slot": 4,
+      "id": "intake",
+      "label": "高流量进气",
+      "art": "scoop",
+      "stats": {
+        "maxSpeed": 2,
+        "cruiseSpeed": 1
+      }
+    },
+    {
+      "slot": 4,
+      "id": "turbo",
+      "label": "双涡轮增压",
+      "art": "turbo",
+      "stats": {
+        "maxSpeed": 4,
+        "cruiseSpeed": 2,
+        "health": -25
+      }
+    },
+    {
+      "slot": 5,
+      "id": "single",
+      "label": "车载机枪",
+      "art": "turret",
+      "barrel": 61,
+      "stats": {}
+    },
+    {
+      "slot": 5,
+      "id": "twin",
+      "label": "双联机枪",
+      "art": "twin",
+      "barrel": 72,
+      "spacing": 18,
+      "stats": {
+        "damage": -4,
+        "shotsPerSecond": 8,
+        "magazine": 55,
+        "reloadSeconds": 0.3,
+        "spread": 0.8
+      }
+    },
+    {
+      "slot": 5,
+      "id": "gatling",
+      "label": "转管机枪",
+      "art": "rotary",
+      "barrel": 78,
+      "stats": {
+        "damage": 4,
+        "shotsPerSecond": 14,
+        "magazine": 95,
+        "reloadSeconds": 0.8,
+        "spread": 1.4,
+        "steerSpeed": -1
+      }
+    }
+  ],
+  "presets": [
+    {
+      "id": "factory",
+      "label": "原厂出行",
+      "frame": "pickup07",
+      "parts": [
+        "original",
+        "stock",
+        "open",
+        "standard",
+        "base",
+        "single"
+      ]
+    },
+    {
+      "id": "speed",
+      "label": "疾速突袭",
+      "frame": "pickup07",
+      "parts": [
+        "blaze",
+        "gravel",
+        "cage",
+        "fang",
+        "turbo",
+        "twin"
+      ]
+    },
+    {
+      "id": "heavy",
+      "label": "钢铁堡垒",
+      "frame": "pickup07",
+      "parts": [
+        "ranger",
+        "fort",
+        "plates",
+        "plow",
+        "intake",
+        "gatling"
+      ]
+    }
+  ]
+}

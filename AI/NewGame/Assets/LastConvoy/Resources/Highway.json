@@ -1,0 +1,23 @@
+{
+    "roadHalfWidth": 7.6,
+    "minSpeed": 6.0,
+    "cruiseSpeed": 11.5,
+    "maxSpeed": 16.0,
+    "steerSpeed": 10.5,
+    "distance": 900.0,
+    "health": 180,
+    "shotsPerSecond": 15.0,
+    "bulletSpeed": 51.0,
+    "reloadSeconds": 1.5,
+    "spread": 2.2,
+    "damage": 36,
+    "magazine": 105,
+    "pierceKills": 2,
+    "spawnInterval": 1.0,
+    "enemySpeed": 4.0,
+    "pack": 9,
+    "enemyCap": 88,
+    "impactDamage": 3,
+    "impactGuard": 0.75,
+    "seed": 707
+}

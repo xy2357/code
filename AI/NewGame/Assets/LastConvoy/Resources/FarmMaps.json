@@ -1,0 +1,64 @@
+{
+    "size": 1,
+    "lockSeed": false,
+    "seed": 707,
+    "scales": [
+        {
+            "columns": 5,
+            "rows": 4,
+            "groups": 16,
+            "minPack": 3,
+            "maxPack": 6,
+            "caches": 6,
+            "clutter": 65,
+            "altars": 1,
+            "altar": {
+                "radius": 3.0,
+                "holdSeconds": 3.0,
+                "interval": 4.0,
+                "waves": 4,
+                "batch": 3,
+                "aliveCap": 12,
+                "resetOnLeave": true
+            }
+        },
+        {
+            "columns": 8,
+            "rows": 7,
+            "groups": 46,
+            "minPack": 3,
+            "maxPack": 6,
+            "caches": 17,
+            "clutter": 65,
+            "altars": 2,
+            "altar": {
+                "radius": 3.0,
+                "holdSeconds": 3.0,
+                "interval": 4.0,
+                "waves": 4,
+                "batch": 3,
+                "aliveCap": 12,
+                "resetOnLeave": true
+            }
+        },
+        {
+            "columns": 10,
+            "rows": 10,
+            "groups": 94,
+            "minPack": 3,
+            "maxPack": 6,
+            "caches": 32,
+            "clutter": 65,
+            "altars": 3,
+            "altar": {
+                "radius": 3.0,
+                "holdSeconds": 3.0,
+                "interval": 4.0,
+                "waves": 4,
+                "batch": 3,
+                "aliveCap": 12,
+                "resetOnLeave": true
+            }
+        }
+    ]
+}

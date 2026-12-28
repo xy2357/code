@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>07 号公路 · 车斗改装台</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#10152a;--panel:#19233b;--line:#384563;--paper:#fff6d3;--fog:#afbed5;--yellow:#ffcd13;--orange:#ffab52;--cyan:#4de5e8;--blue:#81baff;--purple:#d2a6ff}
+body{margin:0;background:radial-gradient(ellipse at 20% 0,#223550,transparent 50%),#0c1121;color:var(--paper);font:15px/1.56 "Microsoft YaHei UI","Microsoft Yahei",system-ui,sans-serif}
+main{max-width:1136px;margin:auto;padding:20px 22px 28px}
+button,select{font:inherit;color:inherit;background:#222e49;border:1px solid #465575;border-radius:7px;padding:8px 12px;cursor:pointer;touch-action:manipulation}
+button:hover:not(:disabled),select:hover:not(:disabled){border-color:var(--paper);background:#303f60}
+button:focus-visible,select:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+button:disabled,select:disabled{opacity:.54;cursor:default}
+button.primary{background:var(--yellow);color:var(--ink);font-weight:800;border-color:var(--yellow)}
+button.primary:hover:not(:disabled){background:#ffdf56}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(23px,3vw,31px);line-height:1.3}h2{font-size:18px}h3{font-size:23px;line-height:1.4}
+small,.sub{color:var(--fog);font-size:13px}
+.brand,.flex,.row,.stats,.bay,.ops,.plate,.item{display:flex;gap:12px;align-items:center}
+.row,.brand{justify-content:space-between;flex-wrap:wrap}.brand{margin-bottom:17px}
+.stats{gap:20px;flex-wrap:wrap}.stats b{margin-left:7px;color:var(--yellow);font:800 25px/1.2 Consolas,monospace}
+.shield{width:61px;line-height:51px;border-top:6px double var(--ink);border-bottom:6px double var(--ink);font:italic 1000 38px/1.23 Arial;text-align:center;background:var(--yellow);transform:skew(-7deg);color:var(--ink)}
+.board,.panel{border:1px solid var(--line);background:var(--panel);padding:18px;border-radius:12px}
+.board{padding:12px 18px;background:linear-gradient(100deg,#1b2b43,#151e33)}
+.n{color:var(--yellow);margin-right:10px;font:italic 800 18px Consolas,monospace}
+.road{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;margin-top:10px}
+.mark{border:1px dashed #495978;color:#9daecc;text-align:center;padding:4px 0;font-weight:600;font-size:14px;border-radius:4px}
+.m2{color:var(--purple);border:1px solid #8d70ba}.m3{color:var(--orange);border:1px solid #be7a36}
+.done{background:#274c55;color:#86ece8;border:1px solid #427277}
+.now{background:var(--yellow);color:var(--ink);border:1px solid var(--yellow);box-shadow:0 0 0 2px #152137,0 0 0 3px #ffd756}
+.work{display:grid;grid-template-columns:1.18fr 1fr;gap:14px;margin:14px 0}
+.work>.panel{min-width:0;display:flex;flex-direction:column}
+.weapons{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:13px 0}
+.gun{display:grid;justify-items:center;padding:6px 3px;font-size:14px;gap:3px;background:#11192b}
+.art{height:45px;width:100%;display:grid;place-items:center}
+.sprite{display:block;filter:drop-shadow(2px 3px 1px #090e1f88)}
+.gun[aria-pressed=true],.cores button[aria-pressed=true]{color:var(--yellow);border-color:var(--yellow);background:#3a3422}
+.cores,.actions{display:flex;gap:8px}.cores>button{flex:1;padding:7px}
+.feature{margin:10px 0 15px;min-height:47px}
+.build{margin-bottom:14px;padding:10px 12px 10px 14px;border-left:3px solid var(--cyan);background:#0f1d30;border-radius:0 6px 6px 0}
+.build b{font-size:14px;color:var(--cyan)}.build p{margin-top:2px;color:#c8d7ed;font-size:14px}
+.actions{margin-top:auto;flex-wrap:wrap}.actions button{flex:1 0 auto}.actions .primary{flex-grow:3}
+.ops{flex-wrap:wrap;gap:6px;margin-top:7px}
+.ops button,.ops select,.tiny{font-size:13px;padding:6px 9px}
+.ops .minor{background:transparent;color:var(--fog);border-color:transparent}
+.ops .minor:hover:not(:disabled){color:var(--paper)}
+.bay{position:relative;overflow:hidden;justify-content:center;min-height:116px;margin:11px 0 12px;background:radial-gradient(circle,#ffffff18 1px,transparent 1.5px) 0 0/6px 6px,linear-gradient(140deg,#2d405b,#0e172a);border-radius:8px;border-bottom:3px solid var(--rank,var(--line))}
+.bay:before{content:"";position:absolute;width:145%;height:18px;transform:rotate(-16deg);border:5px solid #feca1426;border-width:5px 0}
+.bay .sprite{transform:rotate(-10deg)}
+.badge{padding:3px 8px;font-size:13px;background:#10182d;border-radius:4px;color:var(--rank,var(--yellow));font-weight:700}
+.q1{--rank:var(--blue)}.q2{--rank:var(--purple)}.q3{--rank:var(--orange)}
+.affix{border-top:1px solid var(--line);margin-top:9px;padding-top:8px}
+.grade{color:var(--rank);font-weight:700}
+.stamp{color:var(--orange);font-size:14px;margin-top:9px}
+.intro{margin:10px 0;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.item{padding:10px;font-size:13px;text-align:left;background:var(--ink);border-left:3px solid var(--rank);justify-content:space-between}
+.item[aria-pressed=true]{outline:1px solid var(--paper)}.item b{display:block;color:var(--rank);font-size:14px}
+.bag{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.flash{margin-top:10px;color:var(--cyan);min-height:22px}
+.tip{background:#0d1528;color:var(--fog);border-radius:6px;padding:9px 12px;margin-top:12px;font-size:13px}
+summary{cursor:pointer;color:var(--paper)}details{margin-top:16px}details p{margin:8px 0;color:var(--fog)}
+.eq{font-size:13px;color:var(--cyan)}
+@media(max-width:900px){.work{grid-template-columns:1fr 1fr}.weapons{grid-template-columns:repeat(2,1fr)}.bag{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:740px){main{padding:12px}.work{grid-template-columns:1fr}.weapons{grid-template-columns:repeat(4,1fr)}.bag{grid-template-columns:repeat(2,1fr)}.road{grid-template-columns:repeat(6,1fr)}.panel{padding:14px}.stats{gap:12px}.stats b{font-size:21px}.gun{font-size:13px}.actions button{min-height:42px}}
+@media(max-width:450px){.weapons{grid-template-columns:repeat(2,1fr)}.bag{grid-template-columns:1fr}.ops button,.ops select{min-height:40px}.shield{width:49px;font-size:30px}}
+</style>
+</head>
+<body>
+<main>
+<header class="brand">
+  <div class="flex"><div class="shield">07</div><div><h1>车斗改装台</h1><div class="sub">末日远征　/　密苏里农场　·　掉落规则预演</div></div></div>
+  <div class="stats"><span>安全撤离<b id="wins">0</b></span><span>零件<b id="parts">0</b></span><button class="tiny" id="reset">重置预演</button></div>
+</header>
+<section class="board">
+  <div class="row"><h2 id="order"></h2><span class="sub">每 12 次撤离一张货单，切换目标保留印章</span></div>
+  <div id="road" class="road"></div>
+</section>
+<div class="work">
+  <section class="panel">
+    <div class="row"><h2><span class="n">01</span>选定追踪目标</h2><span class="sub" id="shape"></span></div>
+    <div id="weapons" class="weapons"></div>
+    <div id="cores" class="cores"></div>
+    <p class="feature" id="feature"></p>
+    <div id="build" class="build"></div>
+    <div class="actions" id="actions"></div>
+    <div class="ops" id="quick"></div>
+  </section>
+  <section class="panel" id="result" aria-label="装备详情"></section>
+</div>
+<section class="panel">
+  <div class="row"><h2><span class="n">03</span>车斗库存 <span class="sub" id="count"></span></h2><span id="equipped" class="eq"></span></div>
+  <p id="feedback" class="flash" role="status"></p>
+  <div id="bag" class="bag"></div>
+  <details><summary>掉落概率、改装费用与预演范围</summary>
+    <p>首胜指定蓝装。常规格有 60% 出指定武器，两种核心均分，所以同时命中武器和核心的概率是 30%。其余 40% 在另外七种武器中均分。常规格品质独立抽取，蓝 60%、紫 35%、橙 5%。第 4、8 格锁定武器和核心，紫 95%、橙 5%。第 12 格必定指定橙装。提前拿到橙装也保留里程。</p>
+    <p>成功撤离带回一件装备与 4 个零件。20 至 39 杀阵亡带回 1 个，达到 40 杀后阵亡带回 2 个。工头倒下后战利品锁定，撤离失败仍需重新完成围猎，不能刷新同一件奖励。</p>
+    <p>分解蓝、紫、橙分别回收 2、4、8 个零件。升一档花 6 个，指定同槽新属性花 8 个并回到一档，蓝升紫花 16 个。升级保留原属性并新增一档追击。已装备与库存中的同种武器花 4 个零件可以互换同一位置的属性及档位。橙色铭牌仅靠掉落获取。</p>
+    <p>本页仅模拟结算、库存与武器改装。战斗、技能和符文效果以策划案为准。所有数据仅在本页内存中，刷新清空，不会修改游戏存档。</p>
+  </details>
+</section>
+</main>
+<script src="rules.js"></script>
+<script>
+"use strict";
+const L=RouteLoot, $=id=>document.getElementById(id);
+let s=L.create(),w=0,c=0,chosen=null,phase="ready",notice="选择想试的武器和核心。首胜会把两者一起带回来。";
+const sheets=[null,["Resources/ConvoyLayers/Parts",2048,1552],["Resources/ConvoyLayers/Arsenal",1024,1024],["World/RoadDrops",1536,1024]];
+function art([file,x,y,a,b],width,height){
+  const [path,sw,sh]=sheets[file],k=Math.min(width/a,height/b);
+  return '<span class="sprite" aria-hidden="true" style="width:'+a*k+'px;height:'+b*k+'px;background:url(../../Assets/LastConvoy/'+path+'.png) '+(-x*k)+'px '+(-y*k)+'px / '+sw*k+'px '+sh*k+'px no-repeat"></span>';
+}
+const label=t=>L.weapons[t.w].name+" · "+L.weapons[t.w].cores[t.c][0];
+function btn(action,text,cls="",off=false,value=""){
+  return '<button data-action="'+action+'" data-value="'+value+'" class="'+cls+'" '+(off?"disabled":"")+'>'+text+'</button>';
+}
+function title(i,t,isHeld){
+  const name=L.weapons[i];
+  return '<div class="row"><h2><span class="n">02</span>'+(t?(isHeld?"工头掉落 · 待撤离":"装备详情"):"目标预览")+'</h2><span class="badge">'+(t?L.tiers[t.q]+'　'+'ⅠⅡⅢ'[t.q-1]:"尚未获得")+'</span></div><div class="bay">'+art(name.art,212,93)+'</div>';
+}
+function detail(t,isHeld){
+  const i=t?t.w:w,j=t?t.c:c,arms=L.weapons[i];
+  const pane=$("result");
+  pane.className="panel q"+(t?t.q:0);
+  let out=title(i,t,isHeld)+'<h3>'+arms.name+' · '+arms.cores[j][0]+'</h3>';
+  if(!t){
+    out+='<p class="stamp">橙色铭牌预览　'+arms.stamp+'</p><div class="flex intro">'+art([3,529,553,465,433],75,68)+'<div style="flex:1"><b>'+(s.wins?"已解锁":"首次撤离")+' · 截停拳套</b><p class="sub">独立技能页装配，翻滚落地震开尸群。更换武器仍可使用。</p></div></div>';
+    out+='<p class="tip">本次只模拟战利品。工头倒下后可查看实物，带着中继芯片回到皮卡才算入库。</p>';
+  }else{
+    out+='<p class="sub">'+arms.cores[j][1]+'</p>';
+    if(t.q===3)out+='<p class="stamp">工头铭牌　'+arms.stamp+'</p>';
+    t.affixes.forEach((a,slot)=>{
+      out+='<div class="affix"><span class="grade">'+'ⅠⅡⅢ'[a.level]+'</span>　'+L.modText(a);
+      if(!isHeld){
+        const ids=L.pool(i,slot).filter(z=>z!==a.id);
+        out+='<div class="ops">'+btn("raise",a.level===2?"已满档":"升档 −6","",s.parts<6||a.level===2,slot)+'<select id="mod'+slot+'" aria-label="替换第'+(slot+1)+'条属性">'+ids.map(z=>'<option value="'+z+'">'+L.mods[z].name+' Ⅰ</option>').join("")+'</select>'+btn("swap","替换 −8","",s.parts<8,slot)+'</div>';
+        const from=s.bag.find(z=>z.uid===s.equipped),old=from?.affixes[slot];
+        if(old&&from!==t&&from.w===t.w&&(old.id!==a.id||old.level!==a.level)){
+          out+='<div class="ops">'+btn("transfer","与已装备的「"+L.modText(old)+"」互换 −4","",s.parts<4,slot)+'</div>';
+        }
+      }
+      out+='</div>';
+    });
+    if(isHeld)out+='<div class="tip">该件已锁定。撤离失败可在下次击败工头后取回，属性不变。</div>';
+    else{
+      const active=s.equipped===t.uid;
+      out+='<div class="ops affix">'+btn("equip",active?"已装备":"装备","primary",active)+(t.q===1?btn("upgrade","升紫 −16","",s.parts<16):"")+btn("scrap","拆解 +"+L.recycle[t.q],"",active)+'</div>';
+    }
+  }
+  pane.innerHTML=out;
+}
+function render(){
+  const n=s.wins+1,pos=L.step(n),lock=!!s.held,active=phase==="seen",gun=L.weapons[w];
+  $("wins").textContent=s.wins;$("parts").textContent=s.parts;
+  $("order").textContent="第 "+Math.ceil(n/12)+" 张　/　"+L.rule(n);
+  $("road").innerHTML=Array.from({length:12},(_,i)=>{
+    const k=i+1;
+    return '<span class="mark '+(k<pos?"done":k===pos?"now":k===12?"m3":k%4===0?"m2":"")+'">'+(k<pos?"✓ ":k===pos?"▸ ":"")+k+(k===12?" 橙":k%4===0?" 紫+":n===1&&k===1?" 蓝":"")+'</span>';
+  }).join("");
+  $("shape").textContent=gun.shape;
+  $("weapons").innerHTML=L.weapons.map((v,i)=>'<button class="gun" data-action="gun" data-value="'+i+'" aria-pressed="'+(i===w)+'" '+(lock?"disabled":"")+'><span class="art">'+art(v.art,79,42)+'</span>'+v.name+'</button>').join("");
+  $("cores").innerHTML=gun.cores.map(([name],i)=>'<button data-action="core" data-value="'+i+'" aria-pressed="'+(i===c)+'" '+(lock?"disabled":"")+'>'+name+'</button>').join("");
+  $("feature").textContent=gun.cores[c][1];
+  const pair=L.builds[w];
+  $("build").innerHTML='<b>推荐搭配　'+pair[c*2]+'</b><p>'+pair[c*2+1]+'</p>';
+  $("actions").innerHTML=active?btn("win","带芯片撤离　+4","primary")+btn("lost","撤离失败　+2"):btn("reveal",lock?"重打工头 · 取回原件":"模拟击倒工头","primary")+btn("fall","20 杀阵亡　+1");
+  $("quick").innerHTML=active?"":btn("auto","连续撤离至第 "+(Math.ceil(pos/4)*4)+" 格","minor",lock)+'<span class="sub">'+(lock?"重试中，目标锁定":"全程沿用当前目标")+'</span>';
+  const t=s.bag.find(z=>z.uid===chosen),equipped=s.bag.find(z=>z.uid===s.equipped);
+  detail(active?s.held:t,active);
+  $("feedback").textContent=notice;
+  $("count").textContent=s.bag.length+" 件";
+  $("equipped").textContent="已装备　"+(equipped?label(equipped):"原装清道夫");
+  $("bag").innerHTML=s.bag.slice().reverse().map(z=>'<button class="item q'+z.q+'" data-action="inspect" data-value="'+z.uid+'" aria-pressed="'+(!active&&z.uid===chosen)+'" '+(active?"disabled":"")+'><span><b>'+label(z)+'</b><small>'+L.tiers[z.q]+'　#'+z.uid+(s.equipped===z.uid?"　已装备":"")+'</small></span>'+art(L.weapons[z.w].art,48,34)+'</button>').join("");
+}
+$("reset").onclick=()=>{
+  if((s.parts||s.wins||s.held)&&!confirm("清空本页库存和印章，重新试刷？"))return;
+  s=L.create();w=c=0;chosen=null;phase="ready";notice="预演进度已清空。";render();
+};
+document.addEventListener("click",event=>{
+  const b=event.target.closest("button[data-action]");
+  if(!b||b.disabled)return;
+  const action=b.dataset.action,v=Number(b.dataset.value);
+  if(action==="gun"||action==="core"){
+    if(action==="gun"){w=v;c=0;}else c=v;
+    chosen=null;notice="追踪 "+label({w,c})+"。下一件按第 "+L.step(s.wins+1)+" 格生成。";
+  }else if(action==="reveal"){
+    const t=L.reveal(s,w,c);phase="seen";
+    notice="工头倒下！"+L.tiers[t.q]+" · "+label(t)+"。"+(t.c===c&&t.w===w?"命中追踪目标。":"");
+  }else if(action==="fall"||action==="lost"){
+    L.finish(s,action);phase="ready";
+    notice=action==="lost"?"撤离失败，保留 2 零件。下次重打工头仍是 "+label(s.held)+"。":"已回收 1 零件，印章不变。";
+  }else if(action==="win"||action==="auto"){
+    const k=action==="win"?1:4-s.wins%4,first=s.wins===0;
+    for(let i=0;i<k;i++){chosen=L.reveal(s,w,c).uid;L.finish(s,"win");}
+    phase="ready";notice="已带回 "+k+" 件装备、"+(4*k)+" 零件。"+(first?"首胜解锁截停拳套。":"")+"选择库存中的武器查看词条。";
+  }else if(action==="inspect"){
+    chosen=v;notice="同一属性最高三档，替换属性会将该条重置为一档。";
+  }else{
+    const t=s.bag.find(z=>z.uid===chosen);
+    if(!t)return;
+    if(action==="scrap"&&!confirm("拆解「"+label(t)+"」并回收 "+L.recycle[t.q]+" 零件？"))return;
+    if(action==="transfer"&&!confirm("花 4 零件，交换当前查看武器与已装备武器的这一栏属性及档位？两把武器都会保留。"))return;
+    const to=action==="swap"?Number($("mod"+v).value):undefined;
+    if(action==="swap"&&!confirm("花费 8 零件替换为「"+L.modText({id:to,level:0})+"」？该条回到一档。"))return;
+    if(!L.operate(s,chosen,action,v,to))return;
+    notice=({equip:"已经装备，拆解保护开启。",raise:"该词条已提升一档。",swap:"已按选择更换词条。",upgrade:"已升紫，保留原属性并增加一档追击。",scrap:"已拆解，零件已回收。",transfer:"已互换词条，档位随词条一起转移。"})[action];
+    if(action==="scrap")chosen=s.equipped;
+  }
+  render();
+});
+render();
+</script>
+</body>
+</html>
