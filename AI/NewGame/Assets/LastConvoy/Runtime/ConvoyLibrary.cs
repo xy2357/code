@@ -96,7 +96,7 @@ namespace LastConvoy
     public struct ActorFrame
     {
         public ConvoyLayerPreview.Direction run, aim, rollDirection;
-        public bool moving, rolling, batHit;
+        public bool moving, rolling, sliding, batHit;
         public float distance, dt, shotAge, rollPhase;
         public int batFrame;
         public ActionPose action;

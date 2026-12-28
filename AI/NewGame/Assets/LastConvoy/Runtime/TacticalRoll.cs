@@ -24,12 +24,12 @@ namespace LastConvoy
             Heading=Vector2.right;
             Cooldown=0;
         }
-        public bool Start(Vector2 heading)
+        public bool Start(Vector2 heading,float overrideCooldown=0)
         {
             if (Active || Cooldown>0) return false;
             Heading=heading==Vector2.zero ? Vector2.right : heading.normalized;
             elapsed=0;
-            Cooldown=config.cooldown;
+            Cooldown=overrideCooldown>0?overrideCooldown:config.cooldown;
             return true;
         }
         public Vector2 Advance(float dt)

@@ -243,7 +243,7 @@ namespace LastConvoy
             Box(0,0,rect.x,Screen.height,Color.black);
             Box(Screen.width-rect.x,0,rect.x,Screen.height,Color.black);
             GUI.matrix=Matrix4x4.TRS(new Vector3(rect.x,rect.y,0),Quaternion.identity,new Vector3(scale,scale,1));
-            if (game.InGarage || (game.GarageWasOpen && Event.current.type==EventType.MouseDown))
+            if (game.InGarage || game.InTactics || (game.GarageWasOpen && Event.current.type==EventType.MouseDown))
             { GUI.matrix=original; return; }
             if (game.InHighway) HighwayHud();
             else if (game.Dressing) Wardrobe();
@@ -269,7 +269,7 @@ namespace LastConvoy
                 rangePage=Mathf.Max(0,Array.IndexOf(ids,rangeSelection))/perPage;
             }
             Box(bar.x,bar.y,bar.width,bar.height,Ink);
-            Center(307,18,86,53,"Q  换枪",15,Gold);
+            Center(307,18,86,53,game.TacticalActive?"X  换枪":"Q  换枪",15,Gold);
             if (count>1)
             {
                 if(Button(854,24,28,40,"<")) rangePage=(rangePage+count-1)%count;
@@ -401,11 +401,12 @@ namespace LastConvoy
             Label(77,657,189,42,rig.Equipped.label+(string.IsNullOrEmpty(hint)?"":"   ·   "+hint),14,Paper);
             if(!ready)
             {
-                float readyFraction=1-game.Cooldown/gear.roll.cooldown;
+                float readyFraction=Mathf.Clamp01(1-game.Cooldown/(game.EvadeCooldown>0?game.EvadeCooldown:gear.roll.cooldown));
                 Box(19,620,171,30,Panel);
                 Box(19,647,171*readyFraction,3,readyFraction>=1?Mint:Gold);
-                Label(30,620,158,28,game.Rolling?"战术翻滚":game.Cooldown>0?
-                    "翻滚    "+game.Cooldown.ToString("0.0")+" 秒":"空格    翻滚就绪",14,readyFraction>=1?Mint:Paper);
+                string evade=game.EvadeName;
+                Label(30,620,158,28,game.Rolling?evade:game.Cooldown>0?
+                    evade+"    "+game.Cooldown.ToString("0.0")+" 秒":game.TacticKey(4)+"    "+evade+"就绪",14,readyFraction>=1?Mint:Paper);
             }
             if (game.Manual && !ready)
             {
@@ -427,9 +428,10 @@ namespace LastConvoy
             {
                 MapSelector();
                 Box(283,665,714,37,Panel);
-                Center(283,665,714,37,"WASD  移动     左键  攻击     空格  翻滚     E  切换武器     C  换装     F2  训练",15,Paper);
+                Center(283,665,714,37,game.TacticalActive?$"WASD  移动     {game.TacticKey(2)}  扫射     {game.TacticKey(3)}  炮塔     X  换枪     I  配装     C  外观":"WASD  移动     左键  攻击     空格  翻滚     E  换枪     C  外观     I  配装",15,Paper);
                 ReadyActions();
             }
+            else if(game.TacticalActive && !ready) TacticalStrip();
             else
             {
                 Box(288,657,640,43,Panel);

@@ -5,7 +5,7 @@ namespace LastConvoy
 {
     // Tick chooses the pose. Fire runs after the rig has sampled that pose, so
     // every trail starts at the actual socket, including the first shot after a turn.
-    public sealed class FarmWeapons : MonoBehaviour
+    public sealed partial class FarmWeapons : MonoBehaviour
     {
         public FarmField Field { get; set; }
         public Vector2 Aim { get; private set; } = Vector2.right;
@@ -63,8 +63,18 @@ namespace LastConvoy
             public bool charged;
         }
 
+        internal struct ShotPattern
+        {
+            public int extra,pierce;
+            public float spread,rate,damage;
+        }
+        internal ShotPattern pattern;
+        public int ShotsFired { get; private set; }
+
         struct Bullet
         {
+            public int pierce;
+            public List<FarmEnemy> passed;
             public WeaponSpec source;
             public Vector2 shoulder, nearEnd, muzzle, direction;
             public float traveled, speed, age;
@@ -85,7 +95,8 @@ namespace LastConvoy
             fx?.Clear();
             shells.Clear();
             bullets.Clear();
-            volley = 0;
+            volley = ShotsFired = 0;
+            pattern = default;
             struck.Clear();
             magazines.Clear();
             nextShot.Clear();
@@ -234,7 +245,8 @@ namespace LastConvoy
         void CommitShot(Vector2 muzzle, int hand)
         {
             LastHand = hand;
-            nextShot[equipped.pool] = readyAt = weaponTime + equipped.interval;
+            ShotsFired++;
+            nextShot[equipped.pool] = readyAt = weaponTime + equipped.interval / (pattern.rate>0?pattern.rate:1);
             ShotAge = 0;
             if (hand == 1) leftAge = 0;
             else rightAge = 0;
@@ -273,14 +285,19 @@ namespace LastConvoy
             // aim line. Test its projected length on the exact input ray.
             Vector2 nearEnd = shoulder + forward * Mathf.Max(0, Vector2.Dot(muzzle - shoulder, forward));
             var source = equipped;
-            int count = source.pellets;
-            int extra = source.damage % count;
+            int count = source.pellets + pattern.extra;
+            float fan = Mathf.Max(source.spread,pattern.spread);
+            // Extra projectiles are independent shots. Preserve the original
+            // division of a shotgun's total damage across its native pellets.
+            int total = pattern.damage>0 ? Mathf.Max(count,Mathf.RoundToInt(
+                source.damage*pattern.damage*count/source.pellets)) : source.damage;
+            int extra = total % count;
             int firstExtra = (count - extra) / 2;
             int chainId = Chain ? ++volley : 0;
             fx.Discharge(muzzle, axis, source.bullet, hand);
             for (int i = 0; i < count; i++)
             {
-                float angle = count == 1 ? 0 : (i / (float)(count - 1) - .5f) * source.spread * Mathf.Deg2Rad;
+                float angle = count == 1 ? 0 : (i / (float)(count - 1) - .5f) * fan * Mathf.Deg2Rad;
                 Vector2 ray = axis * Mathf.Cos(angle) + Vector2.Perpendicular(axis) * Mathf.Sin(angle);
                 // A small, repeatable velocity spread keeps a fan of shot from
                 // travelling as a single rigid row. Leave the centre pellet true.
@@ -291,7 +308,8 @@ namespace LastConvoy
                 // full damage at close range (23 splits into 4,5,5,5,4).
                 bullets.Add(new Bullet {
                     source = source, shoulder = shoulder, nearEnd = nearEnd, muzzle = muzzle, direction = ray,
-                    damage = source.damage / count + (i >= firstExtra && i < firstExtra + extra ? 1 : 0),
+                    pierce = pattern.pierce,
+                    damage = total / count + (i >= firstExtra && i < firstExtra + extra ? 1 : 0),
                     hand = hand, chainId = chainId, speed = speed
                 });
                 fx.Round(muzzle, ray, source.bullet, 0);
@@ -301,7 +319,7 @@ namespace LastConvoy
 
         // Nearest circle entry, including a segment which begins inside a foe.
         // Comparing entry points instead of centers keeps a large blocker solid.
-        FarmEnemy FirstHit(Vector2 start, Vector2 end, out Vector2 point)
+        FarmEnemy FirstHit(Vector2 start, Vector2 end, out Vector2 point, List<FarmEnemy> skip)
         {
             Vector2 path = end - start;
             float length = path.magnitude;
@@ -312,7 +330,7 @@ namespace LastConvoy
             FarmEnemy victim = null;
             foreach (var foe in foes)
             {
-                if (!foe.Alive) continue;
+                if (!foe.Alive || (skip!=null && skip.Contains(foe))) continue;
                 Vector2 delta = Chest(foe) - start;
                 float radius = foe.Radius + 6 * Pixel;
                 float along = Vector2.Dot(delta, ray);
@@ -342,10 +360,11 @@ namespace LastConvoy
                 // simulation step. Even a point-blank hit follows the Fire cue.
                 Vector2 point = b.muzzle;
                 FarmEnemy victim = null;
-                if (b.traveled == 0)
+                bool first=b.traveled==0;
+                if (first)
                 {
                     var near = Field == null ? b.nearEnd : Field.Clip(b.shoulder - Lift, b.nearEnd - Lift) + Lift;
-                    victim = FirstHit(b.shoulder, near, out point);
+                    victim = FirstHit(b.shoulder, near, out point,b.passed);
                 }
                 bool blocked = false;
                 if (!victim)
@@ -361,7 +380,7 @@ namespace LastConvoy
                         blocked = stop != end - Lift;
                         if (blocked) end = stop + Lift;
                     }
-                    victim = FirstHit(start, end, out point);
+                    victim = FirstHit(start, end, out point,b.passed);
                 }
                 bool flying = Field == null
                     ? Mathf.Abs(point.x) <= 640 * Pixel && Mathf.Abs(point.y) <= 360 * Pixel
@@ -372,7 +391,6 @@ namespace LastConvoy
                     fx.Round(point, b.direction, b.source.bullet, b.traveled);
                     continue;
                 }
-                bullets.RemoveAt(i);
                 if (victim)
                 {
                     float impulse = (victim.kind == 3 ? b.source.bossKnock : b.source.knock) * Pixel * b.damage / b.source.damage;
@@ -395,6 +413,19 @@ namespace LastConvoy
                 }
                 else if (blocked) fx.HitRound(point, b.direction, b.source.bullet);
                 Cue?.Invoke(new ActionCue(victim ? CueType.Contact : CueType.Miss, b.source.id, point, b.hand));
+                if(victim && b.pierce>0)
+                {
+                    b.passed ??= new List<FarmEnemy>(b.pierce);
+                    b.passed.Add(victim);
+                    b.pierce--;
+                    b.chainId=0;
+                    // Re-sweep this same frame for close targets before advancing
+                    // to the next step. Never advance through a clipped wall.
+                    if(!first || b.traveled>0) { b.age-=dt; b.traveled=Mathf.Max(0,b.traveled-dt*b.speed); }
+                    bullets[i]=b;
+                    i++;
+                }
+                else bullets.RemoveAt(i);
             }
         }
 

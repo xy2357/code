@@ -17,7 +17,7 @@ namespace UnityEngine
     public class HeaderAttribute : Attribute { public HeaderAttribute(string s) { } }
     public static class Application { public static int targetFrameRate; }
     public static class Screen { public static int width = 1280, height = 720; }
-    public enum KeyCode { Alpha1, Alpha2, Alpha3, Alpha4, Alpha5, Alpha6, Alpha7, Alpha8, Alpha9, F1, F2, F3, F4, Q, V, Return, KeypadEnter, Escape, C, H, E, F, T, Tab, D, RightArrow, A, LeftArrow, W, UpArrow, S, DownArrow, R, Space }
+    public enum KeyCode { Alpha1, Alpha2, Alpha3, Alpha4, Alpha5, Alpha6, Alpha7, Alpha8, Alpha9, F1, F2, F3, F4, Q, V, Return, KeypadEnter, Escape, C, H, E, F, T, Tab, D, RightArrow, A, LeftArrow, W, UpArrow, S, DownArrow, R, Space, X }
     public static class Input { public static HashSet<KeyCode> pressed = new(), held = new(); public static bool GetKey(KeyCode k) => held.Contains(k) || pressed.Contains(k); public static bool GetKeyDown(KeyCode k) => pressed.Contains(k); public static Vector3 mousePosition; public static bool click; public static bool GetMouseButton(int b) => click; public static bool GetMouseButtonDown(int b) => click; }
     public partial class Camera : Component { public Rect rect, pixelRect = new Rect(0, 0, 1280, 720); public float aspect; public Vector2 ScreenToWorldPoint(Vector3 p) => FarmMap.At(p.x, 720 - p.y); }
     public class TooltipAttribute : Attribute { public TooltipAttribute(string s) { } }

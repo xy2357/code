@@ -19,6 +19,22 @@ namespace LastConvoy
         public bool MapOpen => false;
         public bool InHighway => false;
         public bool InGarage => false;
+        public bool InTactics => false;
+        public bool TacticalActive => false;
+        internal float TacticalSpeed => 1;
+        internal int TacticalArmor => 0;
+        internal float EvadeCooldown => 0;
+        internal string EvadeName => "翻滚";
+        void ResetTactics() { }
+        void TacticalKill() { }
+        void PrepareTactics(ref bool manual) { }
+        void TickTactics(float dt,bool evade,bool fired) { }
+        void SyncTacticalGun() { }
+        void CancelSkillInput() { }
+        bool TacticalMenuInput() => false;
+        internal string TacticKey(int i) => "空格";
+        void TacticalInputs(bool inside,ref bool manual,ref bool evade) { }
+        void DisposeTactics() { }
         public void PlayHighway() { }
         void LeaveHighway() { }
         void DisposeHighway() { }
@@ -35,6 +51,7 @@ namespace LastConvoy
     internal sealed partial class FarmHud
     {
         void HighwayHud() { }
+        void TacticalStrip() { }
         void ReadyActions()
         {
             Box(328,607,624,53,Ink);

@@ -1,5 +1,7 @@
 # 末日远征 · 07 号公路
 
+**角色战术配装 V2**　打开 [Route07_ArtCheck.unity](Assets/LastConvoy/Scenes/Route07_ArtCheck.unity)，Play 后点「战术配装」或按 **I / F7**。点击装备并用左右箭头换件，拖动芯片，按 **Tab** 查看全部插槽。**F4** 应用并试射，**Enter** 应用并返回。应用后用 **右键** 发射榴弹，按住 **Q** 扫射并引导毒瓶，**E** 部署蜘蛛塔，**空格** 滑铲，**X** 换枪。原来的 **C** 仍是外观换装。编辑入口为 **Tools → Last Convoy → 战术配装配置**。[试装与配置指南](Tools/TacticalLoadout.md) · [20 秒 Unity 实机演示](Review/Loadout/Unity-Loadout.mp4) · [战靴详情](Review/Loadout/Unity-Loadout.png) · [全部插槽](Review/Loadout/Unity-Slots.png)
+
 **车辆改装**　在开场或公路战中按 **F6**。用 **1 / 2 / 3** 试原厂出行、疾速突袭、钢铁堡垒，方向键换件，拖动车身旋转预览。按 **Enter** 用这套搭配从起点出发，**Esc** 取消。选 **Tools → Last Convoy → 车辆改装配置** 可编辑预设、零件和挂点。[21 秒实机演示](Review/Garage.mp4) · [双联机枪](Review/Garage.png) · [钢铁堡垒](Review/Garage-Heavy.png) · [配置与验收说明](Tools/Vehicles.md)
 
 **公路战试玩**　在 Unity 打开 [Route07_ArtCheck.unity](Assets/LastConvoy/Scenes/Route07_ArtCheck.unity)，按 Play 后点「F5 公路战」或聚焦 Game 视图按 **F5**。07 号皮卡自动巡航，**A / D** 变道，**W / S** 加减速，松开恢复巡航。鼠标控制独立炮塔，按住左键扫射。**R** 换弹，打空自动装填。**Tab** 可切换自动瞄准射击，按住左键随时手动接管。**F** 暂停，**H** 隐藏界面，**T** 慢放，**F1** 返回开场。结算后按 **Enter** 按当前参数再跑一次。[Unity 实机录像](Review/Highway-Horde.mp4) · [战斗截图](Review/Highway-Horde.png)

@@ -99,6 +99,7 @@ namespace LastConvoy.Editor
                 FarmAltarCheck.Verify(game);
                 HighwayCheck.Verify(game);
                 VehicleCheck.Verify(game);
+                TacticalCheck.Verify(game);
                 SessionState.SetBool(Key + "done", true);
                 EditorApplication.ExitPlaymode();
             }

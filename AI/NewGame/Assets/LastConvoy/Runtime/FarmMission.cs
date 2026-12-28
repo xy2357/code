@@ -112,6 +112,7 @@ namespace LastConvoy
 
         void ResetRun(Mode mode,bool expedition)
         {
+            ResetTactics();
             LeaveHighway();
             LeaveField();
             if(InTrial || InRange) autoAttack=savedAuto;
@@ -204,7 +205,8 @@ namespace LastConvoy
             aim=Vector2.right;
             for(int i=0;i<enemies.Count;i++) enemies[i].ResetActor(stands[i],true,340+i);
             noticeEnds=0;
-            RangeGun(Mathf.Max(0,index));
+            if(TacticalActive) SyncLook();
+            else RangeGun(Mathf.Max(0,index));
         }
         public void RangeGun(int index) => Wear(5,ConvoyLibrary.Gear.WeaponIndex(RangeWeapons[index]));
         public void Inspect(bool show)
@@ -287,7 +289,7 @@ namespace LastConvoy
         void Hit(int damage, Vector2 source)
         {
             if (damage<=0 || State == Mode.Practice || Protected || Finished) return;
-            Health = Mathf.Max(0,Health-damage);
+            Health = Mathf.Max(0,Health-Mathf.Max(1,damage-TacticalArmor));
             invincible = .66f;
             if (Health==0) State = Mode.Lost;
         }
@@ -301,6 +303,7 @@ namespace LastConvoy
                 if (!e.Alive && fallen.Add(e))
                 {
                     Kills++;
+                    TacticalKill();
                     if (State != Mode.Practice)
                     {
                         if (e==Boss) { State = Mode.Collect; Drop(e.Position,2); Tell(e.Spec.label+"倒下    /    去拾取金色芯片"); }
@@ -374,7 +377,7 @@ namespace LastConvoy
             animator.SampleFrame(new ActorFrame {
                 run=run, aim=Octant(weapons.Aim), moving=moving, distance=distance, dt=dt,
                 shotAge=weapons.ShotAge, batFrame=weapons.BatFrame, batHit=weapons.BatHit,
-                action=weapons.Pose, rolling=Rolling, rollDirection=Octant(roll.Heading), rollPhase=RollPhase
+                action=weapons.Pose, rolling=Rolling, sliding=EvadeCooldown>0, rollDirection=Octant(roll.Heading), rollPhase=RollPhase
             });
         }
 
@@ -384,12 +387,13 @@ namespace LastConvoy
 
         public void Step(float dt, Vector2 move, Vector2 cursor, bool manual, bool evade)
         {
-            if (State==Mode.Ready || Finished || Frozen || Dressing || MapOpen || InGarage || dt<=0) return;
+            if (State==Mode.Ready || Finished || Frozen || Dressing || MapOpen || InGarage || InTactics || dt<=0) return;
             if(InHighway)
             {
                 Drive(dt,move,cursor,manual);
                 return;
             }
+            PrepareTactics(ref manual);
             Manual = manual;
             CursorPoint = cursor;
             var target = manual || !autoAttack ? null : Nearest();
@@ -399,13 +403,13 @@ namespace LastConvoy
                 look.y += ((target ? target.Spec.aimHeight : 0)-17)*Px;
             if (look.sqrMagnitude > .0001f) aim = look.normalized;
             move = Vector2.ClampMagnitude(move,1);
-            if (evade && roll.Start(move==Vector2.zero ? aim : move))
+            if (evade && roll.Start(move==Vector2.zero ? aim : move,EvadeCooldown))
                 ForwardCue(new ActionCue(CueType.Roll,ConvoyLibrary.Gear.roll.id,Feet));
             bool dodging = Rolling;
             weapons.Tick(dt,rig,Feet,aim,manual || (autoAttack && target),dodging,manual,destination,enemies);
             var before = Feet;
             var travel=roll.Advance(weapons.HitStop?0:dt);
-            var step = dodging ? travel : move*(speed*weapons.MoveFactor*Px*dt);
+            var step = dodging ? travel : move*(speed*TacticalSpeed*weapons.MoveFactor*Px*dt);
             player.position = weapons.Field==null ? Clamp(before+step+weapons.Step,false) :
                               weapons.Field.Move(before,step+weapons.Step,11*Px);
             if (weapons.Field!=null) FollowField();
@@ -414,7 +418,9 @@ namespace LastConvoy
             moving = delta.sqrMagnitude > .0000001f;
             if (moving) run = Octant(delta);
             Pose(delta.magnitude,dt);
+            int beforeShot=weapons.ShotsFired;
             weapons.Fire(rig,rig.transform.TransformPoint(animator.MuzzleLocal));
+            if(TacticalActive && !weapons.HitStop) TickTactics(dt,dodging,weapons.ShotsFired!=beforeShot);
             if (weapons.HitStop) invincible = Mathf.Max(invincible,weapons.Combo==3 ? .25f : .14f);
             else
             {
@@ -442,6 +448,7 @@ namespace LastConvoy
             else rig.Wear(slot==0?value:(int)rig.head,slot==1?value:(int)rig.jacket,
                           slot==2?value:(int)rig.trousers,slot==3?value:(int)rig.pack,
                           slot==4?value:(int)rig.scarf,slot==5?value:(int)rig.weapon);
+            if(slot==5) SyncTacticalGun();
             SyncLook();
         }
 
@@ -459,6 +466,7 @@ namespace LastConvoy
         void OnApplicationFocus(bool focused)
         {
             if (focused || !weapons) return;
+            CancelSkillInput();
             hudOwnsPress=true;
             weapons.CancelManualCharge();
         }
@@ -466,7 +474,7 @@ namespace LastConvoy
         {
             // A garage button can close the overlay in Update before the same
             // mouse-down reaches the underlying IMGUI menu.
-            GarageWasOpen=InGarage;
+            GarageWasOpen=InGarage || InTactics;
             if (Screen.width!=frameWidth || Screen.height!=frameHeight) Fit();
 #if CONVOY_REVIEW
             if (Reviewing) return;
@@ -481,6 +489,7 @@ namespace LastConvoy
             bool pressed = AttackButton(held);
             if (!inside || hudOwnsPress || (!pressed && (Dressing || Frozen)))
                 weapons.CancelManualCharge();
+            if(TacticalMenuInput()) return;
             if (Key(KeyCode.F3)) StartTrial();
             if (Key(KeyCode.F4)) StartRange();
             if (Key(KeyCode.F2)) Begin(Mode.Practice);
@@ -507,8 +516,8 @@ namespace LastConvoy
                 int index=gear.WeaponForKey(key);
                 if(index>=0 && Key(KeyCode.Alpha1+(key-1))) Wear(5,index);
             }
-            if (Key(KeyCode.E)) Wear(5,((int)rig.weapon+1)%gear.weapons.Length);
-            if (InRange && Key(KeyCode.Q))
+            if (Key(TacticalActive?KeyCode.X:KeyCode.E)) Wear(5,((int)rig.weapon+1)%gear.weapons.Length);
+            if (InRange && !TacticalActive && Key(KeyCode.Q))
                 RangeGun((Array.IndexOf(RangeWeapons,rig.Equipped.id)+1)%RangeWeapons.Length);
             if (Dressing) return;
             if (Key(KeyCode.V)) Inspect(!Inspecting);
@@ -535,6 +544,7 @@ namespace LastConvoy
             Vector2 mouse = lens.ScreenToWorldPoint(Input.mousePosition);
             float elapsed = Mathf.Min(Time.deltaTime,.1f) * (Slow ? .25f : 1);
             bool evade = Key(KeyCode.Space);
+            TacticalInputs(inside,ref manual,ref evade);
             // Subdivide long frames so short windows and high-speed dodges stay deterministic.
             int steps = Mathf.Max(1, Mathf.CeilToInt(elapsed*60f));
             for (int i=0;i<steps;++i)
@@ -550,6 +560,7 @@ namespace LastConvoy
         void OnGUI() => hud?.Draw();
         void OnDestroy()
         {
+            DisposeTactics();
             DisposeHighway();
             DisposeField();
             if (weapons) weapons.Cue-=ForwardCue;

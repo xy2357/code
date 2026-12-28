@@ -46,21 +46,35 @@ namespace LastConvoy
             new RollKey( -3,-32,  1,-51,   3,-75,   3,-36,  16,-40,  10,-19,  -3, -6,  360,360)
         };
 
+        // A heel-first slide shares the wardrobe, depth sorting and travel
+        // envelope with the dodge, but the head stays above the hips.
+        static readonly RollKey[] slideKeys = {
+            rollKeys[0],
+            new RollKey( -8,-23, -4,-41,  1,-62, -10,-27,  4,-31, 10,-17, 15,-8,  5,-12),
+            new RollKey(-10,-11,-19,-25,-16,-46, -21,-12, -8,-17,  8,-12, 25,-7,-10,-44),
+            new RollKey( -6, -8,-20,-18,-21,-39, -24, -6,-10,-11, 12,-11, 30,-6,-18,-57),
+            new RollKey( -5, -8,-18,-19,-19,-39, -22, -6, -8,-12, 13,-11, 31,-6,-15,-52),
+            new RollKey( -4, -9,-13,-23,-10,-45, -16, -8, -3,-12, 13,-13, 29,-6,-10,-42),
+            new RollKey( -6,-13, -7,-30,  0,-51,   0,-17, 13,-21, 11,-19, 20,-6,  2,-22),
+            new RollKey( -5,-22,  0,-40,  6,-62,   4,-25, 16,-30, 12,-20, 11,-6,  9, -6),
+            rollKeys[0]
+        };
+
         // Cubic interpolation keeps the limbs moving through the keyed poses.
         // Angles are unwrapped so the late foot follows a full revolution.
         readonly struct RollCurve
         {
             readonly RollKey a,b,c,d;
             readonly float wa,wb,wc,wd;
-            public RollCurve(float phase)
+            public RollCurve(float phase,RollKey[] keys)
             {
-                int end=rollKeys.Length-1;
+                int end=keys.Length-1;
                 float tick=Mathf.Clamp01(phase)*end;
                 int i=Mathf.Min(end-1,Mathf.FloorToInt(tick));
-                a=rollKeys[Mathf.Max(0,i-1)];
-                b=rollKeys[i];
-                c=rollKeys[i+1];
-                d=rollKeys[Mathf.Min(end,i+2)];
+                a=keys[Mathf.Max(0,i-1)];
+                b=keys[i];
+                c=keys[i+1];
+                d=keys[Mathf.Min(end,i+2)];
                 float t=tick-i, t2=t*t, t3=t*t2;
                 wa=-.5f*t+t2-.5f*t3;
                 wb=1-2.5f*t2+1.5f*t3;
@@ -88,12 +102,13 @@ namespace LastConvoy
         }
         readonly RollGroup[] rollLayers = new RollGroup[7];
 
-        void DrawRoll(Direction direction, float phase)
+        void DrawRoll(Direction direction, float phase,bool slide)
         {
             if (trailView) trailView.enabled=false;
             if (contactView) contactView.enabled=false;
             Turning=false;
-            var body=new RollCurve(phase);
+            var keys=slide?slideKeys:rollKeys;
+            var body=new RollCurve(phase,keys);
             float yaw=(int)direction*Mathf.PI/4;
             var travel=new Vector2(Mathf.Cos(yaw),Mathf.Sin(yaw));
             float tuck=Mathf.Sin(phase*Mathf.PI);
@@ -150,9 +165,14 @@ namespace LastConvoy
             {
                 // Stagger the boot and hand clocks. One heel drives the push,
                 // one hand receives the dive and the lead foot finds ground first.
-                var limbs=new RollCurve(phase+side*.023f*tuck);
+                var limbs=new RollCurve(phase+side*.023f*tuck,keys);
                 var knee=limbs.Knee+new Vector2(-side*3*(1-tuck),0);
                 var heel=limbs.Ankle+new Vector2(-side*8*(1-tuck),0);
+                if(slide && side>0)
+                {
+                    knee+=new Vector2(-7,-10)*tuck;
+                    heel+=new Vector2(-26,0)*tuck;
+                }
                 Add(new RollGroup {part=RollPart.Leg, depth=Depth(knee,side*9),
                     a=Project(hips,side*6), b=Project(knee,side*9), c=Project(heel,side*11),
                     angle=limbs.Boot,side=side});

@@ -171,7 +171,7 @@ namespace LastConvoy
                 lastAim=aim=aimDir;
                 lastRun=run=frame.rollDirection;
                 motion=Motion.RunFire;
-                DrawRoll(frame.rollDirection,frame.rollPhase);
+                DrawRoll(frame.rollDirection,frame.rollPhase,frame.sliding);
                 return;
             }
             int redirect = Difference(lastRun,runDir);
