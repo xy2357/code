@@ -10,7 +10,7 @@ namespace LastConvoy
         public TacticalDesk Desk { get; private set; }
         public TacticalBuild Tactical { get; private set; }
         public bool TacticalActive => Tactical!=null;
-        public bool InTactics => Desk!=null;
+        public bool InTactics => Desk!=null || Panel!=null;
         public int SerumKills { get; private set; }
         public int AutoCasts { get; private set; }
         public int TowerShots { get; private set; }
@@ -27,14 +27,16 @@ namespace LastConvoy
         readonly float[] cooldowns=new float[6];
         readonly HashSet<FarmEnemy> slideHits=new HashSet<FarmEnemy>();
         readonly List<Cast> casts=new List<Cast>();
-        internal float TacticalSpeed => Tactical?.move??1;
+        internal float TacticalSpeed => Circuit?.Movement??Tactical?.move??1;
         internal int TacticalArmor => Tactical?.armor??0;
         CombatSkill Skill(int i) => Tactical?.skills[i]?.Ready==true?Tactical.skills[i]:null;
-        internal string EvadeName => Skill(4)?.chip.label??"翻滚";
-        internal float EvadeCooldown => Skill(4)?.cooldown??0;
+        internal string EvadeName => Circuit?.Build.keys[4]?.Name??Skill(4)?.chip.label??"翻滚";
+        internal float EvadeCooldown => Circuit?.Build.keys[4]?.cd??Skill(4)?.cooldown??0;
 
         public void OpenTactics(TacticalData preview=null)
         {
+            if(Circuit!=null) Begin(Mode.Ready);
+            Panel=null;
             if(InHighway || InGarage || MapOpen || Dressing || Finished) return;
             var data=preview==null ? (draftData?activeData:TacticalData.Load()) :
                 TacticalData.Parse(JsonUtility.ToJson(preview));
@@ -110,14 +112,20 @@ namespace LastConvoy
         }
         void CancelSkillInput()
         {
+            Circuit?.CancelInput();
             channeling=towerPending=throwPending=false;
             Desk?.StopDrag();
         }
         bool TacticalMenuInput()
         {
-            if(InTactics) { Desk.InputFrame(); return true; }
+            if(Panel!=null) { Panel.Input(); return true; }
+            if(Desk!=null) { Desk.InputFrame(); return true; }
             if((Key(KeyCode.F7) || Key(KeyCode.I)) && !InHighway && !InGarage && !Finished && !Dressing && !MapOpen)
-            { OpenTactics(); return true; }
+            {
+                if(Key(KeyCode.I) && Input.GetKey(KeyCode.LeftShift) && Circuit==null) OpenTactics();
+                else OpenLoadout();
+                return true;
+            }
             return false;
         }
         internal string TacticKey(int i) => TacticalDesk.Keys[i==5 || !TacticalActive?i:activeSet.keys[i]];

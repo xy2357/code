@@ -67,12 +67,18 @@ namespace LastConvoy
         {
             public int extra,pierce;
             public float spread,rate,damage;
+            public CircuitCombat circuit;
+            public CircuitNode skill;
         }
         internal ShotPattern pattern;
+        CircuitAttack chop;
+        CircuitNode chargingSkill;
         public int ShotsFired { get; private set; }
 
         struct Bullet
         {
+            public CircuitAttack attack;
+            public CircuitCombat machine;
             public int pierce;
             public List<FarmEnemy> passed;
             public WeaponSpec source;
@@ -125,6 +131,8 @@ namespace LastConvoy
 
         void CancelSwing()
         {
+            chop=null;
+            chargingSkill=null;
             fx?.HideWindup();
             stroke = sample = 0;
             frames = comboWindow = charge = 0;
@@ -238,7 +246,8 @@ namespace LastConvoy
                 DrawShell(shell);
                 CommitShot(muzzleWorld, hand);
             }
-            else if (equipped.bullet != BulletKind.None) LaunchBullets(muzzleWorld, hand);
+            else if (equipped.bullet != BulletKind.None || pattern.circuit?.ProjectileSource!=null)
+                LaunchBullets(muzzleWorld, hand);
             else Shoot(muzzleWorld, hand);
         }
 
@@ -246,7 +255,10 @@ namespace LastConvoy
         {
             LastHand = hand;
             ShotsFired++;
-            nextShot[equipped.pool] = readyAt = weaponTime + equipped.interval / (pattern.rate>0?pattern.rate:1);
+            double delay=equipped.interval/(pattern.rate>0?pattern.rate:1);
+            // Carry sub-step remainder while the trigger is held.
+            double carry=pattern.circuit!=null && pattern.circuit.Continuous ? System.Math.Min(weaponTime-readyAt,pattern.circuit.StepTime) : 0;
+            nextShot[equipped.pool] = readyAt = weaponTime + delay - System.Math.Max(0,carry);
             ShotAge = 0;
             if (hand == 1) leftAge = 0;
             else rightAge = 0;
@@ -284,7 +296,8 @@ namespace LastConvoy
             // The drawn barrel snaps to octants and can sit to either side of the
             // aim line. Test its projected length on the exact input ray.
             Vector2 nearEnd = shoulder + forward * Mathf.Max(0, Vector2.Dot(muzzle - shoulder, forward));
-            var source = equipped;
+            var source = pattern.circuit?.ProjectileSource ?? equipped;
+            var attack = pattern.circuit?.Shot(pattern.skill,source.pellets);
             int count = source.pellets + pattern.extra;
             float fan = Mathf.Max(source.spread,pattern.spread);
             // Extra projectiles are independent shots. Preserve the original
@@ -308,13 +321,14 @@ namespace LastConvoy
                 // full damage at close range (23 splits into 4,5,5,5,4).
                 bullets.Add(new Bullet {
                     source = source, shoulder = shoulder, nearEnd = nearEnd, muzzle = muzzle, direction = ray,
-                    pierce = pattern.pierce,
+                    pierce = pattern.pierce, attack=attack,
                     damage = total / count + (i >= firstExtra && i < firstExtra + extra ? 1 : 0),
                     hand = hand, chainId = chainId, speed = speed
                 });
                 fx.Round(muzzle, ray, source.bullet, 0);
             }
             CommitShot(muzzle, hand);
+            attack?.Fired(destination);
         }
 
         // Nearest circle entry, including a segment which begins inside a foe.
@@ -394,7 +408,9 @@ namespace LastConvoy
                 if (victim)
                 {
                     float impulse = (victim.kind == 3 ? b.source.bossKnock : b.source.knock) * Pixel * b.damage / b.source.damage;
-                    victim.Damage(b.damage, b.direction * impulse);
+                    if(b.attack!=null) b.attack.Contact(victim,b.direction*impulse);
+                    else if(b.machine!=null) b.machine.Damage(victim,b.damage,b.direction*impulse);
+                    else victim.Damage(b.damage, b.direction * impulse);
                     fx.HitRound(point, b.direction, b.source.bullet);
                     if (b.chainId != 0)
                     {
@@ -540,6 +556,7 @@ namespace LastConvoy
             }
             if (!charging)
             {
+                chargingSkill=pattern.skill;
                 charging = true;
                 Cue?.Invoke(new ActionCue(CueType.Charge, equipped.id, player));
             }
@@ -568,7 +585,7 @@ namespace LastConvoy
             float before = frames;
             if (strike != null)
             {
-                frames += dt * 60f;
+                frames += dt * 60f * (chop?.Speed??1);
                 if (frames >= strike.length)
                 {
                     strike = null;
@@ -593,6 +610,7 @@ namespace LastConvoy
                         (!manual && (target - player).magnitude > (action.strikes[stroke].reach + 3) * Pixel)) return;
                 }
                 strike = action.strikes[stroke];
+                chop=axe ? pattern.circuit?.Chop(chargingSkill,stroke==1,player) : null;
                 frames = 0;
                 before = -1;
                 hit = tested = false;
@@ -643,11 +661,13 @@ namespace LastConvoy
                 if (!foe.Alive) continue;
                 Vector2 delta = foe.Position - player;
                 float d = delta.magnitude;
-                if (d > swing.reach * Pixel || Vector2.Dot(delta, Aim) < d * edge - .00001f) continue;
+                if (d > swing.reach * Pixel * (chop?.Reach??1) || Vector2.Dot(delta, Aim) < d * edge - .00001f) continue;
                 if (Field != null && !Field.Clear(player, foe.Position)) continue;
                 struck.Add(foe);
                 Vector2 push = d > .001f ? delta / d : Aim;
-                foe.Damage(swing.damage, push * ((foe.kind == 3 ? 7 : swing.knock) * Pixel));
+                var impulse=push * ((foe.kind == 3 ? 7 : swing.knock) * Pixel);
+                if(chop!=null) chop.Contact(foe,impulse);
+                else foe.Damage(swing.damage,impulse);
             }
             if (Chain && struck.Count > 0) Arc(Chest(struck[0]), struck[0].Position, 94, 18);
             return struck.Count > 0;

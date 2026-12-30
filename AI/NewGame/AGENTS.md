@@ -1,6 +1,6 @@
 # 《末日远征》项目交接与开发约定
 
-适用于仓库里的 `AI/NewGame/`，也就是本文件所在的 Unity 工程。最近核对于 2026-12-30。**当前可玩的是战术配装 V2，装备与战术芯片 V3 是后续设计目标。日常直接在 Unity 里验收，默认不打包。**
+适用于仓库里的 `AI/NewGame/`，也就是本文件所在的 Unity 工程。最近核对于 2026-12-30。**当前可试玩 V3 配装与战斗的 P0 第一阶段，V2 保留用于回归。日常直接在 Unity 里验收，默认不打包。**
 
 ## 换电脑或开新对话
 
@@ -37,26 +37,28 @@
 
 ## 装备与技能的版本边界
 
-界面沿用 [第二版原稿](Review/Loadout/Loadout-v2.svg) 和 [交互原型](Review/Loadout/Loadout-v2.html)。同件装备的通用孔互通，辅助按技能标签匹配。技能所在装备与使用的武器可以不同。穿甲连射可装在战靴上，换近战时挂起，换回实弹枪后恢复。试装预览、编辑器与战斗应共用计算结果。
+V2 界面沿用 [第二版原稿](Review/Loadout/Loadout-v2.svg) 和 [交互原型](Review/Loadout/Loadout-v2.html)。同件装备的通用孔互通，辅助按技能标签匹配。技能所在装备与使用的武器可以不同。穿甲连射可装在战靴上，换近战时挂起，换回实弹枪后恢复。试装预览、编辑器与战斗应共用计算结果。
 
-| 对照项 | 当前 Unity V2 | [V3 设计目标](equipment_skill_framework_v3.md) |
+| 对照项 | V2 回归样例 | [V3 设计目标](equipment_skill_framework_v3.md) |
 | --- | --- | --- |
 | 初始搭配 | 10 个装备位，示例 24 孔、9 枚已装芯片，170 / 180 W。蜘蛛塔与滑铲为固有技能。 | 教学搭配 105 / 120 W。基础攻击和翻滚兜底，滑铲与部署技能通过实例获得。 |
 | 供电与触发 | 单部位优先、末端断电。压制扫射、引导触发和强酸毒瓶需同件，成功开火才触发。 | 逐项解释需求、占用、上限及停用原因。支持部位排序、实例绑定、触发归属和战斗能量。 |
 | 换装与长期进度 | 农场内可暂停试装，人物和车辆搭配仅保留本次 Play。策划保存的 JSON 是项目配置。 | 营地改装，正式远征只读，玩家实例单独存档。掉装、能力回收、货单、保底、工坊及职业成长按阶段接入。 |
 
-做 V3 时先看 [第 13 节工程差异和交付顺序](equipment_skill_framework_v3.md#delivery) 与 [第 14 节验收用例](equipment_skill_framework_v3.md#tests)。保留 V2 作为回归样例，V3 另设数据版本。规划先验证配装和战斗，再做首次撤离与存档。旧美术包中的早期玩法描述、[V2 设计原稿](equipment_skill_framework_v2.md) 和 [早期刷宝提案](Review/Route07Loot/Design.md) 留作历史参考。
+做 V3 时先看 [第 13 节工程差异和交付顺序](equipment_skill_framework_v3.md#delivery) 与 [第 14 节验收用例](equipment_skill_framework_v3.md#tests)。V3 使用独立的 [Circuits.json](Assets/LastConvoy/Resources/Tactics/Circuits.json)。三套流派与供电教学已接入靶场，带方案进入农场后配装只读。当前方案只保留到本次 Play 结束，首次撤离奖励与存档属于 P0 第二阶段。旧美术包中的早期玩法描述、[V2 设计原稿](equipment_skill_framework_v2.md) 和 [早期刷宝提案](Review/Route07Loot/Design.md) 留作历史参考。
 
 ## Unity 调参和验收速查
+
+**[V3 配装与战斗](Tools/Circuits.md)**　在开场按 F4 进入流派靶场，1 / 2 / 3 试暴击投瓶、电弧阵地、血刃震地，4 试供电教学。I 或 F7 打开配装，F4 应用并试射。靶场内按 Enter 带当前配装进入农场。
 
 下表菜单都在 **Tools → Last Convoy**。F1 返回开场。测试按当前默认配置列出，改过快捷键时以游戏内显示为准。
 
 | 菜单与配置 | 最短验收路径 |
 | --- | --- |
-| [武器配置](Tools/AnimationPipeline.md) · [Gear.json](Assets/LastConvoy/Resources/ConvoyLayers/Gear.json) | F3 训练，F4 靶场，C 换外观。未应用战术配装时 E 换枪，靶场 Q 轮换。 |
+| [武器配置](Tools/AnimationPipeline.md) · [Gear.json](Assets/LastConvoy/Resources/ConvoyLayers/Gear.json) | F3 训练，左 Shift + F4 进入旧实弹靶场，C 换外观。未应用战术配装时 E 换枪，旧靶场 Q 轮换。 |
 | [怪物配置](Tools/EnemyProfiles.md) · [Enemies.json](Assets/LastConvoy/Resources/Enemies.json) | F2 训练，V 查看。先区分训练与围猎模板，再核对速度、伤害和攻击前摇。 |
 | [地图配置](Tools/FarmMaps.md) · [FarmMaps.json](Assets/LastConvoy/Resources/FarmMaps.json) | 中型、预览种子 707，点「按预览重新开局」，M 看地图。皮卡左下祭坛默认站圈 3 秒，4 波后停刷，清场显示绿勾。 |
-| [战术配装配置](Tools/TacticalLoadout.md) · [Loadout.json](Assets/LastConvoy/Resources/Tactics/Loadout.json) | I 或 F7 试装，Tab 总览。战靴加极速会到 185 / 180 W，换 240 W 核心后恢复。F4 试射，按住 Q 验证自动投瓶，X 换枪。 |
+| [战术配装配置（V2）](Tools/TacticalLoadout.md) · [Loadout.json](Assets/LastConvoy/Resources/Tactics/Loadout.json) | 开场按左 Shift + I 试装，Tab 总览。战靴加极速会到 185 / 180 W，换 240 W 核心后恢复。F4 试射，按住 Q 验证自动投瓶，X 换枪。 |
 | 公路战配置 · [Highway.json](Assets/LastConvoy/Resources/Highway.json) | F5 开战，A / D 变道，W / S 加减速，鼠标瞄准并扫射。 |
 | [车辆改装配置](Tools/Vehicles.md) · [Vehicles.json](Assets/LastConvoy/Resources/Vehicles.json) | F6 试装，1 / 2 / 3 比较三套预设。Esc 取消并回原局，Enter 应用并从起点发车。 |
 

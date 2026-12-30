@@ -112,6 +112,7 @@ namespace LastConvoy
 
         void ResetRun(Mode mode,bool expedition)
         {
+            ResetCircuit(expedition && mode==Mode.Hunt);
             ResetTactics();
             LeaveHighway();
             LeaveField();
@@ -289,6 +290,12 @@ namespace LastConvoy
         void Hit(int damage, Vector2 source)
         {
             if (damage<=0 || State == Mode.Practice || Protected || Finished) return;
+            if(Circuit!=null)
+            {
+                Circuit.Incoming(damage,source);
+                invincible=.66f;
+                return;
+            }
             Health = Mathf.Max(0,Health-Mathf.Max(1,damage-TacticalArmor));
             invincible = .66f;
             if (Health==0) State = Mode.Lost;
@@ -303,6 +310,7 @@ namespace LastConvoy
                 if (!e.Alive && fallen.Add(e))
                 {
                     Kills++;
+                    Circuit?.Killed();
                     TacticalKill();
                     if (State != Mode.Practice)
                     {
@@ -317,7 +325,7 @@ namespace LastConvoy
                 if (!e.gameObject.activeSelf)
                 {
                     fallen.Remove(e);
-                    if(InRange) e.ResetActor(stands[i],true,340+i);
+                    if(InRange) e.ResetActor(CircuitRange?circuitStands[i]:stands[i],true,340+i);
                     else enemies.RemoveAt(i);
                 }
                 if (Finished) return;
@@ -394,6 +402,7 @@ namespace LastConvoy
                 return;
             }
             PrepareTactics(ref manual);
+            Circuit?.Before(dt,ref manual);
             Manual = manual;
             CursorPoint = cursor;
             var target = manual || !autoAttack ? null : Nearest();
@@ -404,7 +413,10 @@ namespace LastConvoy
             if (look.sqrMagnitude > .0001f) aim = look.normalized;
             move = Vector2.ClampMagnitude(move,1);
             if (evade && roll.Start(move==Vector2.zero ? aim : move,EvadeCooldown))
+            {
+                Circuit?.Evade();
                 ForwardCue(new ActionCue(CueType.Roll,ConvoyLibrary.Gear.roll.id,Feet));
+            }
             bool dodging = Rolling;
             weapons.Tick(dt,rig,Feet,aim,manual || (autoAttack && target),dodging,manual,destination,enemies);
             var before = Feet;
@@ -420,6 +432,7 @@ namespace LastConvoy
             Pose(delta.magnitude,dt);
             int beforeShot=weapons.ShotsFired;
             weapons.Fire(rig,rig.transform.TransformPoint(animator.MuzzleLocal));
+            if(!weapons.HitStop) Circuit?.Tick(dt,dodging);
             if(TacticalActive && !weapons.HitStop) TickTactics(dt,dodging,weapons.ShotsFired!=beforeShot);
             if (weapons.HitStop) invincible = Mathf.Max(invincible,weapons.Combo==3 ? .25f : .14f);
             else
@@ -440,6 +453,7 @@ namespace LastConvoy
         }
         public void Wear(int slot, int value)
         {
+            if(slot==5 && Circuit!=null && Field!=null) return;
             if (slot<0)
             {
                 var preset=ConvoyLibrary.Gear.presets[value].pieces;
@@ -449,6 +463,7 @@ namespace LastConvoy
                           slot==2?value:(int)rig.trousers,slot==3?value:(int)rig.pack,
                           slot==4?value:(int)rig.scarf,slot==5?value:(int)rig.weapon);
             if(slot==5) SyncTacticalGun();
+            if(slot==5 && Circuit!=null) Circuit.Rebuild(new CircuitBuild(Circuit.Build.kit,rig.Equipped));
             SyncLook();
         }
 
@@ -491,7 +506,12 @@ namespace LastConvoy
                 weapons.CancelManualCharge();
             if(TacticalMenuInput()) return;
             if (Key(KeyCode.F3)) StartTrial();
-            if (Key(KeyCode.F4)) StartRange();
+            if (Key(KeyCode.F4))
+            {
+                if(Input.GetKey(KeyCode.LeftShift)) StartRange();
+                else OpenRange();
+                return;
+            }
             if (Key(KeyCode.F2)) Begin(Mode.Practice);
             if (Key(KeyCode.F1)) Begin(Mode.Ready);
             if (HighwayInput(pressed,inside) || HandleMapKeys()) return;
@@ -510,14 +530,20 @@ namespace LastConvoy
             if (Key(KeyCode.C)) SetDressing(!Dressing);
             if (Key(KeyCode.H)) { HideHud=!HideHud; Marks(); }
             var gear=ConvoyLibrary.Gear;
-            for (int i=0;i<Mathf.Min(4,gear.presets.Length);i++) if (Key(KeyCode.Alpha1+i)) Wear(-1,i);
+            if(CircuitRange && !Dressing)
+            {
+                for(int i=0;i<4;i++)
+                    if(Key(KeyCode.Alpha1+i)) { SelectCircuit(i); return; }
+            }
+            else for (int i=0;i<Mathf.Min(4,gear.presets.Length);i++) if (Key(KeyCode.Alpha1+i)) Wear(-1,i);
             for(int key=5;key<=9;key++)
             {
                 int index=gear.WeaponForKey(key);
                 if(index>=0 && Key(KeyCode.Alpha1+(key-1))) Wear(5,index);
             }
-            if (Key(TacticalActive?KeyCode.X:KeyCode.E)) Wear(5,((int)rig.weapon+1)%gear.weapons.Length);
-            if (InRange && !TacticalActive && Key(KeyCode.Q))
+            if(Circuit!=null) { if(Key(KeyCode.X)) TrialSwap(); }
+            else if (Key(TacticalActive?KeyCode.X:KeyCode.E)) Wear(5,((int)rig.weapon+1)%gear.weapons.Length);
+            if (InRange && !TacticalActive && Circuit==null && Key(KeyCode.Q))
                 RangeGun((Array.IndexOf(RangeWeapons,rig.Equipped.id)+1)%RangeWeapons.Length);
             if (Dressing) return;
             if (Key(KeyCode.V)) Inspect(!Inspecting);
@@ -545,6 +571,7 @@ namespace LastConvoy
             float elapsed = Mathf.Min(Time.deltaTime,.1f) * (Slow ? .25f : 1);
             bool evade = Key(KeyCode.Space);
             TacticalInputs(inside,ref manual,ref evade);
+            CircuitControls(inside);
             // Subdivide long frames so short windows and high-speed dodges stay deterministic.
             int steps = Mathf.Max(1, Mathf.CeilToInt(elapsed*60f));
             for (int i=0;i<steps;++i)
