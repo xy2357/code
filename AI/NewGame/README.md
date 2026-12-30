@@ -2,7 +2,11 @@
 
 **换电脑或开新对话，先读 [项目交接与开发约定](AGENTS.md)。** 里面记录了协作分工、美术与镜头基准、当前可玩内容、配置入口，以及 Unity 配装 V2 和 [V3 设计稿](equipment_skill_framework_v3.md) 的差异。日常在 Unity 里验收，默认不打包。
 
-**角色战术配装 V2**　打开 [Route07_ArtCheck.unity](Assets/LastConvoy/Scenes/Route07_ArtCheck.unity)，Play 后点「战术配装」或按 **I / F7**。点击装备并用左右箭头换件，拖动芯片，按 **Tab** 查看全部插槽。**F4** 应用并试射，**Enter** 应用并返回。应用后用 **右键** 发射榴弹，按住 **Q** 扫射并引导毒瓶，**E** 部署蜘蛛塔，**空格** 滑铲，**X** 换枪。原来的 **C** 仍是外观换装。编辑入口为 **Tools → Last Convoy → 战术配装配置**。[试装与配置指南](Tools/TacticalLoadout.md) · [20 秒 Unity 实机演示](Review/Loadout/Unity-Loadout.mp4) · [战靴详情](Review/Loadout/Unity-Loadout.png) · [全部插槽](Review/Loadout/Unity-Slots.png)
+**V3 配装与战斗 · P0 第一阶段**　在 Unity 6000.3.22f1 打开 [Route07_ArtCheck.unity](Assets/LastConvoy/Scenes/Route07_ArtCheck.unity)，按 Play，点「F4 流派靶场」或聚焦 Game 视图按 **F4**。**1** 暴击投瓶，**2** 电弧阵地，**3** 血刃震地，**4** 供电教学。**I / F7** 改配装，**F4** 应用并试射。进入靶场后按 **Enter** 可带当前配装进农场。详见 [V3 试玩与复测](Tools/Circuits.md) · [V3 设计](equipment_skill_framework_v3.md) · [芯片和预设配置](Assets/LastConvoy/Resources/Tactics/Circuits.json)。
+
+**原型兼容入口**　从开场按 **左 Shift + I** 可进入 V2 配装。旧实弹靶场使用 **左 Shift + F4**。V3 的 **1–4** 只在流派靶场切方案，外观换装内仍切衣装。
+
+**角色战术配装 V2**　打开 [Route07_ArtCheck.unity](Assets/LastConvoy/Scenes/Route07_ArtCheck.unity)，Play 后按 **左 Shift + I**。点击装备并用左右箭头换件，拖动芯片，按 **Tab** 查看全部插槽。**F4** 应用并试射，**Enter** 应用并返回。应用后用 **右键** 发射榴弹，按住 **Q** 扫射并引导毒瓶，**E** 部署蜘蛛塔，**空格** 滑铲，**X** 换枪。原来的 **C** 仍是外观换装。编辑入口为 **Tools → Last Convoy → 战术配装配置**。[试装与配置指南](Tools/TacticalLoadout.md) · [20 秒 Unity 实机演示](Review/Loadout/Unity-Loadout.mp4) · [战靴详情](Review/Loadout/Unity-Loadout.png) · [全部插槽](Review/Loadout/Unity-Slots.png)
 
 **车辆改装**　在开场或公路战中按 **F6**。用 **1 / 2 / 3** 试原厂出行、疾速突袭、钢铁堡垒，方向键换件，拖动车身旋转预览。按 **Enter** 用这套搭配从起点出发，**Esc** 取消。选 **Tools → Last Convoy → 车辆改装配置** 可编辑预设、零件和挂点。[21 秒实机演示](Review/Garage.mp4) · [双联机枪](Review/Garage.png) · [钢铁堡垒](Review/Garage-Heavy.png) · [配置与验收说明](Tools/Vehicles.md)
 
@@ -18,13 +22,13 @@
 
 **当前 Unity 工程**　默认手动攻击。按住鼠标左键开火，按 **Tab** 切换自动攻击。按 **R** 或打空弹匣后，角色头顶的黄色进度条会显示换弹进度。下方 Windows 包与录像属于此前的实弹验收版本。
 
-**策划调参**　在 Unity 打开 **Tools → Last Convoy → 武器配置**。选中原型后点「复制为新武器」，修改名称和数值，点「加入 F4 靶场」和「校验并保存」。进入 Play 后按 F4、Q 验收。[武器配置与实测示例](Tools/AnimationPipeline.md)
+**策划调参**　在 Unity 打开 **Tools → Last Convoy → 武器配置**。选中原型后点「复制为新武器」，修改名称和数值，点「加入 F4 靶场」和「校验并保存」。进入 Play 后按 **左 Shift + F4**，松开后按 **Q** 验收。[武器配置与实测示例](Tools/AnimationPipeline.md)
 
 **怪物调参**　在 Unity 打开 **Tools → Last Convoy → 怪物配置**。选中怪物后点击「复制为训练变体」，改数值并「校验并保存」。进入 Play 后按 **F2**、**V** 查看怪物生命与单次伤害。验收后退出 Play，点「用于围猎」并保存。[怪物配置与参数说明](Tools/EnemyProfiles.md)
 
 **实弹靶场试玩版**　[三枪并排动图](Review/Rounds/Compare.gif) · [Unity 实机录像](Review/Rounds/Rounds.mp4) · [试射参数与测试](Review/Rounds/Checks.md)
 
-按 **F4** 直接进入实弹靶场，**Q** 或点击顶部枪名切换双持手枪、荒原长枪、破门双管和原版电弧线圈枪。靶场默认手动射击，**Tab** 可开启自动攻击，**T** 慢放，**F** 定格。**回车** 带当前装备进入围猎。站位固定的靶子只在靶场出现。三把实弹枪在围猎和训练中同样生效。
+按 **左 Shift + F4** 直接进入实弹靶场，**Q** 或点击顶部枪名切换双持手枪、荒原长枪、破门双管和原版电弧线圈枪。靶场默认手动射击，**Tab** 可开启自动攻击，**T** 慢放，**F** 定格。**回车** 带当前装备进入围猎。站位固定的靶子只在靶场出现。三把实弹枪在围猎和训练中同样生效。
 
 **上一轮动作验收**　双持手枪、双手消防斧、战术翻滚。沿用现有美术、共享骨架和世界相机。
 

@@ -11,9 +11,9 @@ namespace LastConvoy
             if(Button(106,611,191,45,"进入农场    ENTER",true,18)) game.PlayFarm();
             if(Button(304,611,148,45,"F5   公路战",false,17)) game.PlayHighway();
             if(Button(459,611,170,45,"F6   车辆改装",false,17)) game.OpenGarage();
-            if(Button(636,611,173,45,"F7   战术配装",game.TacticalActive,17)) game.OpenTactics();
+            if(Button(636,611,173,45,"F7   战术配装",game.TacticalActive,17)) game.OpenLoadout();
             if(Button(816,611,179,45,"F3   动作训练",false,17)) game.StartTrial();
-            if(Button(1002,611,172,45,"F4   实弹靶场",false,17)) game.StartRange();
+            if(Button(1002,611,172,45,"F4   流派靶场",false,17)) game.OpenRange();
         }
 
         void HighwayHud()

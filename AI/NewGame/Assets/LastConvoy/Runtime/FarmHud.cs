@@ -229,7 +229,8 @@ namespace LastConvoy
 
         public void Draw()
         {
-            if (Event.current.type!=EventType.Repaint && Event.current.type!=EventType.MouseDown) return;
+            if (Event.current.type!=EventType.Repaint && Event.current.type!=EventType.MouseDown &&
+                !(game.Panel!=null && Event.current.type==EventType.MouseUp)) return;
             if (text==null) text = new GUIStyle(GUI.skin.label) {
                 font=font, fontStyle=FontStyle.Bold, padding=new RectOffset(), margin=new RectOffset(),
                 richText=false, wordWrap=false
@@ -243,6 +244,12 @@ namespace LastConvoy
             Box(0,0,rect.x,Screen.height,Color.black);
             Box(Screen.width-rect.x,0,rect.x,Screen.height,Color.black);
             GUI.matrix=Matrix4x4.TRS(new Vector3(rect.x,rect.y,0),Quaternion.identity,new Vector3(scale,scale,1));
+            if(game.Panel!=null)
+            {
+                CircuitMenu(game.Panel);
+                GUI.matrix=original;
+                return;
+            }
             if (game.InGarage || game.InTactics || (game.GarageWasOpen && Event.current.type==EventType.MouseDown))
             { GUI.matrix=original; return; }
             if (game.InHighway) HighwayHud();
@@ -254,7 +261,7 @@ namespace LastConvoy
         }
 
         static readonly Rect bar = new Rect(307,18,666,53);
-        public bool RangeBar(Vector2 world) => bar.Contains(ScreenPoint(world));
+        public bool RangeBar(Vector2 world) => game.CircuitRange ? new Rect(282,10,747,68).Contains(ScreenPoint(world)) : bar.Contains(ScreenPoint(world));
 
         void RangeStrip()
         {
@@ -302,7 +309,7 @@ namespace LastConvoy
             if (weapon.Melee) return "左键  攻击      空格  战术翻滚      E  切换武器";
             if (!game.InRange)
                 return weapon.family==WeaponFamily.Dual ? "左键集中射击    自动模式分头瞄准      R  换弹" :
-                    "左键  射击      R  换弹      E  切换武器      F4  实弹靶场";
+                    "左键  射击      R  换弹      E  切换武器      F4  流派靶场";
             string mode;
             if (weapon.family==WeaponFamily.Launcher) mode="抛射    爆炸半径 "+weapon.blastRadius.ToString("0.#")+" 像素";
             else if (weapon.bullet==BulletKind.None) mode="瞬间命中";
@@ -347,7 +354,7 @@ namespace LastConvoy
             if (Outfit==0) Tile(face.texture,face.rect,30,26,58,56);
             else Icon(0,Current(0),32,27,54,53);
             Label(94,22,103,26,Outfit<0 ? "自由混搭" : gear.presets[Outfit].label,15,Paper);
-            Right(188,22,71,26,practice ? "免伤" : game.Health+" / 100",13,Paper);
+            Right(188,22,71,26,practice && game.Circuit==null ? "免伤" : game.Health+" / 100",13,Paper);
             Box(94,51,165,9,new Color32(82,41,52,255));
             Box(94,51,1.65f*game.Health,9,Red);
             bool axe=rig.Equipped.family==WeaponFamily.Axe;
@@ -390,7 +397,8 @@ namespace LastConvoy
                     case Mode.Boss: task="击败"+boss.Spec.label; progress=Mathf.CeilToInt(100f*boss.Health/boss.MaxHealth)+"%"; break;
                     case Mode.Collect: task="拾取中继芯片"; progress="0 / 1"; break;
                     case Mode.Exit: task="返回左侧皮卡"; progress="撤离"; break;
-                    case Mode.Practice: task="回车进农场"; progress=game.InRange?"F4 重置":game.InTrial?"F3 重置":"F2 重置"; break;
+                    case Mode.Practice: task="回车进农场"; progress=game.InRange?
+                        (game.CircuitRange || game.TacticalActive?"F4 重置":"Shift+F4"):game.InTrial?"F3 重置":"F2 重置"; break;
                 }
                 Label(1059,45,141,30,task,16,Paper);
                 Right(1183,45,58,30,progress,15,Paper);
@@ -414,11 +422,12 @@ namespace LastConvoy
                 Box(q.x-8,q.y-1,16,2,Ink); Box(q.x-1,q.y-8,2,16,Ink);
                 Box(q.x-6,q.y,13,1,Gold); Box(q.x,q.y-6,1,13,Gold);
             }
-            if(game.InRange) RangeStrip();
+            if(game.CircuitRange) CircuitBar();
+            else if(game.InRange) RangeStrip();
             else rangeSelection=null;
             if (game.Frozen || game.Slow || game.Notice.Length>0)
             {
-                float top=game.InRange?79:24;
+                float top=game.CircuitRange?113:game.InRange?79:24;
                 Box(409,top,462,34,Panel);
                 Center(409,top,462,34,game.Frozen ? "已定格    /    F 继续    ·    H 隐藏界面" :
                     game.Slow ? "慢放  0.25 ×    /    T 恢复" : game.Notice,15,Gold);
@@ -431,6 +440,7 @@ namespace LastConvoy
                 Center(283,665,714,37,game.TacticalActive?$"WASD  移动     {game.TacticKey(2)}  扫射     {game.TacticKey(3)}  炮塔     X  换枪     I  配装     C  外观":"WASD  移动     左键  攻击     空格  翻滚     E  换枪     C  外观     I  配装",15,Paper);
                 ReadyActions();
             }
+            else if(game.Circuit!=null && !ready) CircuitHud(game.Circuit);
             else if(game.TacticalActive && !ready) TacticalStrip();
             else
             {

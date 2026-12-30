@@ -1,5 +1,7 @@
 # 《末日远征》角色战术配装 V2
 
+> 当前默认入口已切换至 [V3 配装与战斗](Circuits.md)。复测本页旧版请从开场按 **左 Shift + I** 或通过 V2 编辑器打开。应用旧版后，按 I 仍编辑当前 V2 方案。点「恢复原操作」可退出 V2。
+
 [Unity 试装录像](../Review/Loadout/Unity-Loadout.mp4) · [战靴详情](../Review/Loadout/Unity-Loadout.png) · [全部插槽](../Review/Loadout/Unity-Slots.png) · [超载示例](../Review/Loadout/Unity-Overload.png) · [第二版交互原型](../Review/Loadout/Loadout-v2.html)
 
 ## 在 Unity 验收
