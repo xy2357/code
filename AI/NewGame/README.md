@@ -1,5 +1,7 @@
 # 末日远征 · 07 号公路
 
+**换电脑或开新对话，先读 [项目交接与开发约定](AGENTS.md)。** 里面记录了协作分工、美术与镜头基准、当前可玩内容、配置入口，以及 Unity 配装 V2 和 [V3 设计稿](equipment_skill_framework_v3.md) 的差异。日常在 Unity 里验收，默认不打包。
+
 **角色战术配装 V2**　打开 [Route07_ArtCheck.unity](Assets/LastConvoy/Scenes/Route07_ArtCheck.unity)，Play 后点「战术配装」或按 **I / F7**。点击装备并用左右箭头换件，拖动芯片，按 **Tab** 查看全部插槽。**F4** 应用并试射，**Enter** 应用并返回。应用后用 **右键** 发射榴弹，按住 **Q** 扫射并引导毒瓶，**E** 部署蜘蛛塔，**空格** 滑铲，**X** 换枪。原来的 **C** 仍是外观换装。编辑入口为 **Tools → Last Convoy → 战术配装配置**。[试装与配置指南](Tools/TacticalLoadout.md) · [20 秒 Unity 实机演示](Review/Loadout/Unity-Loadout.mp4) · [战靴详情](Review/Loadout/Unity-Loadout.png) · [全部插槽](Review/Loadout/Unity-Slots.png)
 
 **车辆改装**　在开场或公路战中按 **F6**。用 **1 / 2 / 3** 试原厂出行、疾速突袭、钢铁堡垒，方向键换件，拖动车身旋转预览。按 **Enter** 用这套搭配从起点出发，**Esc** 取消。选 **Tools → Last Convoy → 车辆改装配置** 可编辑预设、零件和挂点。[21 秒实机演示](Review/Garage.mp4) · [双联机枪](Review/Garage.png) · [钢铁堡垒](Review/Garage-Heavy.png) · [配置与验收说明](Tools/Vehicles.md)
