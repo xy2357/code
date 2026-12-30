@@ -49,6 +49,8 @@ V2 界面沿用 [第二版原稿](Review/Loadout/Loadout-v2.svg) 和 [交互原�
 
 ## Unity 调参和验收速查
 
+**[F8 技能编排](Tools/Circuits.md#sequence)**　开场按 F8，N 轮换六组示例，I 编辑，F4 试射。原方案在配装页按 Tab 后可逐部位开启编排。普通孔位维持 V3 实例绑定规则，编排顺序独立保存到本次 Play。每段一个主动，最多三段，增幅只作用于本段。命中与落地可携带下一段，不由持续伤害再触发。环境互动暂缓。配置在 [Circuits.json](Assets/LastConvoy/Resources/Tactics/Circuits.json)，用 **Tools → Last Convoy → 检查 V3 芯片与编排** 校验。原四套方案保留回归。
+
 **[V3 配装与战斗](Tools/Circuits.md)**　在开场按 F4 进入流派靶场，1 / 2 / 3 试暴击投瓶、电弧阵地、血刃震地，4 试供电教学。I 或 F7 打开配装，F4 应用并试射。靶场内按 Enter 带当前配装进入农场。
 
 下表菜单都在 **Tools → Last Convoy**。F1 返回开场。测试按当前默认配置列出，改过快捷键时以游戏内显示为准。

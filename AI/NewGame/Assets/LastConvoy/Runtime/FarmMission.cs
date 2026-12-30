@@ -325,7 +325,7 @@ namespace LastConvoy
                 if (!e.gameObject.activeSelf)
                 {
                     fallen.Remove(e);
-                    if(InRange) e.ResetActor(CircuitRange?circuitStands[i]:stands[i],true,340+i);
+                    if(InRange) e.ResetActor(RangeStands[i],true,340+i,e.Spec);
                     else enemies.RemoveAt(i);
                 }
                 if (Finished) return;
@@ -505,6 +505,10 @@ namespace LastConvoy
             if (!inside || hudOwnsPress || (!pressed && (Dressing || Frozen)))
                 weapons.CancelManualCharge();
             if(TacticalMenuInput()) return;
+            if(Key(KeyCode.F8) && !InHighway && !InGarage && !MapOpen && !Dressing && (State==Mode.Ready || InRange))
+            { SelectCircuit(CircuitKit.Lab); return; }
+            if(Key(KeyCode.N) && CircuitRange && !Dressing)
+            { SelectCircuit(NextExample(Circuit.Build.kit.preset)); return; }
             if (Key(KeyCode.F3)) StartTrial();
             if (Key(KeyCode.F4))
             {

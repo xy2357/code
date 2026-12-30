@@ -1,5 +1,7 @@
 # 末日远征 · 07 号公路
 
+**F8 技能编排试验**　在 Unity 打开 [Route07_ArtCheck.unity](Assets/LastConvoy/Scenes/Route07_ArtCheck.unity)，Play 后按 **F8**。瞄准前排中间的靶，左键点射。按 **N** 对比三弹一瓶与一弹三瓶，再试榴弹落地震地、炮塔投瓶和重斧连电。按 **I** 自己编排，拖动「多重投射」跨过「暴击触发」，按 **F4** 应用。[六组示例与自定义步骤](Tools/Circuits.md#sequence)
+
 **换电脑或开新对话，先读 [项目交接与开发约定](AGENTS.md)。** 里面记录了协作分工、美术与镜头基准、当前可玩内容、配置入口，以及 Unity 配装 V2 和 [V3 设计稿](equipment_skill_framework_v3.md) 的差异。日常在 Unity 里验收，默认不打包。
 
 **V3 配装与战斗 · P0 第一阶段**　在 Unity 6000.3.22f1 打开 [Route07_ArtCheck.unity](Assets/LastConvoy/Scenes/Route07_ArtCheck.unity)，按 Play，点「F4 流派靶场」或聚焦 Game 视图按 **F4**。**1** 暴击投瓶，**2** 电弧阵地，**3** 血刃震地，**4** 供电教学。**I / F7** 改配装，**F4** 应用并试射。进入靶场后按 **Enter** 可带当前配装进农场。详见 [V3 试玩与复测](Tools/Circuits.md) · [V3 设计](equipment_skill_framework_v3.md) · [芯片和预设配置](Assets/LastConvoy/Resources/Tactics/Circuits.json)。

@@ -7,13 +7,14 @@ namespace LastConvoy
     {
         void ReadyActions()
         {
-            Box(102,607,1076,53,Ink);
-            if(Button(106,611,191,45,"进入农场    ENTER",true,18)) game.PlayFarm();
-            if(Button(304,611,148,45,"F5   公路战",false,17)) game.PlayHighway();
-            if(Button(459,611,170,45,"F6   车辆改装",false,17)) game.OpenGarage();
-            if(Button(636,611,173,45,"F7   战术配装",game.TacticalActive,17)) game.OpenLoadout();
-            if(Button(816,611,179,45,"F3   动作训练",false,17)) game.StartTrial();
-            if(Button(1002,611,172,45,"F4   流派靶场",false,17)) game.OpenRange();
+            Box(66,607,1148,53,Ink);
+            if(Button(70,611,168,45,"进入农场    ENTER",true,17)) game.PlayFarm();
+            if(Button(245,611,140,45,"F5   公路战",false,17)) game.PlayHighway();
+            if(Button(392,611,153,45,"F6   车辆改装",false,17)) game.OpenGarage();
+            if(Button(552,611,153,45,"F7   战术配装",game.TacticalActive,17)) game.OpenLoadout();
+            if(Button(712,611,153,45,"F3   动作训练",false,17)) game.StartTrial();
+            if(Button(872,611,153,45,"F4   流派靶场",false,17)) game.OpenRange();
+            if(Button(1032,611,178,45,"F8   技能编排",false,17)) game.SelectCircuit(CircuitKit.Lab);
         }
 
         void HighwayHud()

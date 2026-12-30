@@ -11,9 +11,9 @@ namespace LastConvoy
         sealed class Cast
         {
             public CircuitNode skill;
-            public Vector2 start,end;
+            public Vector2 start,end,direction;
             public float delay,age,next,radius,damage;
-            public bool direct,landed;
+            public bool direct,landed,carrier;
             public HashSet<FarmEnemy> shared;
         }
         sealed class Machine
@@ -43,10 +43,11 @@ namespace LastConvoy
             }
             return best;
         }
-        void Release(CircuitNode n,Vector2 aim,CircuitNode gate=null)
+        void Release(CircuitNode n,Vector2 aim,CircuitNode gate=null,Vector2 incoming=default)
         {
             if(n==null || !n.online || n.IsWeapon || n.Code==M.Slide || Cooldown(gate??n)>.0001f) return;
-            Vector2 from=game.Feet;
+            bool delivered=incoming!=Vector2.zero;
+            Vector2 from=delivered?aim:game.Feet;
             FarmEnemy target=null;
             if(n.Code==M.Arc && !n.IsTower)
             {
@@ -60,14 +61,18 @@ namespace LastConvoy
                 return;
             }
             Energy=Mathf.Max(0,Energy-n.energy);
+            SpentEnergy+=n.energy;
             ready[n.Id]=time+n.cd;
             CastCount++;
+            LastOrigin=from;
             if(gate!=null)
             {
                 ready[gate.Id]=time+gate.cd;
                 TriggerCount++;
+                if(gate.plug.stage>0) NestedCount++;
             }
-            FeedbackText((gate==null?"":gate.Name+"   →   ")+n.Name+(n.extra>0?" ×"+(1+n.extra):""));
+            FeedbackText((gate==null?"":(gate.plug.stage>0?"第 3 段   ":"")+gate.Name+"   →   ")+n.Name+
+                (n.extra>0?" ×"+(1+n.extra):""));
             if(n.IsTower)
             {
                 machines.RemoveAll(x=>x.skill.Id==n.Id);
@@ -79,14 +84,18 @@ namespace LastConvoy
             else if(n.Code==M.Shock)
             {
                 Shocks++;
-                casts.Add(new Cast{skill=n,end=from,radius=n.radius,damage=n.damage,direct=gate==null});
+                casts.Add(new Cast{skill=n,end=from,radius=n.radius,damage=n.damage,direct=gate==null,direction=incoming});
             }
-            else Throw(n,from,aim,gate==null);
+            else Throw(n,from,aim,gate==null,incoming);
         }
-        void Throw(CircuitNode n,Vector2 from,Vector2 aim,bool direct)
+        void Throw(CircuitNode n,Vector2 from,Vector2 aim,bool direct,Vector2 incoming=default)
         {
-            Vector2 delta=Vector2.ClampMagnitude(aim-from,600*Px);
-            Vector2 side=delta.sqrMagnitude<.001f ? Vector2.up : Vector2.Perpendicular(delta.normalized);
+            // Keep the original direction even if the character turns or moves
+            // after the hit. A bottle opens here, a grenade carries on forward.
+            bool delivered=incoming!=Vector2.zero;
+            Vector2 delta=delivered ? incoming*n.Spec.carry*Px : Vector2.ClampMagnitude(aim-from,600*Px);
+            Vector2 axis=delivered ? incoming : delta.sqrMagnitude<.001f ? Vector2.right : delta.normalized;
+            Vector2 side=Vector2.Perpendicular(axis);
             var shared=n.extra==0 || n.Code==M.Acid ? null : new HashSet<FarmEnemy>();
             for(int i=0;i<=n.extra;i++)
             {
@@ -94,6 +103,7 @@ namespace LastConvoy
                 Vector2 end=Clip(from,from+Vector2.ClampMagnitude(delta+side*offset,600*Px));
                 if(n.Code==M.Acid) BottleCount++;
                 casts.Add(new Cast { skill=n,start=from+17*Px*Vector2.up,end=end,delay=.22f+delta.magnitude*.017f,
+                    direction=axis,carrier=i==n.extra/2,
                     shared=shared,direct=direct,radius=n.radius,damage=n.damage });
             }
         }
@@ -102,6 +112,7 @@ namespace LastConvoy
             touched.Clear();
             var foe=first;
             float damage=n.damage;
+            Vector2 impact=first.Position,direction=impact-from;
             for(int i=0;i<=n.jumps && foe;i++)
             {
                 touched.Add(foe);
@@ -112,6 +123,7 @@ namespace LastConvoy
                 damage*=.8f; from=pos;
                 foe=Find(pos,155,pos,true);
             }
+            Deliver(n,M.OnHit,impact,direction);
         }
         void Machines(float dt)
         {
@@ -139,6 +151,7 @@ namespace LastConvoy
         }
         void Area(Cast c,bool poison)
         {
+            Vector2? contact=null;
             foreach(var foe in game.Enemies)
             {
                 Vector2 off=foe.Position-c.end;
@@ -151,11 +164,14 @@ namespace LastConvoy
                     continue;
                 }
                 if(c.shared!=null && !c.shared.Add(foe)) continue;
+                contact??=foe.Position;
                 bool shock=c.skill?.Code==M.Shock;
                 if(shock && foe.kind==3) Toughness=Math.Max(0,Toughness-30);
                 var impulse=off.normalized*(foe.kind==3?5:shock?340:60)*Px;
                 Damage(foe,Mathf.RoundToInt(c.damage),impulse,c.direct);
             }
+            if(contact.HasValue && c.skill?.Code==M.Shock)
+                Deliver(c.skill,M.OnHit,contact.Value,contact.Value-c.end);
         }
         bool Advance(Cast c,float dt)
         {
@@ -171,6 +187,16 @@ namespace LastConvoy
                 Fx.TacticalCircle(Art,c.end,r,acid,.72f,-1);
                 return true;
             }
+            if(!c.landed)
+            {
+                c.landed=true;
+                if(!acid) Area(c,false);
+                if(c.carrier)
+                {
+                    LastLanding=c.end;
+                    Deliver(n,M.OnLand,c.end,c.direction);
+                }
+            }
             if(acid)
             {
                 if(age+.00001f>=n.duration) return false;
@@ -178,7 +204,6 @@ namespace LastConvoy
                 Fx.TacticalCircle(Art,c.end,r,true,Mathf.Min(1,(n.duration-age)*2)*(n.extra>0 ? .68f : .86f),age);
                 return true;
             }
-            if(!c.landed) { c.landed=true; Area(c,false); }
             if(n?.Code==M.Shock)
             {
                 Fx.Octagon(c.end,r,age);
@@ -225,6 +250,11 @@ namespace LastConvoy
 
     public sealed partial class FarmWeapons
     {
+        sealed class MachineVolley
+        {
+            public CircuitNode source;
+            public bool fired;
+        }
         internal void MechanicalRound(Vector2 at,FarmEnemy target,CircuitNode n,int baseDamage,CircuitCombat combat)
         {
             Vector2 start=at+Lift;
@@ -232,12 +262,13 @@ namespace LastConvoy
             if(dir==Vector2.zero) dir=Vector2.right;
             int damage=Mathf.Max(1,Mathf.RoundToInt(n.damage*(n.Code==M.AP?baseDamage:1)));
             var spec=new WeaponSpec {id=n.Spec.id,damage=damage,bullet=BulletKind.Rifle,knock=7,bossKnock=2};
+            var volley=n.next==null ? null : new MachineVolley{source=n};
             for(int i=0;i<=n.extra;i++)
             {
                 float a=(i-n.extra*.5f)*.12f;
                 var ray=dir*Mathf.Cos(a)+Vector2.Perpendicular(dir)*Mathf.Sin(a);
                 bullets.Add(new Bullet {source=spec,shoulder=start,nearEnd=start,muzzle=start,direction=ray,
-                    speed=820,damage=damage,pierce=n.pierce,machine=combat});
+                    speed=820,damage=damage,pierce=n.pierce,machine=combat,volley=volley});
             }
             fx.Discharge(start,dir,spec.bullet,0);
         }

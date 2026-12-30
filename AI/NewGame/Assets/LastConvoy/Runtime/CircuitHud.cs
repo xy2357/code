@@ -10,13 +10,27 @@ namespace LastConvoy
             Box(288,18,740,53,Ink);
             for(int i=0;i<4;i++)
             {
-                if(TabButton(295+145*i,25,139,(i+1)+"   "+kit.catalog.presets[i].title,kit.preset==i))
+                if(TabButton(295+119*i,25,114,(i+1)+"  "+kit.catalog.presets[i].title,kit.preset==i))
                 { game.SelectCircuit(i); return; }
             }
-            if(TabButton(877,25,144,"I    战术配装",false)) game.OpenCircuitPanel();
+            if(TabButton(771,25,127,"F8  编排试验",kit.InLab)) { game.SelectCircuit(CircuitKit.Lab); return; }
+            if(TabButton(903,25,118,kit.InLab?"I   改编排":"I   战术配装",false)) game.OpenCircuitPanel();
             Box(288,74,740,32,Panel);
             Center(296,74,724,31,game.Circuit.Build.weapon.id!=kit.weapon?
-                "已临时换枪    ·    X 切回预设武器    /    I 查看停用芯片":kit.Template.hint,15,Paper);
+                "已临时换枪    ·    X 切回预设武器    /    I 查看停用芯片":
+                kit.InLab?(kit.edited?"自定义":kit.Template.title)+"    /    "+game.Circuit.Build.Preview(3)+"    ·    N  下一组":kit.Template.hint,15,Paper);
+            if(kit.InLab)
+            {
+                int count=kit.catalog.presets.Length-CircuitKit.Lab;
+                int width=728/count;
+                Box(288,107,740,40,Ink);
+                for(int i=0;i<count;i++)
+                {
+                    int index=i+CircuitKit.Lab;
+                    if(Button(294+width*i,111,width-4,30,kit.catalog.presets[index].title,index==kit.preset,14))
+                    { game.SelectCircuit(index); return; }
+                }
+            }
         }
         void CircuitHud(CircuitCombat battle)
         {
@@ -49,6 +63,12 @@ namespace LastConvoy
                     Right(1055,116,191,24,stat,14,Mint);
                     Right(1055,142,191,22,"B   模拟受击     X   试换武器",13,Gray);
                     Right(1055,165,191,22,battle.ForceCrit?"Y   必暴测试已开启":"Y   必暴测试    /    正常暴击 "+Mathf.RoundToInt(b.Crit*100)+"%",13,battle.ForceCrit?Gold:Gray);
+                    if(set.InLab)
+                    {
+                        Box(1044,198,217,60,Panel);
+                        Right(1055,202,191,24,"末轮弹数 "+battle.LastRounds+"    第三段 "+battle.NestedCount,14,Sky);
+                        Right(1055,226,191,25,"电弧命中 "+battle.ArcHits+"    耗能 "+battle.SpentEnergy,14,Paper);
+                    }
                 }
                 foreach(var foe in game.Enemies)
                 {

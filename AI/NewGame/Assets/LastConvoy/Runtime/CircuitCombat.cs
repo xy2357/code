@@ -34,7 +34,7 @@ namespace LastConvoy
             if(origin.Code==M.Barrage) battle.Signal(M.OnChannel,origin,aim);
         }
         int Total(int n) => Mathf.RoundToInt(unit*(Math.Min(n,native)+.35f*Mathf.Clamp(n-native,0,2)));
-        public void Contact(FarmEnemy enemy,Vector2 push)
+        public void Contact(FarmEnemy enemy,Vector2 push,Vector2 direction)
         {
             hits.TryGetValue(enemy,out int n);
             if(n>=native+2) return;
@@ -43,7 +43,11 @@ namespace LastConvoy
             var at=enemy.Position;
             int dealt=battle.Damage(enemy,damage,push,true);
             if(origin.leech>0) battle.Steal(dealt*origin.leech);
-            if(!connected && critical) battle.Signal(M.OnCrit,origin,at);
+            if(!connected)
+            {
+                if(critical) battle.Signal(M.OnCrit,origin,at,direction);
+                battle.Deliver(origin,M.OnHit,at,direction);
+            }
             connected=true;
         }
     }
@@ -82,6 +86,11 @@ namespace LastConvoy
         public int BottleCount { get; private set; }
         public int ToxicHits { get; private set; }
         public int TriggerCount { get; private set; }
+        public int NestedCount { get; private set; }
+        public Vector2 LastOrigin { get; private set; }
+        public Vector2 LastLanding { get; private set; }
+        public int LastRounds { get; private set; }
+        public float SpentEnergy { get; private set; }
         public int Shocks { get; private set; }
         public int ArcHits { get; private set; }
         public int DroneShots { get; private set; }
@@ -176,6 +185,7 @@ namespace LastConvoy
         bool Critical() => game.InRange && ForceCrit || critRoll.NextDouble()<Build.Crit;
         internal CircuitAttack Shot(CircuitNode n,int pellets)
         {
+            LastRounds=pellets+(n?.extra??0);
             if(n==null) return null;
             return new CircuitAttack(this,n,pellets,Build.weapon.damage*n.damage,Critical());
         }
@@ -230,11 +240,25 @@ namespace LastConvoy
             foreach(var gate in Build.gates)
                 if((blocked && gate.Code==M.OnBlock) || (hurt && gate.Code==M.OnHurt)) Release(gate.target,point,gate);
         }
-        internal void Signal(M evt,CircuitNode src,Vector2 point)
+        internal void Signal(M evt,CircuitNode src,Vector2 point,Vector2 direction=default)
         {
             if(evt==M.OnCrit) { CriticalHits++; FeedbackText("暴击"); }
             foreach(var gate in Build.gates)
-                if(gate.Code==evt && gate.source==src) Release(gate.target,point,gate);
+                if(gate.Code==evt && gate.source==src)
+                {
+                    if(gate.Sequenced && (evt==M.OnCrit || evt==M.OnMove)) Deliver(src,evt,point,direction);
+                    else Release(gate.target,point,gate);
+                }
+        }
+        // Follow just the compiled edge of this particular attack. No scan of
+        // matching skills and no general proc event from indirect damage.
+        internal void Deliver(CircuitNode source,M evt,Vector2 point,Vector2 direction)
+        {
+            var gate=source?.next;
+            if(gate==null || gate.Code!=evt || Build.Node(source.Id)!=source) return;
+            if(direction.sqrMagnitude<.00001f) direction=point-game.Feet;
+            if(direction.sqrMagnitude<.00001f) direction=Vector2.right;
+            Release(gate.target,point,gate,direction.normalized);
         }
         void FeedbackText(string s,bool failed=false)
         {

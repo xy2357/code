@@ -16,12 +16,19 @@ namespace LastConvoy
         static readonly Vector2[] circuitStands={
             At(992,379), At(515,287), At(565,385), At(658,385), At(751,385), At(565,484), At(658,484), At(751,484)
         };
+        // Close wings are within one split bottle fan. The two distant targets
+        // sit on the rifle's outer rays, beyond the acid radius.
+        static readonly Vector2[] sequenceStands={
+            At(992,379), At(565,286), At(565,385), At(658,385), At(751,385), At(565,484), At(861,329), At(861,441)
+        };
+        Vector2[] RangeStands => Circuit==null ? stands : Circuit.Build.kit.InLab?sequenceStands:circuitStands;
         internal CircuitKit Trial(int index)
         {
             trialKits??=new CircuitKit[Modules.presets.Length];
             return trialKits[index]?.Copy()??new CircuitKit(Modules,index);
         }
         public void SelectCircuit(int index) => StartCircuit(Trial(index));
+        internal int NextExample(int index) => index>=CircuitKit.Lab && index+1<Modules.presets.Length ? index+1 : CircuitKit.Lab;
         public void StartCircuit(CircuitKit selected)
         {
             var next=selected.Copy();
@@ -37,18 +44,19 @@ namespace LastConvoy
             trialKits[lastPreset]=next.Copy();
             player.position=At(next.weapon=="fire-axe"?505:342,385);
             aim=Vector2.right;
-            for(int i=enemies.Count;i<circuitStands.Length;i++) Spawn(0,circuitStands[i]);
+            var positions=next.InLab?sequenceStands:circuitStands;
+            for(int i=enemies.Count;i<positions.Length;i++) Spawn(0,positions[i]);
             for(int i=0;i<enemies.Count;i++)
             {
                 var e=enemies[i];
                 var spec=JsonUtility.FromJson<EnemySpec>(JsonUtility.ToJson(e.Spec));
                 spec.health=i==0?2200:i==1?1200:420;
                 spec.label=i==0?"重甲靶":"训练靶";
-                e.ResetActor(circuitStands[i],true,340+i,spec);
+                e.ResetActor(positions[i],true,340+i,spec);
             }
             Wear(5,ConvoyLibrary.Gear.WeaponIndex(next.weapon));
             weapons.ResetWeapons();
-            Circuit=new CircuitCombat(this,new CircuitBuild(next));
+            Circuit=new CircuitCombat(this,new CircuitBuild(next)){ForceCrit=next.InLab && next.Template.testCrit};
             noticeEnds=0;
             SyncLook();
         }

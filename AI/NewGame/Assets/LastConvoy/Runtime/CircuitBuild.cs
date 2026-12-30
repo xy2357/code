@@ -18,7 +18,10 @@ namespace LastConvoy
         public int watts,energy,extra,pierce,jumps,key;
         public float damage,rate,radius,cd,duration,interval,leech,blood,reach=1;
         public bool online;
-        public CircuitNode shape,gate,source,target;
+        public CircuitNode shape,gate,source,target,next;
+        public bool Sequenced => plug.stage>=0;
+        public bool SameStage(CircuitNode other) => plug.stage==other.plug.stage;
+        public bool CanCarryHit => IsWeapon || Code==M.Arc || Code==M.Shock || Code==M.Tower || IsTower && Code==M.AP;
         public readonly List<CircuitNode> benefits=new List<CircuitNode>();
         public bool IsTower => (tags&T.Construct)!=0;
         public bool Follows => shape?.Code==M.Follow;
@@ -86,6 +89,27 @@ namespace LastConvoy
         readonly HashSet<M> effects=new HashSet<M>();
         public CircuitNode Node(int id) => (uint)id<nodes.Length ? nodes[id] : null;
         public CircuitNode At(int row,int hole) => Node(kit.At(row,hole)?.id??-1);
+        public string Preview(int row)
+        {
+            if(!kit.Ordered(row)) return "普通连线，增幅由同件内匹配的技能共享";
+            if(kit.Fault(row)!=null) return kit.Fault(row);
+            var text=new System.Text.StringBuilder();
+            foreach(var n in ordered)
+            {
+                if(!n.Sequenced || n.plug.row!=row) continue;
+                if(n.Spec.type==K.Gate)
+                {
+                    if(!n.online) return text+"    /    "+n.Name+" · "+n.reason;
+                    text.Append("  →  ").Append(n.Name).Append("  →  ");
+                }
+                if(n.Spec.type!=K.Active) continue;
+                if(!n.online) return n.Name+" · "+n.reason;
+                if(n.key>=0) text.Append(TacticalDesk.Keys[n.key]).Append("  ");
+                text.Append(n.Name);
+                if(n.extra>0) text.Append(" ×").Append(1+n.extra);
+            }
+            return text.ToString();
+        }
 
         public CircuitBuild(CircuitKit set,WeaponSpec actual=null)
         {
@@ -99,20 +123,25 @@ namespace LastConvoy
                 var group=new List<CircuitNode>();
                 foreach(var p in kit.items)
                     if(p.row==row) group.Add(nodes[p.id]=new CircuitNode(p));
-                group.Sort((a,b)=>a.plug.order.CompareTo(b.plug.order));
+                group.Sort((a,b)=>{
+                    if(a.Sequenced!=b.Sequenced) return a.Sequenced?-1:1;
+                    return a.Sequenced ? a.plug.step.CompareTo(b.plug.step) : a.plug.order.CompareTo(b.plug.order);
+                });
                 ordered.AddRange(group);
                 Resolve(group,unique);
             }
         }
         void Resolve(List<CircuitNode> group,HashSet<M> unique)
         {
-            var local=new HashSet<M>();
+            var local=new HashSet<(int,M)>();
             foreach(var n in group)
             {
                 var spec=n.Spec;
                 if(!n.plug.enabled) n.reason="已关闭";
+                else if(n.Sequenced && kit.Fault(n.plug.row)!=null) n.reason=kit.Fault(n.plug.row);
+                else if(spec.SequenceOnly && !n.Sequenced) n.reason="请在 Tab 技能编排中开启本部位";
                 else if((spec.type==K.Passive || spec.type==K.Aura) && !unique.Add(n.Code)) n.reason="同名效果全身仅一次";
-                else if(spec.type==K.Support && !local.Add(n.Code)) n.reason="同名增幅只计算一次";
+                else if(spec.type==K.Support && !local.Add((n.plug.stage,n.Code))) n.reason="同段增幅只计算一次";
                 else if(spec.type==K.Active)
                 {
                     if((n.tags&T.Gun)!=0 && weapon.family!=WeaponFamily.Direct && weapon.family!=WeaponFamily.Dual)
@@ -126,7 +155,7 @@ namespace LastConvoy
             foreach(var n in group)
             {
                 if(save!=null) n.watts=Mathf.CeilToInt(n.Spec.watts*save.Spec.scale);
-                if(n.Spec.type==K.Active && n.reason==null && shape!=null && shape.Spec.Accepts(n.tags))
+                if(n.Spec.type==K.Active && n.reason==null && shape!=null && n.SameStage(shape) && shape.Spec.Accepts(n.tags))
                 {
                     n.Transform(shape,weapon);
                     // A gun converted to a deployable needs a free casting key.
@@ -152,10 +181,15 @@ namespace LastConvoy
                     gate.reason="需要同件的来源和目标";
                 else if(target.reason!=null || target.IsTower || !target.Spec.CanBeTarget)
                     gate.reason="目标不可触发";
-                else if(!gate.Spec.CharacterEvent && (src.reason!=null || src.plug.key<0 || src.IsTower || !gate.Spec.Accepts(src.tags)))
+                else if(!gate.Spec.CharacterEvent && (src.reason!=null || src.key<0 && src.gate==null))
+                    gate.reason="上一段不可用";
+                else if(gate.Spec.SequenceOnly && (gate.Code==M.OnHit ? !src.CanCarryHit : !gate.Spec.Accepts(src.tags)))
+                    gate.reason=gate.Code==M.OnHit?"需要枪、近战、电弧、震地或机枪塔":"需要榴弹或强酸瓶落地";
+                else if(!gate.Spec.CharacterEvent && !gate.Spec.SequenceOnly &&
+                    (src.plug.key<0 || src.IsTower || !gate.Spec.Accepts(src.tags)))
                     gate.reason="手动来源不可用";
                 else if(gate.Code==M.OnBlock && !Shield) gate.reason="需要防暴盾";
-                else if(gate.Code==M.OnBlood && !group.Exists(x=>x.Code==M.Blade && x.reason==null))
+                else if(gate.Code==M.OnBlood && !group.Exists(x=>x.Code==M.Blade && x.SameStage(src) && x.reason==null))
                     gate.reason="需要血刃";
                 else
                 {
@@ -171,9 +205,9 @@ namespace LastConvoy
                 if((n.Spec.type==K.Support && n!=save) || n.Spec.type==K.Shape)
                 {
                     foreach(var a in group)
-                        if(a.Spec.type==K.Active && a.reason==null &&
+                        if(a.Spec.type==K.Active && a.reason==null && n.SameStage(a) &&
                            (n==shape ? a.shape==n : n.Spec.Accepts(a.tags))) n.benefits.Add(a);
-                    if(n.benefits.Count==0) { n.reason="同件没有匹配的技能"; continue; }
+                    if(n.benefits.Count==0) { n.reason=n.Sequenced?"这一段没有匹配的技能":"同件没有匹配的技能"; continue; }
                 }
                 Demand+=n.watts;
             }
@@ -191,8 +225,12 @@ namespace LastConvoy
                 {
                     // A trauma gate without the power to pay for Blood Blade
                     // would occupy watts but could never receive an event.
-                    var blade=n.Code==M.OnBlood ? group.Find(x=>x.Code==M.Blade && x.reason==null) : null;
-                    if(Grant(n,n.target,blade)) gates.Add(n);
+                    var blade=n.Code==M.OnBlood ? group.Find(x=>x.Code==M.Blade && x.SameStage(n.source) && x.reason==null) : null;
+                    if(Grant(n,n.target,blade))
+                    {
+                        gates.Add(n);
+                        if(n.Sequenced) n.source.next=n;
+                    }
                 }
             }
             // Auras and passives precede optional supports even when a support

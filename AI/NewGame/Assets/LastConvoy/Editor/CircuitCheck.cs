@@ -7,7 +7,7 @@ namespace LastConvoy.Editor
 {
     // Runs after the legacy fixture, in a real Play session with the original
     // farm rig, colliders, pooled enemies, ammo, swept rounds and axe timeline.
-    internal static class CircuitCheck
+    internal static partial class CircuitCheck
     {
         static void Require(bool ok,string message)
         {
@@ -152,6 +152,20 @@ namespace LastConvoy.Editor
                     tex.Apply();
                     System.IO.File.WriteAllBytes("Logs/CircuitWorld"+(k+1)+".png",tex.EncodeToPNG());
                 }
+                foreach(int index in new[]{4,5,6,7,8,9})
+                {
+                    game.StartCircuit(new CircuitKit(CircuitCatalog.Load(),index));
+                    var aim=TrialAim(game);
+                    if(index==8) game.Circuit.Queue(0,4);
+                    int duration=index switch { 6=>21, 7=>34, 8=>52, 9=>23, _=>40 };
+                    for(int j=0;j<duration;j++)
+                        game.Step(1f/60,Vector2.zero,aim,index!=8 && j==0,false);
+                    lens.Render();
+                    RenderTexture.active=rt;
+                    tex.ReadPixels(new Rect(0,0,1280,720),0,0);
+                    tex.Apply();
+                    System.IO.File.WriteAllBytes("Logs/Sequence"+(index-3)+".png",tex.EncodeToPNG());
+                }
             }
             finally
             {
@@ -170,6 +184,7 @@ namespace LastConvoy.Editor
             try
             {
                 Loadouts(data);
+                SequenceChecks(g,data);
                 g.SelectCircuit(3);
                 g.OpenCircuitPanel();
                 var d=g.Panel;
@@ -242,7 +257,11 @@ namespace LastConvoy.Editor
                 g.CloseCircuitPanel();
                 g.Step(1f/60,Vector2.right,g.Boss.Position,true,false);
                 Require(g.Clock>0 && g.Field!=null && g.Circuit!=null,"farm entry");
-                if(Array.IndexOf(Environment.GetCommandLineArgs(),"-circuitScreens")>=0) CheckEffects(g);
+                if(Array.IndexOf(Environment.GetCommandLineArgs(),"-circuitScreens")>=0)
+                {
+                    CircuitPanelCheck.Verify(g);
+                    CheckEffects(g);
+                }
                 Debug.Log("[PlayCheck] Circuits | V3 presets, identity, power order, forms, triggers, range and farm OK");
             }
             finally { g.Begin(FarmMission.Mode.Ready); g.autoAttack=auto; }

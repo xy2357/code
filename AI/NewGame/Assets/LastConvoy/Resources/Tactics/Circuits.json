@@ -5,9 +5,9 @@
     {"id":"AP","label":"穿甲连射","kind":"Active","watts":15,"icon":6,"tags":"Gun,Projectile","tip":"每轮穿过首敌，额外击中 1 个目标","scale":1,"pierce":1},
     {"id":"Barrage","label":"压制扫射","kind":"Active","watts":15,"icon":0,"tags":"Gun,Projectile,Channel","tip":"持续耗弹，射速 ×1.8，伤害 ×0.78","rate":1.8,"scale":0.78},
     {"id":"Chop","label":"重斧劈砍","kind":"Active","watts":15,"icon":12,"tags":"Melee,Area,Heavy","tip":"长按蓄力，松手重劈，翻滚可取消","scale":1.6},
-    {"id":"Grenade","label":"高爆榴弹","kind":"Active","watts":15,"icon":4,"tags":"Throw,Projectile,Area","tip":"落点爆炸，半径 88","energy":20,"cd":3,"damage":70,"radius":88},
+    {"id":"Grenade","label":"高爆榴弹","kind":"Active","watts":15,"icon":4,"tags":"Throw,Projectile,Area","tip":"落点爆炸，嵌套时沿入射方向继续飞行","energy":20,"cd":3,"damage":70,"radius":88,"carry":92},
     {"id":"Acid","label":"强酸瓶","kind":"Active","watts":15,"icon":2,"tags":"Throw,Projectile,Area,Bio,Duration","tip":"同一目标每半秒只取最强毒区","energy":12,"cd":1.2,"damage":13,"radius":68,"duration":3,"interval":0.5},
-    {"id":"Shock","label":"震地模块","kind":"Active","watts":20,"icon":5,"tags":"Area,Impact","tip":"金色八角震波，推开身边的敌人","energy":12,"cd":2,"damage":32,"radius":80},
+    {"id":"Shock","label":"震地模块","kind":"Active","watts":20,"icon":5,"tags":"Area,Impact","tip":"从释放点推开敌人，手动释放以自身为中心","energy":12,"cd":2,"damage":32,"radius":80},
     {"id":"Arc","label":"高压电弧","kind":"Active","watts":20,"icon":13,"tags":"Electric,Chain","tip":"弹跳 2 次，每跳伤害 ×0.8","energy":10,"cd":1,"damage":30,"radius":320,"jumps":2},
     {"id":"Tower","label":"折叠机枪塔","kind":"Active","watts":20,"icon":9,"tags":"Construct,Fixed,Duration","tip":"部署哨戒塔，持续 10 秒","energy":24,"cd":8,"damage":12,"radius":320,"duration":10,"interval":0.28},
     {"id":"Slide","label":"氮气滑铲","kind":"Active","watts":10,"icon":10,"tags":"Movement,Area","tip":"沿途每个目标命中一次，共用翻滚冷却","cd":1.7,"damage":22,"radius":42},
@@ -30,6 +30,8 @@
     {"id":"Save","label":"节能降压","kind":"Support","watts":0,"icon":13,"tags":"","tip":"同总线芯片各省 15%，向上取整","scale":0.85},
     {"id":"OnChannel","label":"引导触发","kind":"Gate","watts":30,"icon":1,"tags":"Channel","tip":"持续扫射实际开火时投放目标","cd":2.4},
     {"id":"OnCrit","label":"暴击触发","kind":"Gate","watts":50,"icon":1,"tags":"Weapon","tip":"每轮首次直接暴击时释放","cd":0.5},
+    {"id":"OnHit","label":"命中触发","kind":"Gate","watts":35,"icon":1,"tags":"","tip":"编排专用，首次直击时从目标处释放下一段","cd":0.6},
+    {"id":"OnLand","label":"落地触发","kind":"Gate","watts":25,"icon":4,"tags":"Throw","tip":"编排专用，投掷物落地时释放一次，多重只认中央","cd":0.5},
     {"id":"OnBlood","label":"创伤触发","kind":"Gate","watts":40,"icon":1,"tags":"Melee,Heavy","tip":"血刃成功扣血时释放","cd":1},
     {"id":"OnHurt","label":"受击反制","kind":"Gate","watts":45,"icon":1,"tags":"","tip":"仅敌人对生命或屏障造成伤害时","cd":2},
     {"id":"OnBlock","label":"格挡反击","kind":"Gate","watts":35,"icon":1,"tags":"","tip":"持盾并格挡时释放","cd":1.2},
@@ -42,6 +44,12 @@
     {"title":"暴击投瓶","hint":"按住左键扫射，暴击投出三瓶强酸。右键用榴弹补伤害。","weapon":"rifle","level":50,"core":250,"rows":["Grenade:1 Expand Cool","","Scan","AP:0 OnCrit Acid Multi Cloud BioPower","Gland","Slide:4 Fiber"]},
     {"title":"电弧阵地","hint":"Q 在准星处架电弧塔，E 放出伴飞机。左键射击，边走边打。","weapon":"nailer","level":50,"core":250,"shield":true,"rows":["AP:0 Pierce Haste","","Tower:3 Follow Boost Extend","Arc:2 Deploy Boost Extend Jump","Barrier","Slide:4 Fiber"]},
     {"title":"血刃震地","hint":"长按左键至蓄力条变绿再松开。重劈消耗生命，震波击退近敌。","weapon":"fire-axe","level":50,"core":250,"rows":["OnHurt Arc Jump","","Barrier Bone","Chop:0 Blade OnBlood Shock Drain Expand","Gland","Slide:4 Fiber"]},
-    {"title":"供电教学","hint":"按住 Q 扫射投瓶。按 I 加装震地，置顶手套，或升级核心。","weapon":"rifle","level":1,"core":100,"rows":["Grenade:1 Expand","","","Barrage:2 OnChannel Acid","","Slide:4"]}
+    {"title":"供电教学","hint":"按住 Q 扫射投瓶。按 I 加装震地，置顶手套，或升级核心。","weapon":"rifle","level":1,"core":100,"rows":["Grenade:1 Expand","","","Barrage:2 OnChannel Acid","","Slide:4"]},
+    {"title":"枪口散射","hint":"左键瞄准前排，观察侧弹与后排。","weapon":"rifle","level":50,"core":250,"testCrit":true,"sequences":[3],"rows":["","","","AP:0 Multi OnCrit Acid","",""]},
+    {"title":"命中分裂","hint":"左键打中间的靶，观察两侧酸瓶的落点。","weapon":"rifle","level":50,"core":250,"testCrit":true,"sequences":[3],"rows":["","","","AP:0 OnCrit Multi Acid","",""]},
+    {"title":"远程震地","hint":"左键射击，震波以首个命中的敌人为中心。","weapon":"rifle","level":50,"core":250,"sequences":[3],"rows":["","","","AP:0 OnHit Shock Expand","",""]},
+    {"title":"榴弹震地","hint":"左键命中后抛出榴弹，落地再震地。","weapon":"rifle","level":50,"core":250,"sequences":[3],"rows":["","","","AP:0 OnHit Grenade OnLand Shock Expand","",""]},
+    {"title":"机塔投瓶","hint":"Q 架机枪塔，机枪命中后抛出榴弹，落地分裂三瓶。","weapon":"rifle","level":50,"core":250,"sequences":[3],"rows":["","","","Tower:2 OnHit Grenade OnLand Multi Acid","",""]},
+    {"title":"斧震连电","hint":"左键挥斧，首次命中震地，震波击中后放电。","weapon":"fire-axe","level":50,"core":250,"sequences":[3],"rows":["","","","Chop:0 OnHit Shock OnHit Arc Jump","",""]}
   ]
 }

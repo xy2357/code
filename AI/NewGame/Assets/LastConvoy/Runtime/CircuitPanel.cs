@@ -52,18 +52,20 @@ namespace LastConvoy
             Box(0,0,1280,4,Gold);
             Box(0,4,1280,69,Ink);
             SpriteTile(game.TacticArt.gear[8],20,13,49);
-            Label(79,9,132,30,"战术配装",23,Paper);
+            Label(79,9,132,30,d.arranging?"技能编排":"战术配装",23,Paper);
             Label(80,39,140,23,d.locked?"远征中  /  只读":"07  号公路    /    V3",13,Gold);
             for(int i=0;i<4;i++)
-                if(TabButton(218+133*i,18,127,(i+1)+"   "+k.catalog.presets[i].title,k.preset==i))
+                if(TabButton(210+111*i,18,106,(i+1)+"  "+k.catalog.presets[i].title,k.preset==i))
                 { d.Preset(i); return; }
+            if(TabButton(654,18,109,"F8  编排试验",k.InLab)) { d.Preset(CircuitKit.Lab); return; }
             Label(777,11,225,24,"供电    "+b.Spent+"  /  "+b.Supply+" W",17,Paper);
             Right(997,11,239,24,"总需求 "+b.Demand+" W"+(lack>0?"    缺 "+lack+" W":"    余 "+(b.Supply-b.Spent)+" W"),15,lack>0?Amber:Mint);
             Box(778,43,456,10,Cell);
             Box(778,43,456*b.Spent/(float)b.Supply,10,lack>0?Gold:Mint);
+            if(d.arranging) { SequencePanel(d); return; }
             Box(18,85,790,454,Slate);
-            Label(32,89,135,34,"供电顺序",17,Paper);
-            Label(160,89,420,34,"拖动部位排序   /   拖动或点选装入   /   右键卸下",14,Gray);
+            if(Button(29,90,147,30,"Tab   技能编排",false,15)) { d.ShowOrder(true); return; }
+            Label(195,89,356,34,"拖动部位排序   /   拖动芯片装入   /   右键卸下",14,Gray);
             Right(560,89,232,34,d.TestWeapon?"试换中   "+b.weapon.label:b.weapon.label+"    Lv."+k.Template.level,14,Sky);
             int overRow=-1,overHole=-1,hover=-1,rank=-1;
             var art3=game.TacticArt;
@@ -83,7 +85,7 @@ namespace LastConvoy
                 int spent=0;
                 foreach(var n in b.ordered) if(n.plug.row==row && n.online) spent+=n.watts;
                 Label(94,y+8,77,23,name,15,slots==0?Gray:Paper);
-                Label(94,y+32,77,22,spent+" W",13,Mint);
+                Label(94,y+32,77,22,spent+" W"+(k.Ordered(row)?" 编排":""),13,Mint);
                 if(on && e.type==EventType.MouseDown && e.button==0 && !d.locked)
                 { d.start=mouse; d.dragRow=row; e.Use(); }
                 if(slots==0) Label(195,y,490,61,"双手武器已占用此位置",14,Gray);
@@ -254,7 +256,11 @@ namespace LastConvoy
             Label(836,181,408,25,"实例 #"+(p.id+1)+"    "+(p.Installed?Locations[p.row]+"  /  第 "+(p.hole+1)+" 孔":"背包")+
                 (n?.online==true?"    已通电":"")+(n?.shape!=null?"    "+n.shape.Name:""),13,Gray);
             if(d.locked || p.id!=d.selected || n==null) return;
-            if(spec.type==K.Gate)
+            if(k.Ordered(p.row) && spec.InSequence)
+            {
+                if(Button(836,220,130,37,"编辑技能编排",false,14)) d.ShowOrder(true,p.row);
+            }
+            else if(spec.type==K.Gate)
             {
                 if(Button(836,220,108,37,"指定连线",d.gate>=0,14)) d.Link(false);
                 if(Button(951,220,90,37,"解除",false,14)) d.Link(true);

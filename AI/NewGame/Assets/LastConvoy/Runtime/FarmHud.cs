@@ -261,7 +261,7 @@ namespace LastConvoy
         }
 
         static readonly Rect bar = new Rect(307,18,666,53);
-        public bool RangeBar(Vector2 world) => game.CircuitRange ? new Rect(282,10,747,68).Contains(ScreenPoint(world)) : bar.Contains(ScreenPoint(world));
+        public bool RangeBar(Vector2 world) => game.CircuitRange ? new Rect(282,10,747,game.Circuit.Build.kit.InLab?140:68).Contains(ScreenPoint(world)) : bar.Contains(ScreenPoint(world));
 
         void RangeStrip()
         {
@@ -427,7 +427,7 @@ namespace LastConvoy
             else rangeSelection=null;
             if (game.Frozen || game.Slow || game.Notice.Length>0)
             {
-                float top=game.CircuitRange?113:game.InRange?79:24;
+                float top=game.CircuitRange?(game.Circuit.Build.kit.InLab?151:113):game.InRange?79:24;
                 Box(409,top,462,34,Panel);
                 Center(409,top,462,34,game.Frozen ? "已定格    /    F 继续    ·    H 隐藏界面" :
                     game.Slow ? "慢放  0.25 ×    /    T 恢复" : game.Notice,15,Gold);

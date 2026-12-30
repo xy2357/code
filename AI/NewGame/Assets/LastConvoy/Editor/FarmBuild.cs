@@ -141,6 +141,7 @@ namespace LastConvoy.Editor
             ConvoyLibrary.ResetCache();
             var gear=ConvoyLibrary.Gear;
             ConvoyLayerPreview.CheckArt(gear);
+            CheckCircuits();
             Debug.Log($"[Actions] {gear.weapons.Length} weapons / {gear.actions.Length} actions / {gear.presets.Length} presets");
             foreach (var id in AssetDatabase.FindAssets("t:Texture2D", new[]{"Assets/LastConvoy"}))
             {
@@ -154,6 +155,22 @@ namespace LastConvoy.Editor
                     throw new InvalidDataException("Texture import mismatch at "+path);
             }
             Debug.Log("Route 07 OK | scene bindings, 4 prefabs, camera, atlas dimensions, pose banks");
+        }
+
+        [MenuItem("Tools/Last Convoy/检查 V3 芯片与编排")]
+        static void CheckCircuits()
+        {
+            var modules=CircuitCatalog.Load();
+            for(int i=0;i<modules.presets.Length;i++)
+            {
+                var kit=new CircuitKit(modules,i);
+                var result=new CircuitBuild(kit);
+                foreach(var n in result.ordered)
+                    if(!n.online) throw new InvalidDataException(kit.Template.title+" / "+n.Name+" / "+n.reason);
+                if(kit.InLab && (!kit.Ordered(3) || result.gates.Count==0))
+                    throw new InvalidDataException(kit.Template.title+" 缺少躯干编排或有效的触发");
+            }
+            Debug.Log($"[Circuits] {modules.chips.Length} chips / {modules.presets.Length} presets checked");
         }
 
         [MenuItem("Tools/Last Convoy/Build Windows x64")]

@@ -78,6 +78,7 @@ namespace LastConvoy
         struct Bullet
         {
             public CircuitAttack attack;
+            public MachineVolley volley;
             public CircuitCombat machine;
             public int pierce;
             public List<FarmEnemy> passed;
@@ -408,8 +409,17 @@ namespace LastConvoy
                 if (victim)
                 {
                     float impulse = (victim.kind == 3 ? b.source.bossKnock : b.source.knock) * Pixel * b.damage / b.source.damage;
-                    if(b.attack!=null) b.attack.Contact(victim,b.direction*impulse);
-                    else if(b.machine!=null) b.machine.Damage(victim,b.damage,b.direction*impulse);
+                    if(b.attack!=null) b.attack.Contact(victim,b.direction*impulse,b.direction);
+                    else if(b.machine!=null)
+                    {
+                        var at=victim.Position;
+                        b.machine.Damage(victim,b.damage,b.direction*impulse);
+                        if(b.volley!=null && !b.volley.fired)
+                        {
+                            b.volley.fired=true;
+                            b.machine.Deliver(b.volley.source,ModuleId.OnHit,at,b.direction);
+                        }
+                    }
                     else victim.Damage(b.damage, b.direction * impulse);
                     fx.HitRound(point, b.direction, b.source.bullet);
                     if (b.chainId != 0)
@@ -666,7 +676,7 @@ namespace LastConvoy
                 struck.Add(foe);
                 Vector2 push = d > .001f ? delta / d : Aim;
                 var impulse=push * ((foe.kind == 3 ? 7 : swing.knock) * Pixel);
-                if(chop!=null) chop.Contact(foe,impulse);
+                if(chop!=null) chop.Contact(foe,impulse,Aim);
                 else foe.Damage(swing.damage,impulse);
             }
             if (Chain && struck.Count > 0) Arc(Chest(struck[0]), struck[0].Position, 94, 18);

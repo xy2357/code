@@ -30,6 +30,7 @@
   <Project Path="Lesson20_练习题/Lesson20_练习题.csproj" Id="8b1c1b1a-7364-458a-9f01-9f0ccd3cd656" />
   <Project Path="Lesson21_练习题/Lesson21_练习题.csproj" Id="9613b090-3075-42f9-93b5-cd3aee391118" />
   <Project Path="Lesson21_迭代器/Lesson21_迭代器.csproj" Id="88d8c0f0-a9b4-444c-999a-61f0ea47186d" />
+  <Project Path="Lesson22_值与引用/Lesson22_值与引用.csproj" Id="7696c1a7-31e4-4fc5-a3b0-5248efb9a7d3" />
   <Project Path="Lesson2_Stack/Lesson2_Stack.csproj" Id="6e03ffde-a112-4b23-b742-797aaa5ebe84" />
   <Project Path="Lesson2_练习题/Lesson2_练习题.csproj" Id="0f91c67c-3f19-4c79-80a8-2cb76965dbb6" />
   <Project Path="Lesson3_Queue/Lesson3_Queue.csproj" Id="fcd49d38-807e-41b9-9238-3f0a5e0cfd60" />
