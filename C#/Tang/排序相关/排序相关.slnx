@@ -1,3 +1,5 @@
 <Solution>
+  <Project Path="希尔排序/希尔排序.csproj" />
+  <Project Path="归并排序/归并排序.csproj" />
   <Project Path="插入排序/插入排序.csproj" />
 </Solution>
